@@ -45,7 +45,8 @@ const G=[
  ['bao-rush','🥟','#f3dcc2','包子大厨','Bao Rush!','小包子大厨的厨房：限时做菜模式，还有30关厨房解谜。'],
  ['puzzle','🧩','#e3d6ff','拼图与画画','Solve it! Design it!','20关越来越难的拼图，还能把自己画的画变成拼图。'],
  ['salon','💇','#ffd6f0','美发沙龙','Avalon Salon Spa','当一天发型师：洗、剪、染、卷，做出客人想要的发型。'],
- ['showtime','🎭','#ffe7b3','小导演','Showtime Maker','选演员、写台词、定心情，导演你自己的小剧场。']
+ ['showtime','🎭','#ffe7b3','小导演','Showtime Maker','选演员、写台词、定心情，导演你自己的小剧场。'],
+ ['brain-island','🧠','#bfe9ff','烧脑岛','Brain Island!','15个逻辑小游戏，每个5关。解开谜题赢星星，打开整座岛。']
 ];
 const t=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 document.getElementById('list').innerHTML=G.map(([p,e,c,z,n,d])=>`<a class="g" href="${p}/"><span class="i" style="--c:${c}">${e}</span><b>${t(z)}</b><em>${t(n)}</em><span class="d">${t(d)}</span></a>`).join('');

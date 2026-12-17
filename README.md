@@ -14,6 +14,7 @@ Web games the kids designed, shared with family. Each game is one self-contained
 | `showtime/` | Showtime Maker |
 | `principal-dad/` | Principal Dad |
 | `bracket-quest/` | Bracket Quest |
+| `brain-island/` | Brain Island! |
 
 Notes:
 
