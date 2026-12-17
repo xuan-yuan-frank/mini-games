@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bao Rush!</title>
+<meta name="claude:search" content="A cooking game where you play Chef Bao, a little dumpling chef. Rush mode has four busy kitchens where you tap stations to chop, cook, plate and serve orders against the clock. Logic Bao has 30 turn-based kitchen puzzles across four worlds with puzzle pieces, outfits and hints. Similar to kitchen chaos co-op cooking games.">
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#2b1d3a; font-family: "Trebuchet MS", Arial, sans-serif; color:#fff; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; }
+  #app { position:absolute; left:0; top:0; width:100%; display:-webkit-box; display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; -webkit-align-items:center; align-items:center; }
+  #hud { width:100%; max-width:720px; display:-webkit-flex; display:flex; -webkit-justify-content:space-between; justify-content:space-between; -webkit-align-items:center; align-items:center; padding:6px 10px; box-sizing:border-box; font-size:20px; font-weight:bold; height:40px; }
+  #hud .pill { background:#4a3266; border-radius:20px; padding:4px 12px; }
+  #title-mini { color:#ffd166; letter-spacing:1px; }
+  #orders { width:100%; max-width:720px; height:74px; display:-webkit-flex; display:flex; padding:0 6px; box-sizing:border-box; overflow:hidden; }
+  .order { width:23%; margin:0 1%; background:#fff6e0; color:#3a2a1a; border-radius:10px; text-align:center; position:relative; overflow:hidden; box-shadow:0 3px 0 #b88a4a; height:66px; }
+  .order .dish { font-size:28px; line-height:34px; }
+  .order .ings { font-size:14px; line-height:16px; }
+  .order .bar { position:absolute; left:0; bottom:0; height:6px; background:#3ecf6e; }
+  .order.hurry { -webkit-animation: shake .3s infinite; animation: shake .3s infinite; }
+  @-webkit-keyframes shake { 0%{-webkit-transform:translateX(0)} 50%{-webkit-transform:translateX(2px)} 100%{-webkit-transform:translateX(0)} }
+  @keyframes shake { 0%{transform:translateX(0)} 50%{transform:translateX(2px)} 100%{transform:translateX(0)} }
+  #game { display:block; border-radius:10px; }
+  #controls { width:100%; max-width:720px; position:relative; }
+  #stick { position:absolute; left:18px; top:12px; width:130px; height:130px; border-radius:50%; background:rgba(255,255,255,0.12); border:3px solid rgba(255,255,255,0.3); }
+  #knob { position:absolute; left:40px; top:40px; width:50px; height:50px; border-radius:50%; background:#ffd166; box-shadow:0 3px 0 #c9962f; }
+  .btn { position:absolute; border-radius:50%; text-align:center; font-weight:bold; color:#3a2a1a; box-shadow:0 5px 0 rgba(0,0,0,0.35); }
+  #grabBtn { right:20px; top:30px; width:96px; height:96px; line-height:96px; background:#7ee08a; font-size:20px; }
+  #chopBtn { right:128px; top:8px; width:76px; height:76px; line-height:76px; background:#ff9f68; font-size:17px; }
+  .btn.down { -webkit-transform:translateY(4px); transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,0.35); }
+  #tapHint { text-align:center; font-size:17px; line-height:1.4; color:#ffd166; padding-top:12px; }
+  #game { cursor:pointer; }
+  #keys { position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:12px; color:#bba8d6; }
+  #overlay { position:absolute; left:0; top:0; right:0; bottom:0; background:rgba(30,18,45,0.92); display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; text-align:center; z-index:10; }
+  #panel { max-width:420px; padding:20px; }
+  #panel h1 { font-size:46px; margin:0 0 4px; color:#ffd166; text-shadow:0 4px 0 #c0392b; }
+  #panel p { font-size:16px; line-height:1.45; margin:8px 0; }
+  #panel .big { font-size:40px; }
+  .play { display:inline-block; margin-top:14px; background:#7ee08a; color:#23401f; font-size:26px; font-weight:bold; padding:12px 40px; border-radius:30px; box-shadow:0 5px 0 #3d8a47; cursor:pointer; }
+  .play.small { font-size:18px; padding:8px 24px; background:#b9a3e3; color:#2b1d3a; box-shadow:0 4px 0 #6e5a96; }
+  .lvgrid { display:-webkit-flex; display:flex; -webkit-flex-wrap:wrap; flex-wrap:wrap; -webkit-justify-content:center; justify-content:center; }
+  .lv { width:42%; margin:6px; background:#fff6e0; color:#3a2a1a; border-radius:14px; padding:10px 4px; box-shadow:0 5px 0 #b88a4a; cursor:pointer; font-size:16px; }
+  .lvi { font-size:40px; } .lvn { font-weight:bold; } .lvt { font-size:13px; color:#8a6a4a; }
+  #pzTip { text-align:center; font-size:15px; color:#ffd166; padding:6px 10px 8px; line-height:1.3; }
+  .pzbtns { text-align:center; }
+  .pzb { display:inline-block; margin:0 3px; background:#b9a3e3; color:#2b1d3a; font-weight:bold; font-size:15px; padding:9px 10px; border-radius:20px; box-shadow:0 4px 0 #6e5a96; cursor:pointer; }
+  .modebtn { display:block; margin:12px auto; width:80%; }
+  .pzlv { width:20%; margin:5px; background:#fff6e0; color:#3a2a1a; border-radius:12px; padding:8px 2px; box-shadow:0 4px 0 #b88a4a; cursor:pointer; font-size:12px; display:inline-block; }
+  .pzlv b { font-size:24px; display:block; }
+  .recipes { background:rgba(255,255,255,0.08); border-radius:12px; padding:8px; font-size:16px; }
+</style>
+</head>
+<body>
+<script>
+window.I18N_CFG={key:'bao-lang',src:'en',pos:'top:8px;left:8px',
+showWhen:function(){var o=document.getElementById('overlay');return o&&o.style.display!=='none'&&getComputedStyle(o).display!=='none';},
+D:{
+"Bao Rush!":["包子冲冲冲！","Bao Rush !"],"BAO RUSH!":["包子冲冲冲！","BAO RUSH !"],
+"CHOP":["切","COUPER"],"GRAB":["拿","PRENDRE"],
+"👆 Tap anything in the kitchen.":["👆 点厨房里的任何东西。","👆 Touche n'importe quoi dans la cuisine."],
+"Chef Bao walks there and uses it!":["包子大厨会走过去使用它！","Chef Bao y va et l'utilise !"],
+"Hint":["提示","Indice"],"Undo":["撤销","Annuler"],"Restart":["重来","Recommencer"],"Levels":["关卡","Niveaux"],
+"Or use keys: arrows / WASD move · SPACE grab · hold E chop":["也可以用键盘：方向键/WASD 移动 · 空格 拿 · 按住 E 切","Ou le clavier : flèches / WASD pour bouger · ESPACE prendre · maintiens E pour couper"],
+"Burger Bistro":["汉堡小馆","Bistro Burger"],"Easy":["简单","Facile"],
+"Dumpling House":["饺子馆","Maison des raviolis"],"Medium":["中等","Moyen"],
+"Noodle Stand":["面条摊","Stand de nouilles"],"Hard":["困难","Difficile"],
+"Sushi Bar":["寿司吧","Bar à sushis"],"Super hard":["超难","Super difficile"],
+"Nobody ordered that!":["没人点这个！","Personne n'a commandé ça !"],
+"Burnt!":["烧焦了！","Brûlé !"],"Order lost! -10":["订单没了！-10","Commande perdue ! -10"],
+"Keep practicing, Chef!":["继续练习吧，大厨！","Continue à t'entraîner, Chef !"],
+"Nice cooking!":["做得不错！","Bonne cuisine !"],"Super chef!":["超级大厨！","Super chef !"],"LEGENDARY KITCHEN!":["传奇厨房！","CUISINE LÉGENDAIRE !"],
+"First Salad":["第一份沙拉","Première salade"],
+"Chop both veggies and put them on one plate. Every tap is 1 move.":["把两种菜都切好，放在一个盘子上。每点一下算1步。","Coupe les deux légumes et mets-les sur une assiette. Chaque toucher = 1 coup."],
+"Burger Time":["汉堡时间","L'heure du burger"],
+"The stove counts moves. The patty is cooked after 3 moves. Don't wait around!":["炉子按步数计时。肉饼3步后就熟了。别干等！","Le feu compte les coups. Le steak est cuit après 3 coups. Ne traîne pas !"],
+"Busy Hands":["手不停","Mains occupées"],
+"Do something useful while the patty cooks.":["肉饼在煮的时候，去做点有用的事。","Fais quelque chose d'utile pendant que le steak cuit."],
+"Toast Twins":["双胞胎吐司","Toasts jumeaux"],
+"Only 2 tomatoes in the box. Don't waste one!":["箱子里只有2个番茄。别浪费！","Seulement 2 tomates dans la caisse. N'en gâche pas !"],
+"Hot Hot Stove":["超烫炉子","Feu brûlant"],
+"This stove is very hot. It burns food after 4 moves!":["这个炉子很烫。4步后食物就会烧焦！","Ce feu est très chaud. Il brûle la nourriture après 4 coups !"],
+"Mega Burger":["超级汉堡","Méga burger"],
+"All four things on one plate.":["四样东西放在一个盘子上。","Les quatre choses sur une seule assiette."],
+"Dumpling Duo":["饺子二人组","Duo de raviolis"],
+"Two orders, one stove, one board.":["两份订单，一个炉子，一块砧板。","Deux commandes, un feu, une planche."],
+"Tiny Kitchen":["迷你厨房","Mini cuisine"],
+"Only a few counters. Plan where things go!":["台面很少。想好东西放哪！","Peu de plans de travail. Prévois où poser les choses !"],
+"Noodle Juggle":["面条杂耍","Jonglage de nouilles"],
+"Two stoves! Keep both busy.":["两个炉子！让它们都别闲着。","Deux feux ! Occupe-les tous les deux."],
+"Last Plate":["最后一个盘子","Dernière assiette"],
+"Only 1 plate and 1 fish. Make it count!":["只有1个盘子和1条鱼。别出错！","Seulement 1 assiette et 1 poisson. Ne te rate pas !"],
+"Feast Day":["盛宴日","Jour de festin"],
+"The big one. Think before you tap!":["大关卡。点之前先想想！","Le grand défi. Réfléchis avant de toucher !"],
+"Master Ramen":["拉面大师","Maître ramen"],
+"Two cooked things, one fast stove. Good luck, Chef!":["两样要煮的东西，一个快火炉。祝你好运，大厨！","Deux choses à cuire, un feu rapide. Bonne chance, Chef !"],
+"Lava Grill":["岩浆烤炉","Grill de lave"],
+"Volcano stoves cook in 2 moves but burn in 3. Be ready!":["火山炉2步就熟，3步就焦。准备好！","Les feux volcans cuisent en 2 coups mais brûlent en 3. Sois prêt !"],
+"Fire Dumplings":["火焰饺子","Raviolis de feu"],
+"Two spicy dumpling plates. The stove is HOT.":["两盘辣饺子。炉子很烫。","Deux assiettes de raviolis épicés. Le feu est BRÛLANT."],
+"In Order!":["按顺序！","Dans l'ordre !"],
+"The lava monster wants the orders in order, left to right!":["岩浆怪要你从左到右按顺序上菜！","Le monstre de lave veut les commandes dans l'ordre, de gauche à droite !"],
+"Two Volcanoes":["两座火山","Deux volcans"],
+"Two hot stoves. Cook two things at once!":["两个烫炉子。同时煮两样东西！","Deux feux brûlants. Cuis deux choses à la fois !"],
+"Lava Mega":["岩浆超级汉堡","Méga lave"],
+"Mega Burger first, then a burger. Don't let anything burn!":["先做超级汉堡，再做普通汉堡。什么都别烧焦！","D'abord le méga burger, puis un burger. Ne laisse rien brûler !"],
+"Volcano Boss":["火山大Boss","Boss du volcan"],
+"Ramen and egg noodles on lava stoves. Good luck!":["在岩浆炉上做拉面和鸡蛋面。祝你好运！","Ramen et nouilles aux œufs sur des feux de lave. Bonne chance !"],
+"Boo!":["哇！","Bouh !"],
+"Every 4 moves the ghost eats whatever is on the board 👻":["每4步，幽灵就会吃掉砧板上的东西 👻","Tous les 4 coups, le fantôme mange ce qu'il y a sur la planche 👻"],
+"Ghost Grill":["幽灵烤炉","Grill fantôme"],
+"The ghost haunts the stove! Grab the patty before it gets eaten.":["幽灵盯上了炉子！在肉饼被吃掉之前拿走。","Le fantôme hante le feu ! Prends le steak avant qu'il soit mangé."],
+"Haunted Counter":["闹鬼的台面","Comptoir hanté"],
+"Only 2 tomatoes, and the ghost loves the middle counter.":["只有2个番茄，而且幽灵最爱中间的台面。","Seulement 2 tomates, et le fantôme adore le comptoir du milieu."],
+"Midnight Snack":["午夜点心","Goûter de minuit"],
+"The ghost eats from the board every 3 moves. Chop fast!":["幽灵每3步吃一次砧板上的东西。快切！","Le fantôme mange sur la planche tous les 3 coups. Coupe vite !"],
+"Last Plate Ghost":["最后的盘子和幽灵","Dernière assiette fantôme"],
+"One plate. One ghost. No mistakes!":["一个盘子。一个幽灵。不许出错！","Une assiette. Un fantôme. Pas d'erreur !"],
+"Castle Feast":["城堡盛宴","Festin du château"],
+"The big spooky feast. The ghost is on the stove!":["吓人的大盛宴。幽灵在炉子上！","Le grand festin qui fait peur. Le fantôme est sur le feu !"],
+"Space Salad":["太空沙拉","Salade de l'espace"],
+"Space lettuce is tough. It needs 2 chops!":["太空生菜很硬。要切2下！","La laitue de l'espace est dure. Il faut 2 coups de couteau !"],
+"Robot Lunch":["机器人午餐","Déjeuner robot"],
+"Robots want their orders in order. Beep boop!":["机器人要按顺序上菜。哔哔啵啵！","Les robots veulent leurs commandes dans l'ordre. Bip boup !"],
+"Zero Gravity Sushi":["零重力寿司","Sushi en apesanteur"],
+"Tough space fish, 2 chops. Only 1 fish!":["很硬的太空鱼，要切2下。只有1条鱼！","Poisson de l'espace coriace, 2 coups. Un seul poisson !"],
+"Moon Noodles":["月球面条","Nouilles de la Lune"],
+"Moon mushrooms need 2 chops. Two stoves!":["月球蘑菇要切2下。两个炉子！","Les champignons lunaires demandent 2 coups. Deux feux !"],
+"Alien Ghost":["外星幽灵","Fantôme extraterrestre"],
+"A space ghost AND tough veggies. Yikes!":["太空幽灵加上硬邦邦的菜。哎呀！","Un fantôme de l'espace ET des légumes durs. Aïe !"],
+"Galaxy Boss":["银河大Boss","Boss de la galaxie"],
+"Everything at once. You are the best chef in space!":["全部一起来。你是太空最棒的大厨！","Tout à la fois. Tu es le meilleur chef de l'espace !"],
+"Home Kitchen":["家里的厨房","Cuisine maison"],
+"Learn to cook one move at a time.":["一步一步学做菜。","Apprends à cuisiner un coup à la fois."],
+"Volcano Diner":["火山餐厅","Resto du volcan"],
+"Super hot stoves burn food fast! Some orders must go in order.":["超烫的炉子很快就会烧焦食物！有些订单要按顺序上。","Les feux très chauds brûlent vite ! Certaines commandes vont dans l'ordre."],
+"Spooky Castle":["幽灵城堡","Château hanté"],
+"A hungry ghost eats the food on the 👻 spot every few moves.":["每过几步，饿幽灵就会吃掉 👻 位置上的食物。","Un fantôme affamé mange la nourriture sur la case 👻 tous les quelques coups."],
+"Space Station":["太空站","Station spatiale"],
+"Space veggies need 2 chops. Robots want orders in order.":["太空蔬菜要切2下。机器人要按顺序上菜。","Les légumes de l'espace demandent 2 coups. Les robots veulent l'ordre."],
+"Chef Bao":["包子大厨","Chef Bao"],"Super Bao":["超人包子","Super Bao"],"Fire Bao":["火焰包子","Bao de feu"],"Wizard Bao":["魔法师包子","Bao sorcier"],"Astro Bao":["宇航员包子","Astro Bao"],
+"Wearing ✓":["穿着中 ✓","Porté ✓"],"Tap to wear":["点一下穿上","Touche pour porter"],
+"Not next!":["还没轮到！","Pas encore !"],"1 more chop!":["再切1下！","Encore 1 coup !"],"Cooked!":["熟了！","Cuit !"],
+"👻 Nom nom!":["👻 啊呜啊呜！","👻 Miam miam !"],"👻 Boo!":["👻 哇！","👻 Bouh !"],
+"WOW! You beat Chef Bao's best! 🤯":["哇！你打败了包子大厨的最好成绩！🤯","WOUAH ! Tu as battu le record de Chef Bao ! 🤯"],
+"Solved! Can you do it in fewer moves?":["完成！能用更少的步数吗？","Résolu ! Tu peux le faire en moins de coups ?"],
+"So close to perfect!":["差一点就完美了！","Presque parfait !"],
+"PERFECT! Big brain bao! 🧠":["完美！聪明包子！🧠","PARFAIT ! Bao gros cerveau ! 🧠"],
+"WEARING IT ✓":["已穿上 ✓","JE LE PORTE ✓"],
+"You are":["你是","Tu es"],
+", a tiny dumpling chef. Cook the orders before time runs out!":["，一个小小的包子大厨。在时间用完之前做完订单！",", un tout petit chef ravioli. Cuisine les commandes avant la fin du temps !"],
+"Tap":["点","Touche"],
+"a crate, board, stove or counter. Chef Bao runs there and picks up, puts down or chops by himself 🔪":["箱子、砧板、炉子或台面。包子大厨会跑过去自己拿、放或切 🔪","une caisse, une planche, un feu ou un comptoir. Chef Bao y court et prend, pose ou coupe tout seul 🔪"],
+"Cook on the stove, but don't let it burn! 🔥":["在炉子上煮，但别烧焦了！🔥","Cuis sur le feu, mais ne laisse pas brûler ! 🔥"],
+"Put food on a plate 🍽 and take it to":["把食物放在盘子上 🍽 然后送到","Mets la nourriture sur une assiette 🍽 et apporte-la au"],
+"SERVE":["上菜","SERVIR"],
+"🔥 RUSH":["🔥 极速模式","🔥 RUSH"],"🧠 LOGIC BAO":["🧠 逻辑包子","🧠 LOGIQUE BAO"],
+"Wardrobe":["衣柜","Garde-robe"],"Extra long":["超长","Extra long"],"Pick a kitchen":["选一个厨房","Choisis une cuisine"],
+"COOK!":["开做！","CUISINER !"],"Time's up!":["时间到！","Temps écoulé !"],"PLAY AGAIN":["再玩一次","REJOUER"],
+"NEW BEST! 🏆":["新纪录！🏆","NOUVEAU RECORD ! 🏆"],
+"🧠 Logic Bao":["🧠 逻辑包子","🧠 Logique Bao"],
+"Every tap is 1 move. Solve a level to win a 🧩 puzzle piece. Finish a world's picture to unlock a new outfit for Chef Bao!":["每点一下算1步。过一关就能得到一块 🧩 拼图。拼完一个世界的图片，就能给包子大厨解锁新衣服！","Chaque toucher = 1 coup. Réussis un niveau pour gagner une pièce de puzzle 🧩. Complète l'image d'un monde pour débloquer une tenue pour Chef Bao !"],
+"Menu":["菜单","Menu"],"Worlds":["世界","Mondes"],"Back":["返回","Retour"],
+"Collect them all for a secret outfit!":["全部收集就能得到神秘衣服！","Collectionne-les toutes pour une tenue secrète !"],
+"You unlocked":["你解锁了","Tu as débloqué"],
+"Pick what Chef Bao wears. It shows in Rush too!":["选包子大厨穿什么。极速模式里也会显示！","Choisis ce que porte Chef Bao. Ça se voit aussi dans Rush !"],
+"Solved!":["完成！","Résolu !"],"NEW RECORD! 🏆":["新纪录！🏆","NOUVEAU RECORD ! 🏆"],
+"Finish the picture to unlock a secret outfit!":["拼完图片就能解锁神秘衣服！","Complète l'image pour débloquer une tenue secrète !"],
+"WEAR IT!":["穿上！","LA PORTER !"],"NEXT ▶":["下一关 ▶","SUIVANT ▶"],"Try again":["再试一次","Réessayer"],
+"NEXT":["下一个","SUIVANT"],"Speedy!":["真快！","Rapide !"]
+},
+P:[
+["{0} · Night Shift",["{0} · 夜班","{0} · Service de nuit"]],
+["{0n} coins",["{0} 金币","{0} pièces"]],
+["Best 🪙 {0n}",["最好 🪙 {0}","Record 🪙 {0}"]],
+["{0n}. {1}",["{0}. {1}","{0}. {1}"]],
+["🪙 {0n} coins · NEW BEST! 🏆",["🪙 {0} 金币 · 新纪录！🏆","🪙 {0} pièces · NOUVEAU RECORD ! 🏆"]],
+["🪙 {0n} coins",["🪙 {0} 金币","🪙 {0} pièces"]],
+["🍽 Served {0n} · 😢 Missed {1n}",["🍽 上了{0}道 · 😢 错过{1}道","🍽 Servis {0} · 😢 Ratés {1}"]],
+["{0} · ⭐ {1n} · ⭐⭐ {2n} · ⭐⭐⭐ {3n}",["{0} · ⭐ {1} · ⭐⭐ {2} · ⭐⭐⭐ {3}","{0} · ⭐ {1} · ⭐⭐ {2} · ⭐⭐⭐ {3}"]],
+["⭐ {0n} · ⭐⭐ {1n} · ⭐⭐⭐ {2n} coins",["⭐ {0} · ⭐⭐ {1} · ⭐⭐⭐ {2} 金币","⭐ {0} · ⭐⭐ {1} · ⭐⭐⭐ {2} pièces"]],
+["Finish {0}",["先完成{0}","Termine {0}"]],
+["🧩 {0n}/{1n} · You unlocked",["🧩 {0}/{1} · 你解锁了","🧩 {0}/{1} · Tu as débloqué"]],
+["🧩 {0n}/{1n} · Collect them all for a secret outfit!",["🧩 {0}/{1} · 全部收集就能得到神秘衣服！","🧩 {0}/{1} · Collectionne-les toutes pour une tenue secrète !"]],
+["👣 {0n} moves · Chef Bao's best: {1n} · 💡 {2n} hints",["👣 {0}步 · 包子大厨最好：{1}步 · 💡 {2}次提示","👣 {0} coups · Record de Chef Bao : {1} · 💡 {2} indices"]],
+["👣 {0n} moves · Chef Bao's best: {1n} · 💡 {2n} hint",["👣 {0}步 · 包子大厨最好：{1}步 · 💡 {2}次提示","👣 {0} coups · Record de Chef Bao : {1} · 💡 {2} indice"]],
+["👣 {0n} moves · Chef Bao's best: {1n}",["👣 {0}步 · 包子大厨最好：{1}步","👣 {0} coups · Record de Chef Bao : {1}"]],
+["🧩 You got a puzzle piece! ({0n}/{1n})",["🧩 你得到一块拼图！（{0}/{1}）","🧩 Tu as gagné une pièce de puzzle ! ({0}/{1})"]],
+["🎁 NEW OUTFIT: {0}!",["🎁 新衣服：{0}！","🎁 NOUVELLE TENUE : {0} !"]],
+["🗺 NEXT WORLD: {0}",["🗺 下一个世界：{0}","🗺 MONDE SUIVANT : {0}"]],
+["/ best {0n}",["/ 最好 {0}","/ record {0}"]],
+["↩ Went back {0n} moves",["↩ 退回了{0}步","↩ {0} coups en arrière"]],
+["↩ Went back {0n} move",["↩ 退回了{0}步","↩ {0} coup en arrière"]],
+["+{0n} Speedy!",["+{0} 真快！","+{0} Rapide !"]],
+["chopped {0}",["切好的{0}","{0} coupé"]],
+["cooked {0}",["煮好的{0}","{0} cuit"]]
+]};
+
+</script>
+<script>
+/* ==== Language picker (English / 中文 / Français) ==== */
+(function(){
+var C=window.I18N_CFG||{};
+var LANGS=[['en','English','EN'],['zh','中文','中'],['fr','Français','FR']];
+var SPEECH={en:'en-US',zh:'zh-CN',fr:'fr-FR'};
+var src=C.src||'en',L=C.def||src;
+try{var q=(location.search.match(/[?&]lang=(en|zh|fr)/)||[])[1];var s=q||localStorage.getItem(C.key);if(s&&LANGS.some(function(x){return x[0]===s}))L=s;}catch(e){}
+var cols=C.cols||LANGS.map(function(x){return x[0]}).filter(function(x){return x!==src});
+var ci=cols.indexOf(L),on=L!==src&&ci>=0;
+var map=new Map(),lmap=new Map(),pats=[],cache=new Map(),miss=new Set();
+var dbg=/i18ndebug/.test(location.search);
+function norm(s){return s.replace(/\s+/g,' ').trim();}
+function addDict(D){for(var k in D){map.set(norm(k),D[k]);lmap.set(norm(k).toLowerCase(),D[k]);}}
+function addPats(P){(P||[]).forEach(function(p){var parts=p[0].split(/(\{\dn?\})/),re='^',ids=[];parts.forEach(function(x){var m=x.match(/^\{(\d)(n?)\}$/);if(m){re+=m[2]?'([-+]?[\\d.,:/]+)':'([\\s\\S]+?)';ids.push(+m[1]);}else re+=x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');});pats.push({re:new RegExp(re+'$','i'),ids:ids,v:p[1],lit:p[0].replace(/\{\dn?\}/g,'')});});}
+addDict(C.D||{});addPats(C.P);
+var EDGE=/^([\s\d\p{Extended_Pictographic}\p{S}\p{P}‍️⃣]*)([\s\S]*?)([\s\d\p{Extended_Pictographic}\p{S}\p{P}‍️⃣]*)$/u;
+var HAS=src==='zh'?/[一-鿿]/:/[A-Za-zÀ-ÿ]{2}/;
+function pick(v){var r=v[ci];return r==null?null:r;}
+function look(core,deep){
+  var n=norm(core),v=map.get(n)||lmap.get(n.toLowerCase());if(v)return pick(v);
+  for(var i=0;i<pats.length;i++){var m=core.match(pats[i].re);if(m){var t=pick(pats[i].v);if(t==null)continue;var a=[],ch=false;pats[i].ids.forEach(function(id,j){a[id]=tr(m[j+1]);if(a[id]!==m[j+1])ch=true;});if(!ch&&!/[A-Za-zÀ-ÿ\u4e00-\u9fff]/.test(pats[i].lit))continue;return t.replace(/\{(\d)\}/g,function(_,d){return a[+d]!=null?a[+d]:'';});}}
+  if(!deep){var e=core.match(EDGE);if(e&&e[2]&&e[2]!==core){var r,a=e[1].length,tl=e[3].length;for(var k=0;k<=tl;k++){var c=core.slice(a,core.length-k);if(!c||c===core)continue;r=look(c,true);if(r!=null)return e[1]+r+core.slice(core.length-k);}}}
+  return null;
+}
+var outs=null;function isOut(x){if(!outs){outs=[];map.forEach(function(v){if(v[ci])outs.push(v[ci]);});pats.forEach(function(p){if(p.v[ci])outs.push(p.v[ci].replace(/\{\d\}/g,''));});outs=outs.join('\n');}return outs.indexOf(x)>=0||outs.indexOf(x.split(' ').slice(-2).join(' '))>=0&&x.split(' ').length<4;}
+function tr(s){
+  if(!on||typeof s!=='string'||!s)return s;
+  if(cache.has(s))return cache.get(s);
+  var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),r=s;
+  if(m[2]){var t=look(m[2]);if(t!=null)r=m[1]+t+m[3];else if(HAS.test(m[2])&&!(L==='zh'&&/[\u4e00-\u9fff]/.test(m[2]))&&!isOut(m[2])){miss.add(m[2]);}}
+  if(cache.size<5000)cache.set(s,r);return r;
+}
+window.I18N={lang:L,src:src,on:on,tr:tr,miss:miss,add:function(D,P){addDict(D||{});addPats(P);cache.clear();outs=null;},
+  cjk:function(t){return /[\u3000-\u9fff\uff00-\uffef]/.test(t);},
+  t:function(en,zh,fr){return L==='zh'?zh:L==='fr'?fr:en;}};
+try{document.documentElement.lang=L==='zh'?'zh-CN':L;}catch(e){}
+/* picker */
+function picker(){
+  var cur=LANGS.filter(function(x){return x[0]===L})[0];
+  var st=document.createElement('style');
+  st.textContent='#i18nBox{position:fixed;z-index:2147483000;font:600 14px system-ui,sans-serif;'+(C.pos||'top:8px;left:8px')+'}'+
+  '#i18nBox>button{all:unset;cursor:pointer;background:rgba(255,255,255,.92);color:#222;border-radius:999px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 14px system-ui,sans-serif;line-height:1}'+
+  '#i18nMenu{display:none;position:absolute;'+(C.menuUp?'bottom:36px;':'top:36px;')+(/right/.test(C.pos||'')?'right:0;':'left:0;')+'background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:6px;min-width:130px}'+
+  '#i18nMenu button{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;color:#222;padding:10px 12px;border-radius:10px;font:600 16px system-ui,sans-serif}'+
+  '#i18nMenu button.on{background:#ffe08a}#i18nBox.open #i18nMenu{display:block}';
+  document.head.appendChild(st);
+  var b=document.createElement('div');b.id='i18nBox';b.setAttribute('data-noi18n','1');
+  b.innerHTML='<button type="button" aria-label="Language">🌐 '+cur[2]+'</button><div id="i18nMenu">'+LANGS.map(function(x){return '<button type="button" data-l="'+x[0]+'" class="'+(x[0]===L?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  ['pointerdown','touchstart','mousedown','keydown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});
+  b.addEventListener('click',function(e){e.stopPropagation();var l=e.target.closest('[data-l]');if(!l){b.classList.toggle('open');return;}
+    var v=l.getAttribute('data-l');b.classList.remove('open');if(v===L)return;try{localStorage.setItem(C.key,v);}catch(x){}
+    try{window.dispatchEvent(new Event('pagehide'));}catch(x){}
+    var u=location.href.replace(/([?&])lang=(en|zh|fr)&?/,'$1').replace(/[?&]$/,'');location.replace(u);});
+  document.addEventListener('click',function(){b.classList.remove('open');});
+  document.body.appendChild(b);
+  if(C.showWhen){var chk=function(){var s=false;try{s=!!C.showWhen();}catch(e){}b.style.display=s?'':'none';};chk();setInterval(chk,400);}
+}
+/* dom */
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1};
+var seen=new WeakMap();
+function skipEl(el){for(var e=el;e&&e.nodeType===1;e=e.parentNode){if(SKIP[e.tagName]||e.isContentEditable||e.hasAttribute('data-noi18n'))return true;}return false;}
+var INL={B:1,STRONG:1,I:1,EM:1,SPAN:1,SMALL:1,A:1,U:1,MARK:1};
+function pad(n,t){if(!/^[\s\S]*[A-Za-zÀ-ÿ]/.test(t))return t;var p=n.parentNode,pv=n.previousSibling||(p&&INL[p.tagName]&&p.previousSibling),nx=n.nextSibling||(p&&INL[p.tagName]&&p.nextSibling);
+  if(pv&&!(pv.nodeType===1&&pv.tagName==='BR')&&!/^[\s(（«]/.test(t))t=' '+t;if(nx&&!(nx.nodeType===1&&nx.tagName==='BR')&&!/[\s(（«]$/.test(t)&&!/^[\s.,!?:;)）»。，！？]/.test(nx.textContent||''))t=t+' ';return t;}
+function doText(n){var v=n.nodeValue;if(seen.get(n)===v)return;if(n.parentNode&&skipEl(n.parentNode)){seen.set(n,v);return;}var t=tr(v);if(t!==v&&src==='zh')t=pad(n,t);if(t!==v)n.nodeValue=t;seen.set(n,t);}
+var ATTR=['placeholder','title','aria-label'];
+function doEl(el){if(skipEl(el))return;ATTR.forEach(function(a){var v=el.getAttribute(a);if(v){var t=tr(v);if(t!==v)el.setAttribute(a,t);}});
+  if(el.tagName==='INPUT'&&/^(button|submit)$/i.test(el.type)){var v=el.value,t=tr(v);if(t!==v)el.value=t;}}
+function walk(root){if(root.nodeType===3){doText(root);return;}if(root.nodeType!==1)return;if(skipEl(root))return;doEl(root);
+  var w=document.createTreeWalker(root,5,null),n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doEl(n);}}
+function startDom(){
+  if(document.title)document.title=tr(document.title);
+  walk(document.body);
+  new MutationObserver(function(rs){rs.forEach(function(r){
+    if(r.type==='characterData')doText(r.target);
+    else if(r.type==='attributes'){if(r.target.nodeType===1)doEl(r.target);}
+    else r.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+}
+if(on){
+  var P2=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+  if(P2)['fillText','strokeText','measureText'].forEach(function(fn){var o=P2[fn];P2[fn]=function(t){var a=Array.prototype.slice.call(arguments);a[0]=tr(String(t));return o.apply(this,a);};});
+  ['alert','confirm','prompt'].forEach(function(fn){var o=window[fn];if(o)window[fn]=function(m){var a=Array.prototype.slice.call(arguments);a[0]=tr(String(m==null?'':m));return o.apply(window,a);};});
+}
+/* speech: translate the words and use a voice for the chosen language */
+if(window.speechSynthesis&&C.speech!==false){try{
+  var ss=window.speechSynthesis,sp=ss.speak.bind(ss),want=SPEECH[L];var want0=want;
+  var fit=function(v){return v&&String(v.lang||'').replace('_','-').toLowerCase().indexOf(want.slice(0,2))===0;};
+  window.I18N.voice=function(){var vs=ss.getVoices()||[],p=vs.filter(fit);return p.filter(function(v){return v.lang.replace('_','-')===want})[0]||p[0]||null;};
+  ss.speak=function(u){try{if(on){var t=tr(u.text);if(t!==u.text)u.text=t;}want=/[\u3400-\u9fff]/.test(u.text)?'zh-CN':(L==='zh'?(src==='fr'?'fr-FR':'en-US'):want0);
+    if(on||C.forceSpeech){if(!u.lang||u.lang.slice(0,2)!==want.slice(0,2))u.lang=want;if(u.voice&&!fit(u.voice))u.voice=window.I18N.voice();}}catch(e){}return sp(u);};
+}catch(e){}}
+function boot(){if(C.css&&C.css[L]){var cs=document.createElement('style');cs.textContent=C.css[L];document.head.appendChild(cs);}if(on)startDom();if(C.picker!==false)picker();if(dbg)setInterval(function(){console.log('I18N-MISS '+JSON.stringify(Array.from(miss)));},3000);}
+if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
+})();
+
+</script>
+
+<div id="app">
+  <div id="hud">
+    <span class="pill" id="leftPill">🪙 <span id="coins">0</span></span>
+    <span id="title-mini">BAO RUSH!</span>
+    <span class="pill" id="rightPill">⏱ <span id="time">2:30</span></span>
+  </div>
+  <div id="orders"></div>
+  <canvas id="game"></canvas>
+  <div id="controls">
+    <div id="stick" style="display:none"><div id="knob"></div></div>
+    <div id="chopBtn" class="btn" style="display:none">CHOP</div>
+    <div id="grabBtn" class="btn" style="display:none">GRAB</div>
+    <div id="tapHint">👆 Tap anything in the kitchen.<br>Chef Bao walks there and uses it!</div>
+    <div id="pzBar" style="display:none">
+      <div id="pzTip"></div>
+      <div class="pzbtns"><span class="pzb" id="hintBtn" style="background:#ffd166;box-shadow:0 4px 0 #c9962f">💡 Hint</span><span class="pzb" id="undoBtn">↩ Undo</span><span class="pzb" id="restartBtn">🔄 Restart</span><span class="pzb" id="menuBtn">☰ Levels</span></div>
+    </div>
+    <div id="keys">Or use keys: arrows / WASD move · SPACE grab · hold E chop</div>
+  </div>
+</div>
+<div id="overlay"><div id="panel"></div></div>
+
+<script>
+(function(){
+// ---------- Levels ----------
+var ING = {
+  tomato:{e:'🍅',p:'chop'}, lettuce:{e:'🥬',p:'chop'}, bun:{e:'🍞',p:'none'}, meat:{e:'🟤',p:'cook'},
+  dumpling:{e:'🥟',p:'cook'}, cucumber:{e:'🥒',p:'chop'}, chili:{e:'🌶️',p:'chop'}, rice:{e:'🍚',p:'none'},
+  noodles:{e:'🍝',p:'cook'}, egg:{e:'🥚',p:'cook',done:'🍳'}, mushroom:{e:'🍄',p:'chop'}, shrimp:{e:'🍤',p:'cook'},
+  fish:{e:'🐟',p:'chop'}
+};
+var LEVELS = [
+  { name:'Burger Bistro', icon:'🍔', tag:'Easy', floor:['#f2e1c2','#e8d2ac'], bg:'#2b1d3a', pace:1, stars:[70,160,260],
+    map:["##1234#CCW#",
+         "#.........#",
+         "S.........#",
+         "S...##....P",
+         "#...##....#",
+         "#.........X",
+         "#.........#",
+         "###########"],
+    ings:['tomato','lettuce','bun','meat'],
+    recipes:{
+      salad:  {emoji:'🥗', ings:['lettuce','tomato'], time:45, pay:20},
+      burger: {emoji:'🍔', ings:['bun','meat'], time:50, pay:20},
+      toast:  {emoji:'🥪', ings:['bun','tomato'], time:40, pay:15},
+      mega:   {emoji:'🍔', ings:['bun','meat','lettuce','tomato'], time:75, pay:45, star:true}
+    }},
+  { name:'Dumpling House', icon:'🥟', tag:'Medium', floor:['#f8dcdc','#efc6c6'], bg:'#3a1d24', pace:0.95, stars:[70,160,260],
+    map:["#W##12##CC#",
+         "#.........#",
+         "#.##...##.3",
+         "#.........4",
+         "P.##...##.#",
+         "#.........#",
+         "X.........#",
+         "##SSS######"],
+    ings:['dumpling','chili','rice','cucumber'],
+    recipes:{
+      dumplings:{emoji:'🥟', ings:['dumpling','chili'], time:45, pay:20},
+      ricebowl: {emoji:'🍚', ings:['rice','cucumber'], time:40, pay:15},
+      spicy:    {emoji:'🥗', ings:['cucumber','chili'], time:40, pay:20},
+      feast:    {emoji:'🍱', ings:['dumpling','rice','cucumber','chili'], time:75, pay:45, star:true}
+    }},
+  { name:'Noodle Stand', icon:'🍜', tag:'Hard', floor:['#dcecf7','#c8dfef'], bg:'#1d2a3a', pace:0.9, stars:[60,150,240],
+    map:["#12##W##34#",
+         "#.........#",
+         "S...#.#...C",
+         "S...#.#...C",
+         "S...#.#...#",
+         "#.........P",
+         "#.........X",
+         "###########"],
+    ings:['noodles','egg','mushroom','shrimp'],
+    recipes:{
+      eggnoodle:{emoji:'🍜', ings:['noodles','egg'], time:50, pay:20},
+      mushsoup: {emoji:'🍲', ings:['noodles','mushroom'], time:45, pay:20},
+      tempura:  {emoji:'🍤', ings:['shrimp','mushroom'], time:45, pay:20},
+      ramen:    {emoji:'🍜', ings:['noodles','egg','mushroom','shrimp'], time:80, pay:50, star:true}
+    }},
+  { name:'Sushi Bar', icon:'🍣', tag:'Super hard', floor:['#e0f3dc','#cde9c7'], bg:'#1d3a2a', pace:0.85, stars:[60,150,240],
+    map:["###1#2#3#4#",
+         "#.........#",
+         "C..#####..S",
+         "C.........S",
+         "#..#####..#",
+         "#.........W",
+         "X.........P",
+         "###########"],
+    ings:['rice','fish','cucumber','shrimp'],
+    recipes:{
+      sushi:   {emoji:'🍣', ings:['rice','fish'], time:40, pay:20},
+      onigiri: {emoji:'🍙', ings:['rice','cucumber'], time:40, pay:15},
+      bento:   {emoji:'🍱', ings:['rice','shrimp'], time:45, pay:20},
+      rainbow: {emoji:'🌈', ings:['rice','fish','cucumber','shrimp'], time:75, pay:50, star:true}
+    }}
+];
+// Longer + harder: every kitchen also has a NIGHT SHIFT (4 minutes, orders run out faster, up to 5 orders at once)
+LEVELS.slice().forEach(function(L){ var n={}; for (var k in L) n[k]=L[k];
+  n.name=L.name+' · Night Shift'; n.icon='🌙'+L.icon; n.tag='Extra long'; n.round=240; n.pace=L.pace*0.72; n.maxOrders=5; n.night=true;
+  n.stars=[Math.round(L.stars[0]*1.8),Math.round(L.stars[1]*1.9),Math.round(L.stars[2]*2)]; LEVELS.push(n); });
+var COLS = 11, ROWS = 8, mode = 'rush';
+var KIND = {'#':'counter','1':'crate','2':'crate','3':'crate','4':'crate','C':'board','S':'stove','P':'plates','W':'window','X':'trash','.':'floor'};
+var level = 0, LV = LEVELS[0], RECIPES = LV.recipes;
+var outfit = 'chef';
+try { outfit = localStorage.getItem('baoOutfit') || 'chef'; } catch(e){}
+function setOutfit(id){ outfit=id; try { localStorage.setItem('baoOutfit', id); } catch(e){} }
+var ROUND = 150;
+function icon(t){ return ING[t].e; }
+
+var grid;
+function buildGrid(){
+  grid = [];
+  for (var y=0;y<ROWS;y++){ var row=[]; for (var x=0;x<COLS;x++){ var ch=LV.map[y].charAt(x); var n='1234'.indexOf(ch); row.push({k:KIND[ch], ing:n>=0?LV.ings[n]:null, item:null}); } grid.push(row); }
+}
+function tile(x,y){ if (x<0||y<0||x>=COLS||y>=ROWS) return null; return grid[y][x]; }
+function solid(x,y){ var t=tile(Math.floor(x),Math.floor(y)); return !t || t.k!=='floor'; }
+
+// ---------- State ----------
+var player, orders, coins, timeLeft, running=false, nextOrderIn, popups, served, missed, elapsed, shakeT=0;
+function reset(){
+  COLS=11; ROWS=8; mode='rush';
+  document.getElementById('leftPill').innerHTML='🪙 <span id="coins">0</span>';
+  document.getElementById('rightPill').innerHTML='⏱ <span id="time">'+(LV.round===240?'4:00':'2:30')+'</span>';
+  buildGrid();
+  player = {x:5.5, y:1.6, fx:0, fy:1, hold:null, walk:0};
+  orders = []; coins = 0; timeLeft = LV.round||ROUND; nextOrderIn = 3; popups=[]; served=0; missed=0; elapsed=0;
+  addOrder(); addOrder();
+}
+function addOrder(){
+  var keys = [];
+  for (var rk in RECIPES){ if (!RECIPES[rk].star) keys.push(rk); else if (elapsed > 45) keys.push(rk, rk); }
+  var k = keys[Math.floor(Math.random()*keys.length)];
+  var tm = RECIPES[k].time*LV.pace;
+  orders.push({k:k, t:tm, max:tm});
+  renderOrders();
+}
+
+// ---------- Items ----------
+function canChop(it){ return ING[it.t] && ING[it.t].p==='chop'; }
+function canCook(it){ return ING[it.t] && ING[it.t].p==='cook'; }
+function isReady(it){
+  var d = ING[it.t]; if (!d) return false;
+  if (d.p==='chop') return it.s==='chop';
+  if (d.p==='cook') return it.s==='cook';
+  return true;
+}
+function addToPlate(plate, it){
+  if (!isReady(it)) return false;
+  if (plate.items.indexOf(it.t)>=0 || plate.items.length>=4) return false;
+  plate.items.push(it.t); return true;
+}
+function sameSet(a,b){ if (a.length!==b.length) return false; for (var i=0;i<a.length;i++) if (b.indexOf(a[i])<0) return false; return true; }
+function plateRecipe(plate){ for (var k in RECIPES) if (sameSet(plate.items, RECIPES[k].ings)) return k; return null; }
+
+// ---------- Interaction ----------
+function target(){
+  var px = player.x + player.fx*0.8, py = player.y + player.fy*0.8;
+  var tx=Math.floor(px), ty=Math.floor(py), t=tile(tx,ty);
+  if (t && t.k!=='floor') return {x:tx,y:ty,t:t};
+  return null;
+}
+// ---------- Tap to walk ----------
+function findPath(gx,gy){
+  // goal: a station tile (walk next to it) or a floor tile (walk onto it)
+  var sx=Math.floor(player.x), sy=Math.floor(player.y);
+  var gt = tile(gx,gy); if (!gt) return null;
+  var isGoal = function(x,y){
+    if (gt.k==='floor') return x===gx && y===gy;
+    return Math.abs(x-gx)+Math.abs(y-gy)===1;
+  };
+  var prev={}, q=[[sx,sy]], key=function(x,y){return x+','+y;};
+  prev[key(sx,sy)] = null;
+  var D=[[1,0],[-1,0],[0,1],[0,-1]];
+  while (q.length){
+    var c=q.shift();
+    if (isGoal(c[0],c[1])){
+      var path=[], k=key(c[0],c[1]), n=c;
+      while (n){ path.unshift({x:n[0]+0.5,y:n[1]+0.5}); n=prev[key(n[0],n[1])]; }
+      path.shift(); // drop start tile
+      return path;
+    }
+    for (var i=0;i<4;i++){
+      var nx=c[0]+D[i][0], ny=c[1]+D[i][1], t=tile(nx,ny);
+      if (t && t.k==='floor' && !(key(nx,ny) in prev)){ prev[key(nx,ny)]=c; q.push([nx,ny]); }
+    }
+  }
+  return null;
+}
+function tapTile(tx,ty){
+  if (!running) return;
+  // puzzle: a new tap finishes the walk in progress first, so no move is lost
+  if (mode==='puzzle' && player.path){ var end=player.path[player.path.length-1]; player.x=end.x; player.y=end.y; player.path=null; arrive(); if (!running) return; }
+  var t = tile(tx,ty); if (!t) return;
+  var path = findPath(tx,ty);
+  if (!path){ sfx('nope'); return; }
+  // first step: slide to own tile center so we never clip corners
+  path.unshift({x:Math.floor(player.x)+0.5, y:Math.floor(player.y)+0.5});
+  player.path = path;
+  player.goal = t.k==='floor' ? null : {x:tx,y:ty};
+  player.autoChop = false;
+  tapMark = {x:tx,y:ty,t:0.5};
+}
+var tapMark = null;
+function arrive(){
+  var g = player.goal; player.goal=null;
+  if (!g) return;
+  if (mode==='puzzle'){ pzArrive(g); return; }
+  var dx = g.x+0.5-player.x, dy = g.y+0.5-player.y;
+  if (Math.abs(dx)>Math.abs(dy)){ player.fx=dx>0?1:-1; player.fy=0; } else { player.fy=dy>0?1:-1; player.fx=0; }
+  var t = tile(g.x,g.y);
+  // empty hands at a board with raw veggies = chop automatically
+  if (t.k==='board' && !player.hold && t.item && t.item.s==='raw' && canChop(t.item)){ player.autoChop=true; return; }
+  grab();
+  // just dropped raw veggies on a board? start chopping right away
+  if (t.k==='board' && !player.hold && t.item && t.item.s==='raw' && canChop(t.item)) player.autoChop=true;
+}
+function onCanvasTap(cx,cy){
+  var r = canvas.getBoundingClientRect();
+  var tx = Math.floor((cx-r.left)/TS), ty = Math.floor((cy-r.top)/TS);
+  tapTile(tx,ty);
+}
+
+function grab(){
+  var tg = target(); if (!tg) { sfx('nope'); return; }
+  var t = tg.t, h = player.hold;
+  if (t.k==='crate'){
+    if (!h){ player.hold={t:t.ing, s:'raw', p:0}; sfx('pick'); }
+    else sfx('nope');
+    return;
+  }
+  if (t.k==='plates'){ if (!h){ player.hold={t:'plate', items:[]}; sfx('pick'); } else sfx('nope'); return; }
+  if (t.k==='trash'){
+    if (!h){ sfx('nope'); return; }
+    if (h.t==='plate') h.items=[]; else player.hold=null;
+    sfx('trash'); return;
+  }
+  if (t.k==='window'){
+    if (h && h.t==='plate') serve(tg); else sfx('nope');
+    return;
+  }
+  // counter, board, stove
+  if (!h){
+    if (t.item){ player.hold=t.item; t.item=null; sfx('pick'); } else sfx('nope');
+    return;
+  }
+  if (!t.item){
+    if (t.k==='stove' && !canCook(h)){ sfx('nope'); return; }
+    t.item=h; player.hold=null; sfx('drop'); return;
+  }
+  if (h.t==='plate' && t.item.t!=='plate'){ if (addToPlate(h,t.item)){ t.item=null; sfx('plate'); return; } }
+  else if (t.item.t==='plate' && h.t!=='plate'){ if (addToPlate(t.item,h)){ player.hold=null; sfx('plate'); return; } }
+  sfx('nope');
+}
+function serve(tg){
+  var plate = player.hold, k = plateRecipe(plate), best=-1;
+  if (k){ for (var i=0;i<orders.length;i++){ if (orders[i].k===k){ best=i; break; } } }
+  var cx=(tg.x+0.5), cy=(tg.y+1.2);
+  if (best<0){ sfx('nope'); popup(cx,cy,'Nobody ordered that!', '#ff8080'); return; }
+  var o = orders[best], r = RECIPES[k];
+  var tip = Math.round(10*o.t/o.max);
+  coins += r.pay + tip; served++;
+  orders.splice(best,1); renderOrders();
+  player.hold = null;
+  popup(cx,cy,'+'+(r.pay+tip)+(tip>=7?' Speedy!':''), '#ffd166');
+  sfx('serve');
+  if (orders.length<2) nextOrderIn = Math.min(nextOrderIn, 2);
+}
+function popup(x,y,txt,col){ popups.push({x:x,y:y,txt:txt,col:col,t:1.6}); }
+
+// ---------- Input ----------
+var keys = {}, joy = {x:0,y:0}, chopHeld=false;
+document.addEventListener('keydown', function(e){
+  var k = e.keyCode;
+  if (k===32||k===74){ if (!keys[k] && running) grab(); e.preventDefault(); }
+  
+  keys[k]=true;
+  if (k>=37&&k<=40) e.preventDefault();
+});
+document.addEventListener('keyup', function(e){ keys[e.keyCode]=false; });
+
+var stick = document.getElementById('stick'), knob = document.getElementById('knob');
+var stickId = null;
+function stickMove(cx,cy){
+  var r = stick.getBoundingClientRect();
+  var dx = cx-(r.left+r.width/2), dy = cy-(r.top+r.height/2);
+  var max = r.width/2, d = Math.sqrt(dx*dx+dy*dy);
+  if (d>max){ dx=dx/d*max; dy=dy/d*max; }
+  knob.style.left = (40+dx)+'px'; knob.style.top=(40+dy)+'px';
+  joy.x = dx/max; joy.y = dy/max;
+}
+function stickEnd(){ stickId=null; joy.x=0; joy.y=0; knob.style.left='40px'; knob.style.top='40px'; }
+var controls = document.getElementById('controls');
+controls.addEventListener('touchstart', function(e){
+  e.preventDefault();
+  for (var i=0;i<e.changedTouches.length;i++){
+    var tc=e.changedTouches[i];
+    var el = document.elementFromPoint(tc.clientX, tc.clientY);
+    if (el===grabBtn){ pressGrab(); grabBtn.touchId=tc.identifier; }
+    else if (el===chopBtn){ chopHeld=true; chopBtn.className='btn down'; chopBtn.touchId=tc.identifier; }
+    else if (stickId===null && tc.clientX < window.innerWidth*0.55){ stickId=tc.identifier; stickMove(tc.clientX,tc.clientY); }
+  }
+}, false);
+controls.addEventListener('touchmove', function(e){
+  e.preventDefault();
+  for (var i=0;i<e.changedTouches.length;i++){ var tc=e.changedTouches[i]; if (tc.identifier===stickId) stickMove(tc.clientX,tc.clientY); }
+}, false);
+function touchEnd(e){
+  for (var i=0;i<e.changedTouches.length;i++){
+    var tc=e.changedTouches[i];
+    if (tc.identifier===stickId) stickEnd();
+    if (tc.identifier===chopBtn.touchId){ chopHeld=false; chopBtn.className='btn'; chopBtn.touchId=null; }
+    if (tc.identifier===grabBtn.touchId){ grabBtn.className='btn'; grabBtn.touchId=null; }
+  }
+}
+controls.addEventListener('touchend', touchEnd, false);
+controls.addEventListener('touchcancel', touchEnd, false);
+var grabBtn = document.getElementById('grabBtn'), chopBtn = document.getElementById('chopBtn');
+function pressGrab(){ grabBtn.className='btn down'; if (running) grab(); }
+// mouse fallback
+var mouseStick=false;
+grabBtn.addEventListener('mousedown', function(){ pressGrab(); });
+grabBtn.addEventListener('mouseup', function(){ grabBtn.className='btn'; });
+chopBtn.addEventListener('mousedown', function(){ chopHeld=true; chopBtn.className='btn down'; });
+document.addEventListener('mouseup', function(){ chopHeld=false; chopBtn.className='btn'; grabBtn.className='btn'; if (mouseStick){ mouseStick=false; stickEnd(); } });
+stick.addEventListener('mousedown', function(e){ mouseStick=true; stickMove(e.clientX,e.clientY); });
+document.addEventListener('mousemove', function(e){ if (mouseStick) stickMove(e.clientX,e.clientY); });
+
+// ---------- Sound ----------
+var actx = null;
+function audio(){ if (!actx){ try { var AC = window.AudioContext||window.webkitAudioContext; if (AC) actx=new AC(); } catch(e){} } return actx; }
+function tone(f,d,type,vol,slide){
+  var a = audio(); if (!a) return;
+  try {
+    var o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    if (slide) o.frequency.linearRampToValueAtTime(slide,t+d);
+    g.gain.setValueAtTime(vol||0.15,t); g.gain.linearRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+0.02);
+  } catch(e){}
+}
+function sfx(n){
+  if (n==='pick') tone(520,0.08,'triangle',0.15,700);
+  else if (n==='drop') tone(400,0.08,'triangle',0.15,300);
+  else if (n==='plate') { tone(880,0.07,'sine',0.12); setTimeout(function(){tone(1100,0.08,'sine',0.12);},60); }
+  else if (n==='nope') tone(160,0.15,'square',0.07,120);
+  else if (n==='trash') tone(300,0.2,'sawtooth',0.06,80);
+  else if (n==='chop') tone(1200+Math.random()*300,0.03,'square',0.05);
+  else if (n==='done') tone(990,0.12,'sine',0.15,1320);
+  else if (n==='burn') tone(120,0.4,'sawtooth',0.08,60);
+  else if (n==='serve') { tone(660,0.1,'triangle',0.15); setTimeout(function(){tone(880,0.1,'triangle',0.15);},90); setTimeout(function(){tone(1320,0.2,'triangle',0.15);},180); }
+  else if (n==='miss') tone(220,0.35,'square',0.07,110);
+}
+
+// ---------- Layout ----------
+var canvas = document.getElementById('game'), ctx = canvas.getContext('2d'), TS = 40, DPR = 1;
+var isTouch = ('ontouchstart' in window);
+function layout(){
+  var W = window.innerWidth, H = window.innerHeight;
+  var ctrlH = mode==='puzzle' ? 110 : (isTouch ? 70 : 90);
+  document.getElementById('pzBar').style.display = mode==='puzzle'?'block':'none';
+  document.getElementById('tapHint').style.display = mode==='puzzle'?'none':'block';
+  document.getElementById('controls').style.height = ctrlH+'px';
+  document.getElementById('keys').style.display = (isTouch||mode==='puzzle') ? 'none' : 'block';
+  var availH = H - 40 - 74 - ctrlH - 8;
+  TS = Math.floor(Math.min((W-8)/COLS, availH/ROWS, 72));
+  if (TS<20) TS=20;
+  DPR = window.devicePixelRatio || 1;
+  canvas.width = TS*COLS*DPR; canvas.height = TS*ROWS*DPR;
+  canvas.style.width = (TS*COLS)+'px'; canvas.style.height=(TS*ROWS)+'px';
+  document.getElementById('app').style.height = H+'px';
+}
+window.addEventListener('resize', layout);
+canvas.addEventListener('touchstart', function(e){ e.preventDefault(); var tc=e.changedTouches[0]; onCanvasTap(tc.clientX,tc.clientY); }, false);
+canvas.addEventListener('mousedown', function(e){ onCanvasTap(e.clientX,e.clientY); }, false);
+window.addEventListener('orientationchange', function(){ setTimeout(layout,300); });
+
+// ---------- Update ----------
+function update(dt){
+  if (mode==='puzzle'){ pzUpdate(dt); return; }
+  elapsed += dt;
+  // movement
+  var mx = joy.x, my = joy.y;
+  if (keys[37]||keys[65]) mx-=1; if (keys[39]||keys[68]) mx+=1;
+  if (keys[38]||keys[87]) my-=1; if (keys[40]||keys[83]) my+=1;
+  var m = Math.sqrt(mx*mx+my*my);
+  if (m>0.2){ player.path=null; player.goal=null; player.autoChop=false; }
+  if (player.path){
+    var wp = player.path[0], ddx = wp.x-player.x, ddy = wp.y-player.y, dd = Math.sqrt(ddx*ddx+ddy*ddy), step = 7*dt;
+    if (dd<=step){ player.x=wp.x; player.y=wp.y; player.path.shift(); }
+    else { player.x += ddx/dd*step; player.y += ddy/dd*step; }
+    if (dd>0.01){ if (Math.abs(ddx)>Math.abs(ddy)){ player.fx=ddx>0?1:-1; player.fy=0; } else { player.fy=ddy>0?1:-1; player.fx=0; } }
+    player.walk += dt*14;
+    if (!player.path.length){ player.path=null; arrive(); }
+  }
+  else if (m>0.2){
+    if (m>1){ mx/=m; my/=m; m=1; }
+    var sp = 6.5 * (m<0.5?0.6:1);
+    var nx = mx/ (Math.sqrt(mx*mx+my*my)) , ny = my/(Math.sqrt(mx*mx+my*my));
+    var r = 0.3;
+    var X = player.x + nx*sp*dt;
+    if (!solid(X-r,player.y-r)&&!solid(X+r,player.y-r)&&!solid(X-r,player.y+r)&&!solid(X+r,player.y+r)) player.x=X;
+    var Y = player.y + ny*sp*dt;
+    if (!solid(player.x-r,Y-r)&&!solid(player.x+r,Y-r)&&!solid(player.x-r,Y+r)&&!solid(player.x+r,Y+r)) player.y=Y;
+    if (Math.abs(mx)>Math.abs(my)){ player.fx = mx>0?1:-1; player.fy=0; } else { player.fy = my>0?1:-1; player.fx=0; }
+    player.walk += dt*10;
+  }
+  // chopping
+  var chopping = chopHeld || keys[69] || keys[75] || player.autoChop;
+  player.chopping = false;
+  if (chopping){
+    var tg = target();
+    if (tg && tg.t.k==='board' && tg.t.item && canChop(tg.t.item) && tg.t.item.s==='raw'){
+      var it = tg.t.item; it.p += dt/0.8; player.chopping=true;
+      if (Math.random()<dt*14) sfx('chop');
+      if (it.p>=1){ it.s='chop'; it.p=0; sfx('done'); player.autoChop=false; }
+    } else player.autoChop=false;
+  }
+  // stoves
+  for (var y=0;y<ROWS;y++) for (var x=0;x<COLS;x++){
+    var t = grid[y][x];
+    if (t.k==='stove' && t.item && canCook(t.item)){
+      var it2=t.item;
+      if (it2.s==='raw'){ it2.p += dt/3; if (it2.p>=1){ it2.s='cook'; it2.p=0; sfx('done'); } }
+      else if (it2.s==='cook'){ it2.p += dt/6; if (it2.p>=1){ it2.s='burnt'; it2.p=0; sfx('burn'); popup(x+0.5,y+0.5,'Burnt!','#ff8080'); } }
+    }
+  }
+  // orders
+  for (var i=orders.length-1;i>=0;i--){
+    orders[i].t -= dt;
+    if (orders[i].t<=0){ orders.splice(i,1); coins=Math.max(0,coins-10); missed++; sfx('miss'); popup(COLS/2,ROWS/2,'Order lost! -10','#ff8080'); shakeT=0.4; renderOrders(); }
+  }
+  nextOrderIn -= dt;
+  if (nextOrderIn<=0){ if (orders.length<(LV.maxOrders||4)) addOrder(); nextOrderIn = LV.night ? Math.max(4.5, 9 - elapsed/20) : Math.max(6, 11 - elapsed/20); }
+  if (orders.length===0) { addOrder(); }
+  // popups
+  for (var j=popups.length-1;j>=0;j--){ popups[j].t-=dt; popups[j].y-=dt*0.6; if (popups[j].t<=0) popups.splice(j,1); }
+  if (shakeT>0) shakeT-=dt;
+  timeLeft -= dt;
+  if (timeLeft<=0){ timeLeft=0; endGame(); }
+}
+
+// ---------- HUD ----------
+var ordersEl = document.getElementById('orders');
+function renderOrders(){
+  var h='';
+  for (var i=0;i<orders.length;i++){
+    var r = RECIPES[orders[i].k], ings='';
+    for (var j=0;j<r.ings.length;j++) ings += icon(r.ings[j]);
+    h += '<div class="order"><div class="dish">'+r.emoji+(r.star?'<span style="font-size:14px">⭐</span>':'')+'</div><div class="ings">'+ings+'</div><div class="bar"></div></div>';
+  }
+  ordersEl.innerHTML = h;
+}
+function updateHud(){
+  document.getElementById('coins').innerHTML = coins;
+  var s = Math.ceil(timeLeft); document.getElementById('time').innerHTML = Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);
+  var els = ordersEl.childNodes;
+  for (var i=0;i<els.length && i<orders.length;i++){
+    var f = orders[i].t/orders[i].max;
+    var bar = els[i].lastChild;
+    bar.style.width = (f*100)+'%';
+    bar.style.background = f>0.5?'#3ecf6e':(f>0.25?'#f5b041':'#e74c3c');
+    els[i].className = 'order'+(f<0.2?' hurry':'');
+  }
+}
+
+// ---------- Draw ----------
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
+function emoji(e,x,y,size){ ctx.font = Math.round(size)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(e,x,y+size*0.05); }
+function patty(x,y,s,state){
+  ctx.fillStyle = state==='raw'?'#e8828a':(state==='cook'?'#8a4b28':'#222');
+  ctx.beginPath(); ctx.ellipse ? ctx.ellipse(x,y,s*0.42,s*0.3,0,0,Math.PI*2) : ctx.arc(x,y,s*0.36,0,Math.PI*2); ctx.fill();
+  if (state==='cook'){ ctx.strokeStyle='#5a2e14'; ctx.lineWidth=s*0.06; ctx.beginPath(); ctx.moveTo(x-s*0.2,y-s*0.08); ctx.lineTo(x+s*0.2,y-s*0.08); ctx.moveTo(x-s*0.2,y+s*0.08); ctx.lineTo(x+s*0.2,y+s*0.08); ctx.stroke(); }
+  if (state==='burnt'){ ctx.fillStyle='rgba(120,120,120,0.6)'; var tt=Date.now()/400; for (var i=0;i<3;i++){ ctx.beginPath(); ctx.arc(x+(i-1)*s*0.15, y-s*0.3-((tt+i*0.33)%1)*s*0.4, s*0.1,0,Math.PI*2); ctx.fill(); } }
+}
+function drawItem(it,x,y,s){
+  if (it.t==='plate'){
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,y,s*0.42,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#cfd8e3'; ctx.lineWidth=s*0.05; ctx.beginPath(); ctx.arc(x,y,s*0.3,0,Math.PI*2); ctx.stroke();
+    var rk = plateRecipe(it);
+    if (rk){ emoji(RECIPES[rk].emoji,x,y,s*0.6); if (RECIPES[rk].star) emoji('⭐',x+s*0.25,y-s*0.25,s*0.25); return; }
+    var n = it.items.length;
+    for (var i=0;i<n;i++){
+      var a = i/Math.max(n,1)*Math.PI*2 - Math.PI/2, ox = n>1?Math.cos(a)*s*0.16:0, oy = n>1?Math.sin(a)*s*0.16:0;
+      if (it.items[i]==='meat') patty(x+ox,y+oy,s*0.45,'cook'); else emoji(ING[it.items[i]].done||icon(it.items[i]),x+ox,y+oy,s*0.32);
+    }
+    return;
+  }
+  if (it.t==='meat'){ patty(x,y,s,it.s); return; }
+  var e = icon(it.t);
+  if (it.s==='chop'){ emoji(e,x-s*0.15,y+s*0.08,s*0.36); emoji(e,x+s*0.15,y+s*0.08,s*0.36); emoji(e,x,y-s*0.14,s*0.36); return; }
+  if (it.s==='burnt'){ patty(x,y,s,'burnt'); return; }
+  if (canCook(it) && it.s==='raw'){ ctx.globalAlpha=0.55; emoji(e,x,y,s*0.62); ctx.globalAlpha=1; return; }
+  if (it.s==='cook'){ emoji(ING[it.t].done||e,x,y,s*0.62); ctx.fillStyle='rgba(255,255,255,0.7)'; var tt=Date.now()/500; for (var q=0;q<2;q++){ ctx.beginPath(); ctx.arc(x+(q-0.5)*s*0.25, y-s*0.3-((tt+q*0.5)%1)*s*0.3, s*0.06,0,Math.PI*2); ctx.fill(); } return; }
+  emoji(e,x,y,s*0.62);
+}
+function bar(x,y,w,f,col){ ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(x,y,w,6*TS/40); ctx.fillStyle=col; ctx.fillRect(x,y,w*f,6*TS/40); }
+
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  var sx = shakeT>0 ? (Math.random()-0.5)*6 : 0;
+  ctx.translate(sx,0);
+  var s = TS;
+  for (var y=0;y<ROWS;y++) for (var x=0;x<COLS;x++){
+    var t = grid[y][x], X=x*s, Y=y*s;
+    if (t.k==='floor'){ ctx.fillStyle = LV.floor[(x+y)%2]; ctx.fillRect(X,Y,s,s); continue; }
+    // base counter
+    ctx.fillStyle='#8c5a3c'; ctx.fillRect(X,Y,s,s);
+    ctx.fillStyle='#c98b5e'; rr(X+2,Y+2,s-4,s-6,s*0.12); ctx.fill();
+    if (t.k==='crate'){
+      ctx.fillStyle='#a8733f'; rr(X+s*0.12,Y+s*0.12,s*0.76,s*0.7,s*0.08); ctx.fill();
+      ctx.strokeStyle='#6e4520'; ctx.lineWidth=s*0.05; ctx.beginPath(); ctx.moveTo(X+s*0.12,Y+s*0.47); ctx.lineTo(X+s*0.88,Y+s*0.47); ctx.stroke();
+      if (t.ing==='meat') patty(X+s/2,Y+s*0.45,s*0.8,'raw'); else emoji(icon(t.ing),X+s/2,Y+s*0.45,s*0.5);
+      if (mode==='puzzle') pzSupply(t,X,Y,s);
+    } else if (t.k==='board'){
+      ctx.fillStyle='#f0d9a8'; rr(X+s*0.15,Y+s*0.15,s*0.7,s*0.62,s*0.1); ctx.fill();
+      if (!t.item) emoji('🔪',X+s*0.5,Y+s*0.45,s*0.4);
+    } else if (t.k==='stove'){
+      ctx.fillStyle='#3d3d46'; rr(X+s*0.08,Y+s*0.08,s*0.84,s*0.8,s*0.1); ctx.fill();
+      var on = t.item && canCook(t.item) && t.item.s!=='burnt';
+      ctx.strokeStyle = on ? (Math.sin(Date.now()/120)>0?'#ff5a2a':'#ff9a3a') : '#666'; ctx.lineWidth=s*0.07;
+      ctx.beginPath(); ctx.arc(X+s/2,Y+s*0.48,s*0.3,0,Math.PI*2); ctx.stroke();
+    } else if (t.k==='plates'){
+      if (mode==='puzzle') pzSupply(t,X,Y,s);
+      for (var i=0;i<3;i++){ ctx.fillStyle='#fff'; ctx.strokeStyle='#b8c4d2'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(X+s/2,Y+s*0.55-i*s*0.08,s*0.32,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+    } else if (t.k==='window'){
+      ctx.fillStyle='#4aa3df'; rr(X+s*0.06,Y+s*0.06,s*0.88,s*0.82,s*0.1); ctx.fill();
+      emoji('🛎️',X+s/2,Y+s*0.38,s*0.42);
+      ctx.fillStyle='#fff'; ctx.font='bold '+Math.round(s*0.2)+'px Arial'; ctx.textAlign='center'; ctx.fillText('SERVE',X+s/2,Y+s*0.76);
+    } else if (t.k==='trash'){
+      ctx.fillStyle='#6b7a86'; rr(X+s*0.2,Y+s*0.15,s*0.6,s*0.68,s*0.08); ctx.fill();
+      ctx.fillStyle='#4b5862'; ctx.fillRect(X+s*0.15,Y+s*0.12,s*0.7,s*0.12);
+    }
+    if (t.wall){ ctx.fillStyle='rgba(40,20,50,0.55)'; ctx.fillRect(X,Y,s,s); }
+    if (t.ghost) pzGhost(t,X,Y,s);
+    if (t.item){
+      drawItem(t.item, X+s/2, Y+s*0.45, s);
+      if (t.k==='board' && t.item.s==='raw' && t.item.p>0) bar(X+s*0.1,Y+s*0.82,s*0.8,t.item.p,'#3ecf6e');
+      if (mode==='puzzle'){ pzBadges(t, X, Y, s); }
+      else if (t.k==='stove' && canCook(t.item)){
+        if (t.item.s==='raw') bar(X+s*0.1,Y+s*0.82,s*0.8,t.item.p,'#3ecf6e');
+        else if (t.item.s==='cook' && t.item.p>0.4){ bar(X+s*0.1,Y+s*0.82,s*0.8,t.item.p, (Math.sin(Date.now()/100)>0)?'#e74c3c':'#f5b041'); if (t.item.p>0.6) emoji('⚠️',X+s*0.82,Y+s*0.15,s*0.3); }
+      }
+    }
+  }
+  // target highlight
+  var tg = target();
+  if (mode==='puzzle' && hintTile){
+    var hp = 0.5+0.5*Math.sin(Date.now()/150);
+    ctx.strokeStyle='rgba(255,209,102,'+(0.6+0.4*hp)+')'; ctx.lineWidth=4+3*hp; rr(hintTile.x*s+2,hintTile.y*s+2,s-4,s-4,s*0.15); ctx.stroke();
+    emoji('💡', hintTile.x*s+s*0.8, hintTile.y*s+s*0.15-hp*s*0.08, s*0.34);
+  }
+  if (player.goal){ ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=3; rr(player.goal.x*s+4,player.goal.y*s+4,s-8,s-8,s*0.15); ctx.stroke(); }
+  if (tg){ ctx.strokeStyle='#ffe14d'; ctx.lineWidth=3; rr(tg.x*s+2,tg.y*s+2,s-4,s-4,s*0.15); ctx.stroke(); }
+  drawChef(player.x*s, player.y*s, s);
+  // popups
+  for (var j=0;j<popups.length;j++){
+    var p=popups[j]; ctx.globalAlpha = Math.min(1,p.t);
+    ctx.font='bold '+Math.round(s*0.42)+'px Arial'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#2b1d3a';
+    ctx.strokeText(p.txt,p.x*s,p.y*s); ctx.fillStyle=p.col; ctx.fillText(p.txt,p.x*s,p.y*s); ctx.globalAlpha=1;
+  }
+}
+function drawChef(x,y,s){
+  var o = outfit;
+  var bob = Math.sin(player.walk)*s*0.03;
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(x,y+s*0.3,s*0.3,0,Math.PI*2); ctx.fill();
+  y += bob;
+  if (o==='super'){ // flappy red cape
+    var fl = Math.sin(Date.now()/150)*s*0.04;
+    ctx.fillStyle='#d62839'; ctx.beginPath(); ctx.moveTo(x-s*0.26,y-s*0.05); ctx.lineTo(x+s*0.26,y-s*0.05); ctx.lineTo(x+s*0.4+fl,y+s*0.42); ctx.lineTo(x-s*0.4-fl,y+s*0.42); ctx.closePath(); ctx.fill();
+  }
+  if (o==='wizard'){ // starry robe peeking out
+    ctx.fillStyle='#5b2c83'; ctx.beginPath(); ctx.moveTo(x-s*0.3,y); ctx.lineTo(x+s*0.3,y); ctx.lineTo(x+s*0.36,y+s*0.38); ctx.lineTo(x-s*0.36,y+s*0.38); ctx.closePath(); ctx.fill();
+  }
+  // body: round bao bun
+  ctx.fillStyle='#fffaf0'; ctx.strokeStyle='#e3d3b4'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(x,y,s*0.34,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  // bun pleats on top
+  ctx.strokeStyle='#e3d3b4'; ctx.beginPath(); ctx.moveTo(x-s*0.1,y-s*0.3); ctx.quadraticCurveTo(x,y-s*0.2,x+s*0.1,y-s*0.3); ctx.stroke();
+  // scarf / belt
+  var scarf = {chef:'#e63946', super:'#ffd166', fire:'#ffd166', wizard:'#8e44ad', astro:'#7f8c8d'}[o] || '#e63946';
+  ctx.fillStyle=scarf; ctx.fillRect(x-s*0.3,y+s*0.1,s*0.6,s*0.09);
+  if (o==='super'){ ctx.fillStyle='#d62839'; ctx.beginPath(); ctx.arc(x,y+s*0.145,s*0.07,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#ffd166'; ctx.font='bold '+Math.round(s*0.1)+'px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('B',x,y+s*0.15); }
+  if (o==='fire'){ ctx.fillStyle='#e8e8e8'; ctx.fillRect(x-s*0.3,y+s*0.12,s*0.6,s*0.03); }
+  if (o==='astro'){ ctx.fillStyle='#3498db'; ctx.fillRect(x-s*0.06,y+s*0.1,s*0.12,s*0.09); }
+  // face, looks toward facing
+  var fx = player.fx*s*0.08, fy = player.fy*s*0.05;
+  if (o==='super'){ ctx.fillStyle='#1d3557'; rr(x-s*0.27+fx,y-s*0.11+fy,s*0.54,s*0.13,s*0.06); ctx.fill(); }
+  if (player.fy>=0 || player.fx!==0){
+    ctx.fillStyle = o==='super' ? '#fff' : '#2b1d3a';
+    ctx.beginPath(); ctx.arc(x-s*0.1+fx,y-s*0.04+fy,s*0.04,0,Math.PI*2); ctx.arc(x+s*0.1+fx,y-s*0.04+fy,s*0.04,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ff9eb5'; ctx.beginPath(); ctx.arc(x-s*0.18+fx,y+s*0.04+fy,s*0.04,0,Math.PI*2); ctx.arc(x+s*0.18+fx,y+s*0.04+fy,s*0.04,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#2b1d3a'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(x+fx,y+s*0.02+fy,s*0.05,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+  }
+  // hats
+  if (o==='chef'){
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#cfcfcf'; ctx.lineWidth=1;
+    ctx.fillRect(x-s*0.12,y-s*0.42,s*0.24,s*0.08);
+    ctx.beginPath(); ctx.arc(x-s*0.08,y-s*0.48,s*0.08,0,Math.PI*2); ctx.arc(x+s*0.08,y-s*0.48,s*0.08,0,Math.PI*2); ctx.arc(x,y-s*0.53,s*0.09,0,Math.PI*2); ctx.fill();
+  } else if (o==='super'){
+    ctx.strokeStyle='#2b1d3a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y-s*0.33); ctx.quadraticCurveTo(x+s*0.1,y-s*0.45,x+s*0.02,y-s*0.5); ctx.stroke();
+  } else if (o==='fire'){
+    ctx.fillStyle='#d62828'; ctx.beginPath(); ctx.arc(x,y-s*0.22,s*0.26,Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse ? ctx.ellipse(x,y-s*0.22,s*0.36,s*0.07,0,0,Math.PI*2) : ctx.rect(x-s*0.36,y-s*0.26,s*0.72,s*0.08); ctx.fill();
+    ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(x,y-s*0.34,s*0.07,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#d62828'; ctx.font='bold '+Math.round(s*0.08)+'px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('1',x,y-s*0.335);
+  } else if (o==='wizard'){
+    ctx.fillStyle='#6c3483'; ctx.beginPath(); ctx.moveTo(x-s*0.28,y-s*0.24); ctx.lineTo(x+s*0.28,y-s*0.24); ctx.lineTo(x+s*0.08,y-s*0.78); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(x-s*0.06,y-s*0.4,s*0.035,0,Math.PI*2); ctx.arc(x+s*0.08,y-s*0.52,s*0.03,0,Math.PI*2); ctx.arc(x+s*0.04,y-s*0.32,s*0.025,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#4a235a'; ctx.fillRect(x-s*0.32,y-s*0.27,s*0.64,s*0.06);
+  } else if (o==='astro'){
+    ctx.fillStyle='rgba(180,220,255,0.25)'; ctx.strokeStyle='#bfe3ff'; ctx.lineWidth=Math.max(2,s*0.04);
+    ctx.beginPath(); ctx.arc(x,y-s*0.02,s*0.45,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(x-s*0.22,y-s*0.24,s*0.06,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#95a5a6'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x+s*0.2,y-s*0.42); ctx.lineTo(x+s*0.3,y-s*0.6); ctx.stroke();
+    ctx.fillStyle = Math.sin(Date.now()/250)>0 ? '#e74c3c' : '#ff8a80'; ctx.beginPath(); ctx.arc(x+s*0.3,y-s*0.62,s*0.05,0,Math.PI*2); ctx.fill();
+  }
+  // held item
+  if (player.hold){ drawItem(player.hold, x+player.fx*s*0.38, y+player.fy*s*0.3 - (player.fy===0?s*0.05:0), s*0.8); }
+  if (player.chopping){ emoji('🔪', x+player.fx*s*0.5, y+player.fy*s*0.5 - Math.abs(Math.sin(Date.now()/60))*s*0.15, s*0.35); }
+}
+
+// ---------- Screens ----------
+var overlay = document.getElementById('overlay'), panel = document.getElementById('panel');
+function best(i){ try { return parseInt(localStorage.getItem('baoRushBest'+i)||'0',10)||0; } catch(e){ return 0; } }
+function setBest(i,v){ try { localStorage.setItem('baoRushBest'+i, v); } catch(e){} }
+function starsFor(i,c){ var t=LEVELS[i].stars; return c>=t[2]?3:(c>=t[1]?2:(c>=t[0]?1:0)); }
+function starStr(n){ var st=''; for (var i=0;i<3;i++) st += i<n?'⭐':'☆'; return st; }
+function showStart(){
+  panel.innerHTML =
+    '<div class="big">🥟👨‍🍳</div><h1>Bao Rush!</h1>' +
+    '<p>You are <b>Chef Bao</b>, a tiny dumpling chef. Cook the orders before time runs out!</p>' +
+    '<p>👆 <b>Tap</b> a crate, board, stove or counter. Chef Bao runs there and picks up, puts down or chops by himself 🔪<br>Cook on the stove, but don\'t let it burn! 🔥<br>Put food on a plate 🍽 and take it to <b>SERVE</b> 🛎️</p>' +
+    '<div class="play modebtn" id="playBtn">🔥 RUSH</div>' +
+    '<div class="play modebtn" id="logicBtn" style="background:#b9a3e3;color:#2b1d3a;box-shadow:0 5px 0 #6e5a96">🧠 LOGIC BAO</div>' +
+    '<div class="play small" id="wardBtn0">👕 Wardrobe</div>';
+  overlay.style.display='flex';
+  bindBtn('playBtn', showLevels); bindBtn('logicBtn', showPuzzles); bindBtn('wardBtn0', function(){ showWardrobe(showStart); });
+}
+function showLevels(){
+  var h = '<h1 style="font-size:34px">Pick a kitchen</h1><div class="lvgrid">';
+  for (var i=0;i<LEVELS.length;i++){
+    var L=LEVELS[i], b=best(i);
+    h += '<div class="lv" id="lv'+i+'"><div class="lvi">'+L.icon+'</div><div class="lvn">'+(i+1)+'. '+L.name+'</div><div class="lvt">'+L.tag+'</div><div>'+starStr(starsFor(i,b))+'</div>'+(b?'<div class="lvt">Best 🪙 '+b+'</div>':'')+'</div>';
+  }
+  panel.innerHTML = h+'</div>';
+  overlay.style.display='flex';
+  for (var j=0;j<LEVELS.length;j++) (function(n){ bindBtn('lv'+n, function(){ showRecipes(n); }); })(j);
+}
+function showRecipes(i){
+  level=i; LV=LEVELS[i]; RECIPES=LV.recipes;
+  var h = '<div class="big">'+LV.icon+'</div><h1 style="font-size:34px">'+LV.name+'</h1><div class="recipes">';
+  for (var k in RECIPES){
+    var r=RECIPES[k], parts=[];
+    for (var j=0;j<r.ings.length;j++){ var d=ING[r.ings[j]]; parts.push((window.I18N?I18N.tr:String)((d.p==='chop'?'chopped ':(d.p==='cook'?'cooked ':''))+d.e)); }
+    h += r.emoji+(r.star?'⭐':'')+' = '+parts.join(' + ')+'<br>';
+  }
+  h += '</div><p style="font-size:13px;color:#bba8d6">⭐ '+LV.stars[0]+' · ⭐⭐ '+LV.stars[1]+' · ⭐⭐⭐ '+LV.stars[2]+' coins</p>';
+  h += '<div class="play" id="playBtn">COOK!</div><br><div class="play small" id="backBtn">◀ Levels</div>';
+  panel.innerHTML = h; overlay.style.display='flex';
+  bindBtn('playBtn', startGame); bindBtn('backBtn', showLevels);
+}
+function bindBtn(id, fn){
+  var b = document.getElementById(id), done=false;
+  var go = function(e){ if (e) e.preventDefault(); if (done) return; done=true; fn(); };
+  b.addEventListener('touchend', go, false);
+  b.addEventListener('click', go, false);
+}
+function startGame(){
+  audio(); if (actx && actx.resume) try{ actx.resume(); }catch(e){}
+  document.body.style.background = LV.bg;
+  reset(); layout(); overlay.style.display='none'; running=true; last=0;
+}
+function endGame(){
+  running=false;
+  var stars = starsFor(level, coins);
+  var isBest = coins>best(level); if (isBest) setBest(level, coins);
+  var st=starStr(stars);
+  var msg = ['Keep practicing, Chef!','Nice cooking!','Super chef!','LEGENDARY KITCHEN!'][stars];
+  panel.innerHTML = '<h1>Time\'s up!</h1><div class="big">'+st+'</div><p style="font-size:22px">'+msg+'</p>' +
+    '<p>🪙 '+coins+' coins'+(isBest?' · NEW BEST! 🏆':'')+'<br>🍽 Served '+served+' · 😢 Missed '+missed+'</p>' +
+    '<p style="font-size:13px;color:#bba8d6">'+LV.icon+' '+LV.name+' · ⭐ '+LV.stars[0]+' · ⭐⭐ '+LV.stars[1]+' · ⭐⭐⭐ '+LV.stars[2]+'</p>' +
+    '<div class="play" id="playBtn">PLAY AGAIN</div><br><div class="play small" id="backBtn">◀ Levels</div>';
+  overlay.style.display='flex'; bindBtn('playBtn', startGame); bindBtn('backBtn', showLevels); sfx('serve');
+}
+
+// ---------- Puzzle engine (turn based) ----------
+var PZ_ING = {
+  tomato:'chop', lettuce:'chop', bun:'none', meat:'cook', dumpling:'cook', cucumber:'chop', chili:'chop', rice:'none',
+  noodles:'cook', egg:'cook', mushroom:'chop', shrimp:'cook', fish:'chop'
+};
+var PZ_R = {
+  salad:['lettuce','tomato'], burger:['bun','meat'], toast:['bun','tomato'], mega:['bun','meat','lettuce','tomato'],
+  dumplings:['dumpling','chili'], ricebowl:['rice','cucumber'], spicy:['cucumber','chili'], feast:['dumpling','rice','cucumber','chili'],
+  eggnoodle:['noodles','egg'], mushsoup:['noodles','mushroom'], tempura:['shrimp','mushroom'], ramen:['noodles','egg','mushroom','shrimp'],
+  sushi:['rice','fish'], onigiri:['rice','cucumber'], bento:['rice','shrimp'], rainbow:['rice','fish','cucumber','shrimp']
+};
+var PUZZLES = [
+  { name:'First Salad', tip:'Chop both veggies and put them on one plate. Every tap is 1 move.',
+    map:["#12#C#",
+         "#....W",
+         "#....P",
+         "######"], ings:['lettuce','tomato'], orders:['salad'], cook:3, burn:6 },
+  { name:'Burger Time', tip:'The stove counts moves. The patty is cooked after 3 moves. Don\'t wait around!',
+    map:["#12S#",
+         "#...W",
+         "#...P",
+         "#####"], ings:['bun','meat'], orders:['burger'], cook:3, burn:6 },
+  { name:'Busy Hands', tip:'Do something useful while the patty cooks.',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['bun','meat','lettuce','tomato'], orders:['burger','salad'], cook:3, burn:6 },
+  { name:'Toast Twins', tip:'Only 2 tomatoes in the box. Don\'t waste one!',
+    map:["#12C#",
+         "#...W",
+         "#...P",
+         "#####"], ings:['bun','tomato'], supply:{tomato:2}, orders:['toast','toast'], cook:3, burn:6 },
+  { name:'Hot Hot Stove', tip:'This stove is very hot. It burns food after 4 moves!',
+    map:["#12S#",
+         "#...W",
+         "C...P",
+         "#####"], ings:['bun','meat'], orders:['burger','burger'], cook:2, burn:4 },
+  { name:'Mega Burger', tip:'All four things on one plate.',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "##P###"], ings:['bun','meat','lettuce','tomato'], orders:['mega'], cook:3, burn:6 },
+  { name:'Dumpling Duo', tip:'Two orders, one stove, one board.',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['dumpling','chili','rice','cucumber'], orders:['dumplings','ricebowl'], cook:3, burn:5 },
+  { name:'Tiny Kitchen', tip:'Only a few counters. Plan where things go!',
+    map:["#S12C#",
+         "#....W",
+         "#X34P#"], ings:['bun','meat','lettuce','tomato'], orders:['burger','salad'], cook:3, burn:5 },
+  { name:'Noodle Juggle', tip:'Two stoves! Keep both busy.',
+    map:["#S123S#",
+         "#.....W",
+         "C.....P",
+         "#######"], ings:['noodles','egg','mushroom'], orders:['eggnoodle','mushsoup'], cook:3, burn:5 },
+  { name:'Last Plate', tip:'Only 1 plate and 1 fish. Make it count!',
+    map:["#1234#",
+         "C....S",
+         "#....W",
+         "##P###"], ings:['rice','fish','cucumber','shrimp'], supply:{fish:1}, plates:1, orders:['rainbow'], cook:3, burn:5 },
+  { name:'Feast Day', tip:'The big one. Think before you tap!',
+    map:["#S1234#",
+         "#.....C",
+         "#.....W",
+         "#P#####"], ings:['dumpling','chili','rice','cucumber'], orders:['feast','spicy'], cook:3, burn:5 },
+  { name:'Master Ramen', tip:'Two cooked things, one fast stove. Good luck, Chef!',
+    map:["#1234S#",
+         "C.....#",
+         "#.....W",
+         "##P####"], ings:['noodles','egg','mushroom','shrimp'], orders:['ramen'], cook:2, burn:4 },
+  // ---- World 2: Volcano Diner (super hot stoves, some orders must go in order) ----
+  { name:'Lava Grill', tip:'Volcano stoves cook in 2 moves but burn in 3. Be ready!',
+    map:["#12S#",
+         "#...W",
+         "#...P",
+         "#####"], ings:['bun','meat'], orders:['burger','burger'], cook:2, burn:3 },
+  { name:'Fire Dumplings', tip:'Two spicy dumpling plates. The stove is HOT.',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['dumpling','chili','rice','cucumber'], orders:['dumplings','dumplings'], cook:2, burn:3 },
+  { name:'In Order!', tip:'The lava monster wants the orders in order, left to right!',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['bun','meat','lettuce','tomato'], ordered:true, orders:['salad','burger','toast'], cook:2, burn:4 },
+  { name:'Two Volcanoes', tip:'Two hot stoves. Cook two things at once!',
+    map:["#S123S#",
+         "#.....W",
+         "C.....P",
+         "#######"], ings:['noodles','egg','mushroom'], orders:['eggnoodle','eggnoodle'], cook:2, burn:3 },
+  { name:'Lava Mega', tip:'Mega Burger first, then a burger. Don\'t let anything burn!',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "##P###"], ings:['bun','meat','lettuce','tomato'], ordered:true, orders:['mega','burger'], cook:2, burn:3 },
+  { name:'Volcano Boss', tip:'Ramen and egg noodles on lava stoves. Good luck!',
+    map:["#S1234S",
+         "C.....#",
+         "#.....W",
+         "##P####"], ings:['noodles','egg','mushroom','shrimp'], orders:['ramen','eggnoodle'], cook:2, burn:3 },
+  // ---- World 3: Spooky Castle (a hungry ghost eats food from the ghost spot) ----
+  { name:'Boo!', tip:'Every 4 moves the ghost eats whatever is on the board 👻',
+    map:["#12#C#",
+         "#....W",
+         "#....P",
+         "######"], ings:['lettuce','tomato'], ghost:{x:4,y:0,every:4}, orders:['salad'], cook:3, burn:6 },
+  { name:'Ghost Grill', tip:'The ghost haunts the stove! Grab the patty before it gets eaten.',
+    map:["#12S#",
+         "#...W",
+         "C...P",
+         "#####"], ings:['bun','meat'], ghost:{x:3,y:0,every:5}, orders:['burger','burger'], cook:3, burn:6 },
+  { name:'Haunted Counter', tip:'Only 2 tomatoes, and the ghost loves the middle counter.',
+    map:["#123C##",
+         "#.....#",
+         "#..#..W",
+         "##P####"], ings:['bun','tomato','lettuce'], supply:{tomato:2}, ghost:{x:3,y:2,every:3}, orders:['toast','salad'], cook:3, burn:6 },
+  { name:'Midnight Snack', tip:'The ghost eats from the board every 3 moves. Chop fast!',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['dumpling','chili','rice','cucumber'], ghost:{x:5,y:1,every:3}, orders:['spicy','dumplings'], cook:3, burn:5 },
+  { name:'Last Plate Ghost', tip:'One plate. One ghost. No mistakes!',
+    map:["#1234#",
+         "C....S",
+         "#....W",
+         "##P###"], ings:['rice','fish','cucumber','shrimp'], plates:1, ghost:{x:0,y:1,every:4}, orders:['rainbow'], cook:3, burn:5 },
+  { name:'Castle Feast', tip:'The big spooky feast. The ghost is on the stove!',
+    map:["#S1234#",
+         "#.....C",
+         "#.....W",
+         "#P#####"], ings:['dumpling','chili','rice','cucumber'], ghost:{x:1,y:0,every:6}, orders:['feast','ricebowl'], cook:3, burn:5 },
+  // ---- World 4: Space Station (space veggies need 2 chops, robots want orders in order) ----
+  { name:'Space Salad', tip:'Space lettuce is tough. It needs 2 chops!',
+    map:["#12#C#",
+         "#....W",
+         "#....P",
+         "######"], ings:['lettuce','tomato'], tough:['lettuce'], orders:['salad'], cook:3, burn:6 },
+  { name:'Robot Lunch', tip:'Robots want their orders in order. Beep boop!',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['bun','meat','lettuce','tomato'], tough:['tomato'], ordered:true, orders:['toast','burger'], cook:3, burn:5 },
+  { name:'Zero Gravity Sushi', tip:'Tough space fish, 2 chops. Only 1 fish!',
+    map:["#1234#",
+         "C....S",
+         "#....W",
+         "##P###"], ings:['rice','fish','cucumber','shrimp'], tough:['fish','cucumber'], supply:{fish:1}, ordered:true, orders:['sushi','onigiri'], cook:3, burn:5 },
+  { name:'Moon Noodles', tip:'Moon mushrooms need 2 chops. Two stoves!',
+    map:["#S123S#",
+         "#.....W",
+         "C.....P",
+         "#######"], ings:['noodles','egg','mushroom'], tough:['mushroom'], orders:['mushsoup','eggnoodle'], cook:2, burn:4 },
+  { name:'Alien Ghost', tip:'A space ghost AND tough veggies. Yikes!',
+    map:["#1234#",
+         "S....C",
+         "#....W",
+         "#P####"], ings:['bun','meat','lettuce','tomato'], tough:['lettuce'], ghost:{x:5,y:1,every:5}, orders:['mega'], cook:3, burn:5 },
+  { name:'Galaxy Boss', tip:'Everything at once. You are the best chef in space!',
+    map:["#S1234S",
+         "C.....#",
+         "#.....W",
+         "##P####"], ings:['noodles','egg','mushroom','shrimp'], tough:['mushroom'], ordered:true, orders:['tempura','ramen'], cook:2, burn:4 }
+];
+function pzStations(P){
+  var list=[];
+  for (var y=0;y<P.map.length;y++) for (var x=0;x<P.map[y].length;x++){
+    var ch=P.map[y].charAt(x); if (ch==='.') continue;
+    var k={'#':'counter','C':'board','S':'stove','P':'plates','W':'window','X':'trash'}[ch]||'crate';
+    var n='1234'.indexOf(ch), ing=n>=0?P.ings[n]:null, sup=-1;
+    if (ing && P.supply && P.supply[ing]!=null) sup=P.supply[ing];
+    if (k==='plates' && P.plates!=null) sup=P.plates;
+    var r=false, D=[[1,0],[-1,0],[0,1],[0,-1]];
+    for (var q=0;q<4;q++){ var yy=y+D[q][1], xx=x+D[q][0]; if (P.map[yy] && P.map[yy].charAt(xx)==='.') r=true; }
+    list.push({x:x,y:y,k:k,ing:ing,sup:sup,r:r});
+  }
+  return list;
+}
+function pzHits(P,t){ return (P.tough && P.tough.indexOf(t)>=0) ? 2 : 1; }
+function pzInit(P){
+  var st=pzStations(P), s={h:null, items:[], sup:[], left:P.orders.slice(), m:0};
+  for (var i=0;i<st.length;i++){ s.items.push(null); s.sup.push(st[i].sup); }
+  return s;
+}
+function pzReady(it){ var p=PZ_ING[it.t]; if (p==='chop') return it.s==='chop'; if (p==='cook') return it.s==='cook'; return p==='none'; }
+function pzAdd(plate,it){ if (!pzReady(it) || plate.items.indexOf(it.t)>=0 || plate.items.length>=4) return false; plate.items.push(it.t); plate.items.sort(); return true; }
+function pzSame(a,b){ if (a.length!==b.length) return false; for (var i=0;i<a.length;i++) if (b.indexOf(a[i])<0) return false; return true; }
+function pzAct(S,P,ST,i){
+  if (!ST[i].r) return null;
+  var st=ST[i], s=JSON.parse(JSON.stringify(S)), h=s.h, it=s.items[i];
+  if (st.k==='crate'){ if (h||s.sup[i]===0) return null; s.h={t:st.ing,s:'raw',c:0}; if (s.sup[i]>0) s.sup[i]--; }
+  else if (st.k==='plates'){ if (h||s.sup[i]===0) return null; s.h={t:'plate',items:[]}; if (s.sup[i]>0) s.sup[i]--; }
+  else if (st.k==='trash'){ if (!h) return null; if (h.t==='plate'){ if (!h.items.length) return null; h.items=[]; } else s.h=null; }
+  else if (st.k==='window'){
+    if (!h||h.t!=='plate') return null; var f=-1;
+    for (var j=0;j<(P.ordered?Math.min(1,s.left.length):s.left.length);j++) if (pzSame(h.items,PZ_R[s.left[j]])){ f=j; break; }
+    if (f<0) return null; s.left.splice(f,1); s.h=null;
+  } else {
+    if (!h){ if (!it) return null;
+      if (st.k==='board' && it.s==='raw' && PZ_ING[it.t]==='chop'){ it.k=(it.k||0)+1; if (it.k>=pzHits(P,it.t)) it.s='chop'; }
+      else { s.h=it; s.items[i]=null; } }
+    else if (!it){ if (st.k==='stove' && (h.t==='plate'||PZ_ING[h.t]!=='cook')) return null; s.items[i]=h; s.h=null; }
+    else if (h.t==='plate' && it.t!=='plate'){ if (!pzAdd(h,it)) return null; s.items[i]=null; }
+    else if (it.t==='plate' && h.t!=='plate'){ if (!pzAdd(it,h)) return null; s.h=null; }
+    else return null;
+  }
+  for (var k=0;k<ST.length;k++){
+    var t=s.items[k];
+    if (ST[k].k==='stove' && t && t.t!=='plate' && PZ_ING[t.t]==='cook' && t.s!=='burnt'){
+      t.c++; if (t.s==='raw' && t.c>=P.cook) t.s='cook'; if (t.c>=P.burn) t.s='burnt';
+    }
+  }
+  s.m++;
+  if (P.ghost && s.m % P.ghost.every===0){
+    for (var g=0;g<ST.length;g++) if (ST[g].x===P.ghost.x && ST[g].y===P.ghost.y) s.items[g]=null;
+  }
+  return s;
+}
+var PARS = [12,8,20,18,16,17,18,20,17,17,29,18, 16,18,29,20,25,28, 14,16,21,30,20,26, 13,18,20,20,20,29];
+var WORLDS = [
+  {name:'Home Kitchen', icon:'🏠', from:0, to:12, bg:'#2a2350', floor:['#f2e1c2','#e8d2ac'], rule:'Learn to cook one move at a time.', outfit:'super'},
+  {name:'Volcano Diner', icon:'🌋', from:12, to:18, bg:'#3a1510', floor:['#f6c9a8','#eeb58e'], rule:'Super hot stoves burn food fast! Some orders must go in order.', outfit:'fire'},
+  {name:'Spooky Castle', icon:'👻', from:18, to:24, bg:'#1a1630', floor:['#d6cfea','#c4bbe0'], rule:'A hungry ghost eats the food on the 👻 spot every few moves.', outfit:'wizard'},
+  {name:'Space Station', icon:'🚀', from:24, to:30, bg:'#0b1a33', floor:['#d4e4f7','#bfd3ee'], rule:'Space veggies need 2 chops. Robots want orders in order.', outfit:'astro'}
+];
+var OUTFITS = [
+  {id:'chef', name:'Chef Bao', world:-1},
+  {id:'super', name:'Super Bao', world:0},
+  {id:'fire', name:'Fire Bao', world:1},
+  {id:'wizard', name:'Wizard Bao', world:2},
+  {id:'astro', name:'Astro Bao', world:3}
+];
+var pzN=0, PZ=null, PZST=null, pzS=null, pzHist=[], pzMoves=0, pzBusy=false, pzW=0, pzActs=[], hintTile=null, pzHints=0;
+// Chef Bao's best solution for each puzzle (from the solver), used by the Hint button
+var SOLS = [[[1,0],[4,0],[4,0],[4,0],[3,0],[2,0],[4,0],[4,0],[5,2],[3,0],[4,0],[5,1]],[[1,0],[0,1],[2,0],[3,0],[4,2],[0,1],[3,0],[4,1]],[[1,0],[5,1],[2,0],[0,1],[1,3],[5,1],[0,1],[5,2],[4,0],[5,1],[5,1],[1,3],[5,1],[0,2],[3,0],[5,1],[5,1],[0,2],[5,1],[5,2]],[[1,0],[0,1],[1,0],[0,2],[2,0],[3,0],[3,0],[4,2],[3,0],[0,1],[4,1],[2,0],[3,0],[3,0],[4,2],[3,0],[0,2],[4,1]],[[1,0],[0,1],[1,0],[3,3],[2,0],[3,0],[4,2],[3,0],[0,1],[4,1],[2,0],[3,0],[4,2],[3,0],[3,3],[4,1]],[[2,0],[0,1],[3,0],[5,1],[5,1],[2,3],[0,1],[5,1],[3,3],[1,0],[3,3],[4,0],[5,1],[5,1],[3,3],[5,1],[5,2]],[[2,0],[5,1],[1,0],[0,1],[5,1],[1,3],[0,1],[5,1],[5,2],[4,0],[5,1],[5,1],[3,0],[3,3],[1,3],[5,1],[3,3],[5,2]],[[2,0],[4,0],[3,0],[1,0],[4,2],[4,0],[1,0],[5,1],[2,2],[4,0],[4,0],[4,0],[0,1],[3,2],[4,0],[4,0],[4,2],[4,0],[0,1],[5,1]],[[4,0],[0,2],[2,0],[1,0],[0,2],[6,2],[1,0],[0,2],[6,1],[3,0],[1,0],[2,0],[5,0],[6,2],[1,0],[5,0],[6,1]],[[2,0],[0,1],[4,0],[5,1],[0,1],[2,3],[0,1],[5,1],[3,3],[1,0],[3,3],[3,0],[0,1],[0,1],[3,3],[0,1],[5,2]],[[5,0],[6,1],[6,1],[2,0],[1,0],[1,3],[6,1],[1,0],[2,3],[4,0],[2,3],[5,0],[6,1],[6,1],[6,1],[3,3],[3,0],[6,1],[6,1],[1,3],[6,1],[3,3],[6,2],[3,0],[6,1],[6,1],[2,3],[6,1],[6,2]],[[4,0],[5,0],[2,3],[5,0],[1,3],[1,0],[5,0],[3,0],[0,1],[5,0],[1,3],[0,1],[2,0],[5,0],[1,3],[5,0],[0,1],[6,2]],[[1,0],[0,1],[1,0],[0,2],[2,0],[3,0],[4,2],[3,0],[0,1],[4,1],[2,0],[3,0],[4,2],[3,0],[0,2],[4,1]],[[2,0],[5,1],[5,1],[1,0],[0,1],[1,3],[0,1],[5,1],[5,2],[2,0],[5,1],[5,1],[1,0],[0,1],[1,3],[0,1],[5,1],[5,2]],[[4,0],[5,1],[5,1],[5,1],[0,2],[3,0],[5,1],[5,1],[1,3],[5,1],[0,2],[5,2],[1,0],[5,1],[2,0],[0,1],[1,3],[0,1],[5,1],[5,2],[4,0],[5,1],[5,1],[1,0],[0,2],[1,3],[0,2],[5,1],[5,2]],[[2,0],[1,0],[6,2],[1,0],[0,1],[3,0],[5,0],[0,1],[5,0],[6,1],[2,0],[1,0],[6,2],[1,0],[0,1],[3,0],[5,0],[0,1],[5,0],[6,1]],[[4,0],[5,1],[5,1],[2,0],[0,1],[2,3],[0,1],[5,1],[3,3],[1,0],[3,3],[3,0],[5,1],[5,1],[3,3],[5,1],[5,2],[1,0],[0,2],[2,0],[0,1],[2,3],[0,1],[0,2],[5,2]],[[2,0],[1,0],[2,3],[1,0],[1,3],[3,0],[1,0],[1,3],[1,0],[6,2],[4,0],[0,1],[2,0],[1,0],[2,3],[1,0],[6,1],[3,0],[1,0],[0,1],[1,0],[6,1],[5,0],[1,0],[6,1],[1,0],[0,1],[6,2]],[[1,0],[4,0],[4,0],[4,0],[3,0],[2,0],[4,0],[2,0],[4,0],[4,0],[5,2],[4,0],[3,0],[5,1]],[[1,0],[0,1],[1,0],[3,3],[2,0],[3,0],[4,2],[0,1],[3,0],[4,1],[2,0],[3,0],[4,2],[3,3],[3,0],[4,1]],[[1,0],[5,0],[2,0],[4,0],[4,0],[2,3],[4,0],[5,0],[6,2],[2,0],[4,0],[4,0],[4,0],[5,3],[3,0],[4,0],[4,0],[2,3],[4,0],[5,3],[6,2]],[[1,3],[4,3],[4,0],[5,1],[5,1],[5,1],[4,3],[2,0],[2,3],[1,3],[3,3],[2,0],[5,1],[5,1],[5,1],[4,3],[1,0],[0,1],[4,3],[5,2],[3,3],[0,1],[3,3],[2,3],[5,1],[5,1],[5,1],[3,3],[3,3],[5,2]],[[3,0],[0,1],[0,1],[0,1],[0,2],[4,0],[5,1],[2,3],[0,2],[5,1],[3,3],[2,0],[0,1],[0,1],[0,1],[3,3],[1,0],[3,3],[3,3],[5,2]],[[4,0],[0,1],[5,0],[6,1],[6,1],[1,3],[0,1],[6,1],[6,2],[5,0],[6,1],[2,0],[1,0],[6,1],[1,3],[1,0],[6,1],[3,3],[4,0],[3,3],[3,0],[6,1],[6,1],[3,3],[6,1],[6,2]],[[1,0],[4,0],[4,0],[4,0],[4,0],[3,0],[2,0],[4,0],[4,0],[5,2],[3,0],[4,0],[5,1]],[[1,0],[0,2],[4,0],[5,1],[5,1],[5,1],[1,3],[5,1],[0,2],[5,2],[2,0],[0,1],[1,0],[2,3],[1,3],[0,1],[2,3],[5,2]],[[1,0],[0,2],[1,0],[1,3],[2,0],[0,1],[0,1],[0,1],[2,3],[0,1],[0,2],[5,2],[3,0],[0,1],[0,1],[0,1],[2,3],[0,1],[1,3],[5,2]],[[2,0],[1,0],[6,2],[1,0],[0,1],[3,0],[1,0],[0,1],[1,0],[6,1],[4,0],[0,2],[0,2],[0,2],[2,0],[5,0],[6,2],[0,2],[5,0],[6,1]],[[3,0],[5,1],[5,1],[5,1],[5,1],[5,1],[2,0],[0,1],[1,3],[5,1],[0,1],[3,3],[1,0],[3,3],[4,0],[5,1],[5,1],[3,3],[5,1],[5,2]],[[4,0],[0,1],[0,1],[5,0],[1,0],[0,1],[2,3],[1,0],[0,1],[6,2],[2,0],[1,0],[2,3],[1,0],[5,3],[3,0],[1,0],[4,0],[0,1],[1,0],[5,3],[0,1],[5,0],[1,0],[0,1],[5,3],[1,0],[0,1],[6,2]]];
+function pzBest(i){ try { return parseInt(localStorage.getItem('logicBao'+i)||'0',10)||0; } catch(e){ return 0; } }
+function pzSetBest(i,v){ try { localStorage.setItem('logicBao'+i, v); } catch(e){} }
+function pzStars(i,m){ if (!m) return 0; return m<=PARS[i]?3:(m<=PARS[i]+4?2:1); }
+function worldOf(i){ for (var w=0;w<WORLDS.length;w++) if (i>=WORLDS[w].from && i<WORLDS[w].to) return w; return 0; }
+function pieces(w){ var n=0; for (var i=WORLDS[w].from;i<WORLDS[w].to;i++) if (pzBest(i)) n++; return n; }
+function worldDone(w){ return pieces(w)===WORLDS[w].to-WORLDS[w].from; }
+function worldOpen(w){ return w===0 || worldDone(w-1); }
+function outfitOpen(o){ return o.world<0 || worldDone(o.world); }
+function outfitName(id){ for (var i=0;i<OUTFITS.length;i++) if (OUTFITS[i].id===id) return OUTFITS[i].name; return ''; }
+var ALLR = {};
+for (var li=0;li<LEVELS.length;li++) for (var rk2 in LEVELS[li].recipes) ALLR[rk2]=LEVELS[li].recipes[rk2];
+
+// draw Chef Bao (in any outfit) into a small canvas on a menu screen
+function chefPicture(cid, outfitId, size, bg, w, newIdx, prog){
+  var c = document.getElementById(cid); if (!c) return;
+  var d = window.devicePixelRatio||1;
+  c.width=size*d; c.height=size*d; c.style.width=size+'px'; c.style.height=size+'px';
+  var c2 = c.getContext('2d'); c2.setTransform(d,0,0,d,0,0);
+  c2.fillStyle=bg; c2.fillRect(0,0,size,size);
+  var keepCtx=ctx, keepP=player, keepO=outfit;
+  ctx=c2; player={x:0,y:0,fx:0,fy:1,walk:0,hold:null}; outfit=outfitId;
+  if (w!=null){ // a fun background so every piece shows something
+    var gr=c2.createLinearGradient(0,0,0,size); gr.addColorStop(0,'#ffd1dc'); gr.addColorStop(1,bg); c2.fillStyle=gr; c2.fillRect(0,0,size,size);
+    var deco=[WORLDS[w].icon,'⭐','✨','🥟'];
+    for (var dy=0;dy<4;dy++) for (var dx=0;dx<4;dx++){ emoji(deco[(dx+dy*3)%4], size*(dx+0.5)/4+(dy%2?size/8:0), size*(dy+0.5)/4, size*0.13); }
+  }
+  try { drawChef(size/2, size*0.6, w!=null?size*0.95:size*0.75); } catch(e){}
+  ctx=keepCtx; player=keepP; outfit=keepO;
+  if (w!=null){
+    // cover the pieces you don't have yet
+    var n=WORLDS[w].to-WORLDS[w].from, cols=n>6?4:3, rows=Math.ceil(n/cols), pw=size/cols, ph=size/rows;
+    for (var i=0;i<n;i++){
+      var X=(i%cols)*pw, Y=Math.floor(i/cols)*ph;
+      if (i===newIdx){
+        if (prog<0.5){ // the new piece flips over
+          var sc=1-prog*2; c2.fillStyle='#6c5ce7'; c2.fillRect(X+pw/2-(pw/2-1)*sc,Y+1,(pw-2)*sc,ph-2);
+        } else {
+          var gl=(Math.sin(Date.now()/120)+1)/2;
+          c2.strokeStyle='#ffd166'; c2.lineWidth=3+3*gl; c2.strokeRect(X+2,Y+2,pw-4,ph-4);
+        }
+      } else if (!pzBest(WORLDS[w].from+i)){
+        c2.fillStyle='#6c5ce7'; c2.fillRect(X+1,Y+1,pw-2,ph-2);
+        c2.fillStyle='#fff'; c2.font='bold '+Math.round(ph*0.45)+'px Arial'; c2.textAlign='center'; c2.textBaseline='middle'; c2.fillText('?',X+pw/2,Y+ph/2);
+      } else { c2.strokeStyle='rgba(255,255,255,0.5)'; c2.lineWidth=1; c2.strokeRect(X+0.5,Y+0.5,pw-1,ph-1); }
+    }
+  }
+}
+function showPuzzles(){
+  var h = '<h1 style="font-size:34px">🧠 Logic Bao</h1><p style="font-size:14px">Every tap is 1 move. Solve a level to win a 🧩 puzzle piece. Finish a world\'s picture to unlock a new outfit for Chef Bao!</p><div class="lvgrid">';
+  for (var w=0;w<WORLDS.length;w++){
+    var W=WORLDS[w], open=worldOpen(w), n=W.to-W.from;
+    h += '<div class="lv" id="w'+w+'" style="'+(open?'':'opacity:0.5')+'"><div class="lvi">'+(open?W.icon:'🔒')+'</div><div class="lvn">'+W.name+'</div><div class="lvt">'+(open?'🧩 '+pieces(w)+'/'+n+(worldDone(w)?' ✅':''):'Finish '+WORLDS[w-1].name)+'</div></div>';
+  }
+  h += '</div><br><div class="play small" id="wardBtn">👕 Wardrobe</div> <div class="play small" id="backBtn">◀ Menu</div>';
+  panel.innerHTML = h; overlay.style.display='flex';
+  for (var j=0;j<WORLDS.length;j++) (function(k){ bindBtn('w'+k, function(){ if (worldOpen(k)) showWorld(k); else sfx('nope'); }); })(j);
+  bindBtn('backBtn', showStart); bindBtn('wardBtn', function(){ showWardrobe(showPuzzles); });
+}
+function showWorld(w){
+  pzW=w; var W=WORLDS[w];
+  var h = '<h1 style="font-size:30px">'+W.icon+' '+W.name+'</h1><p style="font-size:14px">'+W.rule+'</p>';
+  h += '<canvas id="pic" style="border-radius:12px"></canvas><p style="font-size:14px;margin:4px">🧩 '+pieces(w)+'/'+(W.to-W.from)+(worldDone(w)?' · You unlocked <b>'+outfitName(W.outfit)+'</b>!':' · Collect them all for a secret outfit!')+'</p><div>';
+  for (var i=W.from;i<W.to;i++){
+    var b=pzBest(i);
+    h += '<div class="pzlv" id="pz'+i+'"><b>'+(i-W.from+1)+'</b>'+(b?'🧩':'')+starStr(pzStars(i,b)).replace(/☆/g,'·')+'</div>';
+  }
+  h += '</div><br><div class="play small" id="backBtn">◀ Worlds</div>';
+  panel.innerHTML = h; overlay.style.display='flex';
+  chefPicture('pic', worldDone(w)?W.outfit:W.outfit, 140, W.bg, worldDone(w)?null:w);
+  for (var j=W.from;j<W.to;j++) (function(n){ bindBtn('pz'+n, function(){ pzStart(n); }); })(j);
+  bindBtn('backBtn', showPuzzles);
+}
+function showWardrobe(back){
+  var h = '<h1 style="font-size:32px">👕 Wardrobe</h1><p style="font-size:14px">Pick what Chef Bao wears. It shows in Rush too!</p><div class="lvgrid">';
+  for (var i=0;i<OUTFITS.length;i++){
+    var o=OUTFITS[i], open=outfitOpen(o);
+    h += '<div class="lv" id="of'+i+'" style="'+(o.id===outfit?'outline:4px solid #7ee08a;':'')+(open?'':'opacity:0.55')+'"><canvas id="ofc'+i+'"></canvas><div class="lvn">'+(open?o.name:'🔒 ???')+'</div><div class="lvt">'+(open?(o.id===outfit?'Wearing ✓':'Tap to wear'):'Finish '+WORLDS[o.world].icon+' '+WORLDS[o.world].name)+'</div></div>';
+  }
+  h += '</div><br><div class="play small" id="backBtn">◀ Back</div>';
+  panel.innerHTML = h; overlay.style.display='flex';
+  for (var j=0;j<OUTFITS.length;j++){
+    var oo=OUTFITS[j];
+    if (outfitOpen(oo)) chefPicture('ofc'+j, oo.id, 80, '#3d2b5a');
+    else { chefPicture('ofc'+j, 'chef', 80, '#222'); var cc=document.getElementById('ofc'+j).getContext('2d'); cc.fillStyle='rgba(20,10,30,0.85)'; cc.fillRect(0,0,80,80); cc.fillStyle='#fff'; cc.font='bold 40px Arial'; cc.textAlign='center'; cc.textBaseline='middle'; cc.fillText('?',40,42); }
+    (function(k){ bindBtn('of'+k, function(){ if (outfitOpen(OUTFITS[k])){ setOutfit(OUTFITS[k].id); sfx('plate'); } else sfx('nope'); showWardrobe(back); }); })(j);
+  }
+  bindBtn('backBtn', back);
+}
+function pzStart(n){
+  audio(); if (actx && actx.resume) try{ actx.resume(); }catch(e){}
+  pzN=n; pzW=worldOf(n); PZ=PUZZLES[n]; PZST=pzStations(PZ); pzS=pzInit(PZ); pzHist=[]; pzMoves=0; pzBusy=false; pzActs=[]; hintTile=null; pzHints=0;
+  var W=WORLDS[pzW];
+  mode='puzzle'; RECIPES=ALLR; LV={floor:W.floor, recipes:ALLR, map:[], ings:[], pace:1, stars:[0,0,0], bg:W.bg};
+  document.body.style.background=W.bg;
+  COLS=PZ.map[0].length; ROWS=PZ.map.length;
+  grid=[]; var y,x;
+  for (y=0;y<ROWS;y++){ var row=[]; for (x=0;x<COLS;x++) row.push({k:'floor',ing:null,item:null}); grid.push(row); }
+  for (var i=0;i<PZST.length;i++){ var st=PZST[i]; grid[st.y][st.x]={k:st.k, ing:st.ing, item:null, si:i, wall:!st.r, ghost:(PZ.ghost && PZ.ghost.x===st.x && PZ.ghost.y===st.y)}; }
+  // start on the floor tile nearest the middle
+  var bx=1,by=1,bd=1e9;
+  for (y=0;y<ROWS;y++) for (x=0;x<COLS;x++) if (grid[y][x].k==='floor'){ var d=Math.abs(x-COLS/2)+Math.abs(y-ROWS/2); if (d<bd){bd=d;bx=x;by=y;} }
+  player = {x:bx+0.5, y:by+0.5, fx:0, fy:1, hold:null, walk:0};
+  popups=[]; shakeT=0;
+  document.getElementById('pzTip').innerHTML = W.icon+' <b>'+(n-W.from+1)+'. '+PZ.name+'</b> · '+PZ.tip;
+  pzSync(); layout(); overlay.style.display='none'; running=true; last=0;
+}
+function pzSync(){
+  for (var i=0;i<PZST.length;i++){ var st=PZST[i]; grid[st.y][st.x].item = pzS.items[i]; grid[st.y][st.x].sup = pzS.sup[i]; }
+  player.hold = pzS.h;
+  var W=WORLDS[pzW];
+  document.getElementById('leftPill').innerHTML = W.icon+' '+(pzN-W.from+1)+'/'+(W.to-W.from);
+  document.getElementById('rightPill').innerHTML = '👣 '+pzMoves+' <span style="font-size:13px;color:#bba8d6">/ best '+PARS[pzN]+'</span>';
+  var h='';
+  for (var k=0;k<pzS.left.length;k++){
+    var r=ALLR[pzS.left[k]], ings='';
+    for (var j=0;j<r.ings.length;j++) ings += icon(r.ings[j]);
+    var dim = PZ.ordered && k>0;
+    h += '<div class="order" style="'+(dim?'opacity:0.45':'')+'">'+(PZ.ordered && k===0?'<div style="position:absolute;left:3px;top:1px;font-size:11px;font-weight:bold;color:#c0392b">NEXT</div>':'')+'<div class="dish">'+r.emoji+(r.star?'<span style="font-size:14px">⭐</span>':'')+'</div><div class="ings">'+ings+'</div></div>';
+  }
+  ordersEl.innerHTML = h;
+}
+function pzArrive(g){
+  var t = tile(g.x,g.y); if (!t || t.si==null) return;
+  var before = pzS, n = pzAct(pzS, PZ, PZST, t.si);
+  if (!n){ sfx('nope'); popup(g.x+0.5, g.y+0.3, PZ.ordered && player.hold && player.hold.t==='plate' && t.k==='window' ? 'Not next!' : '✋', '#ff8080'); return; }
+  pzHist.push(before); pzS = n; pzMoves++; pzActs.push([g.x,g.y]); hintTile=null;
+  // sounds for what happened
+  var it0 = before.items[t.si], it1 = n.items[t.si];
+  if (n.left.length < before.left.length) sfx('serve');
+  else if (it0 && it1 && it0.s==='raw' && it1.s==='chop') { sfx('chop'); setTimeout(function(){sfx('done');},80); }
+  else if (it0 && it1 && (it1.k|0)>(it0.k|0)) { sfx('chop'); popup(g.x+0.5,g.y+0.3,'1 more chop!','#ffd166'); }
+  else if (n.h && n.h.t==='plate' && before.h && before.h.t==='plate' && n.h.items.length>before.h.items.length) sfx('plate');
+  else if (it1 && it1.t==='plate' && it0 && it1.items.length>it0.items.length) sfx('plate');
+  else if (n.h && !before.h) sfx('pick'); else sfx('drop');
+  for (var i=0;i<PZST.length;i++){
+    var a=before.items[i], b=n.items[i], st=PZST[i];
+    if (st.k==='stove' && a && b && a.s!==b.s){ if (b.s==='cook') { sfx('done'); popup(st.x+0.5,st.y+0.3,'Cooked!','#7ee08a'); } if (b.s==='burnt'){ sfx('burn'); popup(st.x+0.5,st.y+0.3,'Burnt!','#ff8080'); } }
+    if (PZ.ghost && st.x===PZ.ghost.x && st.y===PZ.ghost.y && n.m % PZ.ghost.every===0){
+      var had = (i===t.si) ? (it1!==undefined && before.items[i]!==null) : !!a;
+      popup(st.x+0.5, st.y+0.6, had||a ? '👻 Nom nom!' : '👻 Boo!', '#d6b4ff'); shakeT=0.25; tone(300,0.4,'sine',0.12,120);
+    }
+  }
+  pzSync();
+  if (!pzS.left.length) setTimeout(pzWin, 500);
+}
+function pzUpdate(dt){
+  if (player.path){
+    var wp = player.path[0], ddx = wp.x-player.x, ddy = wp.y-player.y, dd = Math.sqrt(ddx*ddx+ddy*ddy), step = 9*dt;
+    if (dd<=step){ player.x=wp.x; player.y=wp.y; player.path.shift(); }
+    else { player.x += ddx/dd*step; player.y += ddy/dd*step; }
+    if (dd>0.01){ if (Math.abs(ddx)>Math.abs(ddy)){ player.fx=ddx>0?1:-1; player.fy=0; } else { player.fy=ddy>0?1:-1; player.fx=0; } }
+    player.walk += dt*14;
+    if (!player.path.length){ player.path=null; arrive(); }
+  }
+  for (var j=popups.length-1;j>=0;j--){ popups[j].t-=dt; popups[j].y-=dt*0.6; if (popups[j].t<=0) popups.splice(j,1); }
+  if (shakeT>0) shakeT-=dt;
+}
+function pzBadge(txt,x,y,s,col){
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,s*0.17,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font='bold '+Math.round(s*0.22)+'px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,x,y+1);
+}
+function pzBadges(t,X,Y,s){
+  var it=t.item;
+  if (t.k==='stove' && it && it.t!=='plate' && canCook(it)){
+    if (it.s==='raw') pzBadge(PZ.cook-it.c, X+s*0.82, Y+s*0.18, s, '#2e9e57');
+    else if (it.s==='cook') pzBadge(PZ.burn-it.c, X+s*0.82, Y+s*0.18, s, '#d63031');
+  }
+  if (t.k==='board' && it && it.s==='raw' && it.k) pzBadge((it.k)+'/2', X+s*0.82, Y+s*0.18, s, '#e67e22');
+  else if (t.k==='board' && it && it.s==='raw' && PZ.tough && PZ.tough.indexOf(it.t)>=0) pzBadge('×2', X+s*0.82, Y+s*0.18, s, '#e67e22');
+}
+function pzGhost(t,X,Y,s){
+  if (mode!=='puzzle' || !t.ghost) return;
+  var left = PZ.ghost.every - (pzS.m % PZ.ghost.every);
+  ctx.globalAlpha = 0.55+0.3*Math.sin(Date.now()/300);
+  emoji('👻', X+s*0.2, Y+s*0.2, s*0.36); ctx.globalAlpha=1;
+  pzBadge(left, X+s*0.2, Y+s*0.82, s, left===1?'#d63031':'#8e44ad');
+}
+function pzSupply(t,X,Y,s){ if (t.sup!=null && t.sup>=0) pzBadge('×'+t.sup, X+s*0.8, Y+s*0.8, s, t.sup?'#6c5ce7':'#888'); }
+function pzWin(){
+  running=false;
+  var w=pzW, W=WORLDS[w], wasDone=worldDone(w);
+  var st = pzStars(pzN, pzMoves), b = pzBest(pzN), isBest = !b || pzMoves<b, newPiece = !b;
+  if (isBest) pzSetBest(pzN, pzMoves);
+  var nowDone = worldDone(w), unlocked = nowDone && !wasDone;
+  var msg = pzMoves<PARS[pzN] ? 'WOW! You beat Chef Bao\'s best! 🤯' : ['','Solved! Can you do it in fewer moves?','So close to perfect!','PERFECT! Big brain bao! 🧠'][st];
+  var h = '<h1 style="font-size:36px">Solved!</h1><div class="big">'+starStr(st)+'</div><p style="font-size:18px">'+msg+'</p>' +
+    '<p>👣 '+pzMoves+' moves · Chef Bao\'s best: '+PARS[pzN]+(pzHints?' · 💡 '+pzHints+' hint'+(pzHints>1?'s':''):'')+(isBest&&b?'<br>NEW RECORD! 🏆':'')+'</p>';
+  if (newPiece) h += '<p style="font-size:20px;color:#ffd166;margin:4px">🧩 You got a puzzle piece! ('+pieces(w)+'/'+(W.to-W.from)+')</p><canvas id="pic" style="border-radius:12px"></canvas>' +
+    (unlocked?'':'<p style="font-size:13px;margin:2px;color:#bba8d6">Finish the picture to unlock a secret outfit!</p>');
+  if (unlocked){
+    h += '<p style="font-size:22px;color:#7ee08a;margin:6px"><b>🎁 NEW OUTFIT: '+outfitName(W.outfit)+'!</b></p>';
+    h += '<div class="play" id="wearBtn">WEAR IT!</div><br>';
+  }
+  var last = pzN===W.to-1 || unlocked;
+  if (!last) h += '<div class="play" id="nextBtn">NEXT ▶</div><br>';
+  else if (w<WORLDS.length-1 && nowDone) h += '<div class="play" id="nextBtn">🗺 NEXT WORLD: '+WORLDS[w+1].icon+'</div><br>';
+  h += '<div class="play small" id="retryBtn">🔄 Try again</div> <div class="play small" id="backBtn">☰ Levels</div>';
+  panel.innerHTML = h; overlay.style.display='flex';
+  if (newPiece){
+    var idx = pzN-W.from, t0 = Date.now()+500, flipped=false;
+    var anim = function(){
+      if (!document.getElementById('pic')) return;
+      var pr = Math.min(1, Math.max(0, (Date.now()-t0)/700));
+      if (pr>=0.5 && !flipped){ flipped=true; tone(660,0.1,'triangle',0.15,990); setTimeout(function(){tone(990,0.15,'triangle',0.15,1320);},100); }
+      chefPicture('pic', W.outfit, 150, W.bg, w, idx, pr);
+      if (Date.now()-t0 < 4000) requestAnimationFrame(anim);
+    };
+    anim();
+  }
+  if (unlocked){ bindBtn('wearBtn', function(){ setOutfit(W.outfit); sfx('serve'); var wb=document.getElementById('wearBtn'); wb.innerHTML='WEARING IT ✓'; }); }
+  if (!last) bindBtn('nextBtn', function(){ pzStart(pzN+1); });
+  else if (w<WORLDS.length-1 && nowDone) bindBtn('nextBtn', function(){ showWorld(w+1); });
+  bindBtn('retryBtn', function(){ pzStart(pzN); }); bindBtn('backBtn', function(){ showWorld(w); });
+  sfx('serve');
+  if (unlocked) setTimeout(function(){ tone(523,0.15,'triangle',0.15); setTimeout(function(){tone(659,0.15,'triangle',0.15);},150); setTimeout(function(){tone(784,0.15,'triangle',0.15);},300); setTimeout(function(){tone(1046,0.4,'triangle',0.15);},450); }, 400);
+}
+function tapBtn(id, fn){
+  var b=document.getElementById(id);
+  b.addEventListener('touchstart', function(e){ e.preventDefault(); e.stopPropagation(); fn(); }, false);
+  b.addEventListener('click', fn, false);
+}
+function pzUndo(){ if (!pzHist.length) return; player.path=null; player.goal=null; pzS=pzHist.pop(); pzMoves--; pzActs.pop(); hintTile=null; pzSync(); }
+tapBtn('undoBtn', function(){ if (mode!=='puzzle'||!running||!pzHist.length) return; pzUndo(); sfx('drop'); });
+tapBtn('hintBtn', function(){
+  if (mode!=='puzzle'||!running) return;
+  var sol=SOLS[pzN], k=0;
+  while (k<pzActs.length && k<sol.length && pzActs[k][0]===sol[k][0] && pzActs[k][1]===sol[k][1]) k++;
+  var back = pzActs.length-k;
+  if (back>0){ while (pzActs.length>k) pzUndo(); popup(COLS/2, ROWS/2, '↩ Went back '+back+' move'+(back>1?'s':''), '#ffd166'); }
+  if (k<sol.length){ hintTile={x:sol[k][0], y:sol[k][1]}; pzHints++; tone(880,0.12,'sine',0.12,1320); }
+});
+tapBtn('restartBtn', function(){ if (mode==='puzzle' && running) pzStart(pzN); });
+tapBtn('menuBtn', function(){ if (mode==='puzzle'){ running=false; showWorld(pzW); } });
+
+// ---------- Loop ----------
+var last = 0;
+function frame(ts){
+  if (!last) last = ts;
+  var dt = Math.min(0.05, (ts-last)/1000); last = ts;
+  if (running) { update(dt); if (mode==='rush') updateHud(); }
+  draw();
+  requestAnimationFrame(frame);
+}
+reset(); layout(); renderOrders(); showStart();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Frog Standing</title>
+<meta name="claude:search" content="A pond puzzle game where frogs jump over each other and over logs on lily pads, swim through water and avoid traps and crocodiles, then teleport to a forest world with an exit door, magic teleport rings and thorn bushes, a desert world with cactus, quicksand and an oasis, a space world with a rocket, wormholes, black holes and satellites, Santa’s workshop with presents, slippery ice, fireplaces and a sleigh, a comic book world where frogs beat laser robots and a Mega-Bot boss, and a house with a cat, a bathtub and shiny floors, joined by short cartoon scenes, and each piece jumped over is removed. The goal is to leave only one frog standing. Players tap a frog, then tap a glowing pad to jump, with hints, undo, and dozens of levels across seven worlds, all open to play in any order, with every cartoon movie playable from the pause menu. Similar to peg solitaire.">
+<style>
+:root{color-scheme:light dark;--water:light-dark(#127a8a,#0a3d4a);--deep:light-dark(#0c5866,#062a33);--pad:light-dark(#5cbf4a,#3f9a36);--padD:light-dark(#3f9a36,#2b7326);--ink:#fff;--panel:light-dark(#fff8e6,#16323a);--pink:#ff5c8a;--sun:#ffd23f;--wood:#9a5b2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--water) 70%,#fff) 0,var(--water) 40%,var(--deep) 100%);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:520px;margin:0 auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+h1{margin:4px 0 0;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:800;text-align:center;text-shadow:0 3px 0 var(--deep)}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--panel);color:light-dark(#2a2a2a,#eef);border-radius:22px;padding:10px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.tools{display:flex;flex-direction:column;gap:8px}
+.round{width:48px;height:48px;border-radius:50%;border:3px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;font-size:22px;font-weight:800}
+.round svg{width:26px;height:26px}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px;line-height:1.15}
+.legend div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.legend svg{width:42px;height:42px}
+.lvl{display:flex;align-items:center;justify-content:center;gap:10px;font-size:28px;font-weight:800}
+.coach{min-height:2.8em;text-align:center;font-size:17px;background:rgba(0,0,0,.18);border-radius:14px;padding:6px 12px}
+</style>
+<main>
+<h1>Last Frog Standing</h1>
+<section class="top">
+<div class="tools">
+<button class="round" id="help" aria-label="Rules">?</button>
+<button class="round" id="hint" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+</div>
+<div class="legend" id="legend"></div>
+</section>
+<div class="lvl"><span id="lvlname">Level 1</span></div>
+<div class="coach" id="coach"></div>
+<style>
+.board{position:relative;width:100%;aspect-ratio:1;border-radius:28px;background:rgba(0,0,0,.12);box-shadow:inset 0 0 0 3px rgba(255,255,255,.15)}
+.cell{position:absolute;display:grid;place-items:center;border:0;background:none;padding:0}
+.cell .lily{width:88%;height:88%;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pad),var(--padD));clip-path:polygon(50% 50%,58% 0,100% 0,100% 100%,0 100%,0 0,42% 0);box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .2s}
+.cell .tile{position:absolute;width:92%;height:92%}
+.cell.T .lily,.cell.C .lily,.cell.W .lily{display:none}
+.cell.target .tile{filter:drop-shadow(0 0 5px var(--sun)) drop-shadow(0 0 3px var(--sun))}
+.cell.target .lily{transform:scale(1.04);box-shadow:0 0 0 5px var(--sun),0 4px 0 rgba(0,0,0,.2)}
+.cell.target::after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:var(--sun);opacity:.85;animation:pulse 1s infinite alternate}
+.cell.hintT .lily{box-shadow:0 0 0 6px var(--pink)}
+@keyframes pulse{to{transform:scale(1.4);opacity:.4}}
+.pc{position:absolute;display:grid;place-items:center;pointer-events:none;transition:left .42s ease,top .42s ease,opacity .3s,transform .3s}
+.pc svg{width:78%;height:78%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.pc.sel svg{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 6px var(--sun)) drop-shadow(0 0 3px var(--sun))}
+.pc.hop svg{animation:hop .42s ease}
+.pc.hintF svg{animation:wiggle .5s infinite alternate}
+.pc.gone{opacity:0;transform:scale(.3) rotate(25deg)}
+@keyframes hop{50%{transform:translateY(-38%) scale(1.15)}}
+@keyframes wiggle{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.pc.dying svg{animation:sink .6s ease forwards}
+body.forest{--pad:#7cb342;--padD:#558b2f;background:radial-gradient(circle at 70% 0,#4f7f3a 0,#24502e 45%,#0f2a1c 100%)}
+body.forest h1,body.forest .big,body.forest .mid .round{text-shadow:0 3px 0 #0f2a1c}
+body.forest .board{background:radial-gradient(circle,#3b2a1a 0,#2a1d10 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.1)}
+body.forest .coach{background:rgba(0,0,0,.28)}
+.pc.zap svg{animation:zap .3s ease forwards}
+@keyframes zap{to{transform:scale(.1) rotate(180deg);opacity:0;filter:drop-shadow(0 0 12px #e1bee7)}}
+body.desert{--pad:#f6d59a;--padD:#e9b872;background:radial-gradient(circle at 80% 0,#ffd27a 0,#f08a3e 45%,#b5482a 100%)}
+body.desert h1{text-shadow:0 3px 0 #8d3b0d}
+body.desert .board{background:radial-gradient(circle,#e0a35a 0,#c47a35 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.2)}
+body.desert .coach{background:rgba(110,40,10,.35)}
+.lvls .movie{width:100%;height:48px;margin:4px 0;border-radius:14px;border:0;background:#f08a3e;color:#fff;font-weight:800;font-size:18px}
+.card.mv{max-width:560px;padding:14px}
+.scene{display:block;width:100%;border-radius:16px;overflow:hidden}
+#mvCap{min-height:2.6em;text-align:center;font-size:21px;font-weight:700;margin:10px 4px}
+.mvb{display:flex;gap:10px}.mvb .go{margin:0}.mvb .go[hidden]{display:none}
+.mvb #mvSkip{background:light-dark(#e8dcc2,#2c4a52);color:inherit}
+.scene g{transform-box:fill-box;transform-origin:center}
+.scene .tumble{transform-box:view-box;transform-origin:0 0;animation:roll 3.4s linear .3s both}
+.h1,.h2,.h3{animation:hopIn 1s ease-in both}.h1{--dx:150px;animation-delay:.5s}.h2{--dx:105px;animation-delay:1.3s}.h3{--dx:65px;animation-delay:2.1s}
+@keyframes hopIn{45%{transform:translate(calc(var(--dx)*.55),-70px)}100%{transform:translate(var(--dx),-50px) scale(.15);opacity:0}}
+.glow{animation:glow 1.2s ease-in-out infinite alternate}@keyframes glow{to{filter:drop-shadow(0 0 18px #ffd23f)}}
+.burst{animation:burst .9s ease-out both}@keyframes burst{to{transform:scale(14);opacity:.2}}
+.d1,.d2,.d3{animation:drop .9s cubic-bezier(.3,.6,.4,1) both}.d2{animation-delay:.2s}.d3{animation-delay:.4s}
+@keyframes drop{0%{transform:translateY(-240px)}65%{transform:translateY(0)}82%{transform:translateY(-14px)}100%{transform:none}}
+.sun{animation:sun 1s ease-in-out infinite alternate}@keyframes sun{to{transform:scale(1.12)}}
+.sweat{animation:sweat 1s 1.2s ease-in infinite both}@keyframes sweat{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@keyframes roll{from{transform:translate(-30px,214px) rotate(0)}to{transform:translate(440px,214px) rotate(900deg)}}
+.mirage{animation:mirage 1.4s ease-in-out infinite alternate}@keyframes mirage{from{opacity:.5;transform:skewX(-4deg)}to{opacity:1;transform:skewX(4deg) translateY(-3px)}}
+.pop1,.pop2,.pop3{animation:pop .5s ease-out both}.pop1{animation-delay:1.4s}.pop2{animation-delay:1.9s}.pop3{animation-delay:2.4s}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.2)}to{transform:none}}
+.look{animation:look .5s ease-in-out 4 alternate}@keyframes look{to{transform:translateY(-8px)}}
+.bang{animation:pop .4s .6s both}
+.titleIn{animation:pop .7s ease-out both}
+body.space{--pad:#b0bec5;--padD:#78909c;background:radial-gradient(circle at 20% 20%,#ffffff22 0 1px,transparent 2px) 0 0/37px 41px,radial-gradient(circle at 70% 60%,#ffffff33 0 1px,transparent 2px) 0 0/53px 47px,radial-gradient(circle at 50% 0,#283593 0,#0b1030 60%,#05060f 100%)}
+body.space h1{text-shadow:0 3px 0 #000}
+body.space .board{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12)}
+body.space .coach{background:rgba(255,255,255,.1)}
+.rip{animation:rip 1s ease-out infinite}@keyframes rip{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.shake{animation:shake .12s linear 14 alternate}@keyframes shake{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+.rise{animation:rise 2.6s ease-out .3s both}@keyframes rise{from{transform:translateY(130px)}to{transform:none}}
+.dust{animation:pop .6s .3s both}
+.r1,.r2,.r3{animation:hopIn .9s ease-in both}.r1{--dx:240px;animation-delay:.4s}.r2{--dx:195px;animation-delay:1.1s}.r3{--dx:155px;animation-delay:1.8s}
+.lift{animation:lift 1.6s ease-in 2s both}@keyframes lift{0%{transform:translateY(0)}10%{transform:translate(-2px,2px)}20%{transform:translate(2px,0)}100%{transform:translateY(-420px)}}
+.flame{animation:flick .1s linear infinite alternate}@keyframes flick{to{opacity:.6}}
+.smoke{animation:smoke 2s ease-out 1.6s both}@keyframes smoke{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.8);opacity:.4}}
+.cd{opacity:0;animation:cd .6s ease-out both}@keyframes cd{0%{opacity:0;transform:scale(2)}30%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0}}
+.fly{animation:fly 3.4s ease-in-out both}@keyframes fly{from{transform:translate(-40px,60px) rotate(30deg)}to{transform:translate(300px,-200px) rotate(30deg)}}
+.tw{animation:tw 1s ease-in-out infinite alternate}@keyframes tw{to{opacity:.2}}
+body.workshop{--pad:#fafdff;--padD:#90caf9;background:radial-gradient(circle at 15% 25%,#ffffff55 0 2px,transparent 3px) 0 0/43px 39px,radial-gradient(circle at 65% 70%,#ffffff44 0 1.5px,transparent 2.5px) 0 0/31px 57px,radial-gradient(circle at 50% 0,#e53935 0,#b71c1c 45%,#5d0b0b 100%)}
+body.workshop h1{text-shadow:0 3px 0 #5d0b0b}
+body.workshop .board{background:repeating-linear-gradient(90deg,#8d5a2b 0 36px,#7a4b22 36px 38px);box-shadow:inset 0 0 0 4px #1b5e20}
+body.workshop .coach{background:rgba(0,0,0,.25)}
+.pc.slide{transition:left .45s linear,top .45s linear}
+.snow{animation:snow 2.8s linear infinite}@keyframes snow{from{transform:translateY(-30px)}to{transform:translateY(270px)}}
+.sled{transform-box:view-box!important;animation:sled 3.2s ease-in-out .2s both}@keyframes sled{from{transform:translate(-200px,40px)}to{transform:translate(460px,-30px)}}
+.fly2{animation:fly2 3.4s ease-in-out both}@keyframes fly2{from{transform:translate(-60px,20px) rotate(70deg)}to{transform:translate(60px,-10px) rotate(70deg)}}
+.dive{animation:dive 3s ease-in-out both}@keyframes dive{from{transform:translate(-120px,-60px) rotate(150deg)}to{transform:translate(90px,170px) rotate(150deg)}}
+.land{animation:land 2.6s ease-out both}@keyframes land{from{transform:translateY(-260px)}to{transform:none}}
+.glowW{animation:glow 1s ease-in-out infinite alternate}
+.wave{animation:look .5s ease-in-out infinite alternate}
+body.comic{--pad:#fff;--padD:#111;background:radial-gradient(circle,#ff8a8055 2px,transparent 2.6px) 0 0/12px 12px,linear-gradient(135deg,#ffd23f,#ff9f1c)}
+body.comic h1,body.comic .lvl{font-family:Bangers,Impact,sans-serif;letter-spacing:1.5px;color:#fff;-webkit-text-stroke:2px #111;text-shadow:4px 4px 0 #111;font-weight:400}
+body.comic .board{background:#fff;box-shadow:inset 0 0 0 5px #111,6px 6px 0 #111;border-radius:8px}
+body.comic .coach{background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111}
+body.comic .top{border:3px solid #111;box-shadow:5px 5px 0 #111}
+body.comic .big,body.comic .mid .round{border-color:#111;background:#fff;color:#111;box-shadow:3px 3px 0 #111}
+body.comic #next:not(:disabled){background:#ff5c8a;color:#fff}
+body.comic .legend{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12.5px}
+body.comic .pc svg{filter:drop-shadow(3px 3px 0 rgba(0,0,0,.85))}
+.cell.lzH::before,.cell.lzV::before{content:"";position:absolute;z-index:1;background:#ff1744;box-shadow:0 0 10px #ff1744,0 0 3px #fff inset;border-radius:4px;animation:beam .25s linear infinite alternate}
+.cell.lzH::before{left:0;right:0;top:44%;height:12%}.cell.lzV::before{top:0;bottom:0;left:44%;width:12%}
+@keyframes beam{to{opacity:.55}}
+.pc.robot svg .eye{animation:beam .4s infinite alternate}
+.fx{position:absolute;display:grid;place-items:center;pointer-events:none;z-index:3;font:28px/1 Bangers,Impact,sans-serif;color:var(--c);-webkit-text-stroke:1.5px #111;text-shadow:3px 3px 0 #111;animation:fxp .9s ease-out forwards}
+@keyframes fxp{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.25) rotate(-6deg);opacity:1}100%{transform:translateY(-40%) scale(1) rotate(-6deg);opacity:0}}
+.s1,.s2,.s3{animation:suck 1.6s ease-in both}.s1{--dx:170px;--dy:-60px;animation-delay:.6s}.s2{--dx:-120px;--dy:-60px;animation-delay:1s}.s3{--dx:25px;--dy:-90px;animation-delay:1.4s}
+@keyframes suck{60%{transform:translate(calc(var(--dx)*.6),calc(var(--dy)*.6)) rotate(200deg) scale(.7)}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg) scale(0);opacity:0}}
+.stomp{animation:stomp 2.2s ease-out both}@keyframes stomp{from{transform:translateX(160px)}to{transform:none}}
+body.house{--pad:#ffe0b2;--padD:#d7a86e;background:repeating-linear-gradient(90deg,#2a7f7a 0 28px,#24706b 28px 56px)}
+body.house h1{text-shadow:0 3px 0 #0f3d3a}
+body.house .board{background:repeating-linear-gradient(0deg,#b07a45 0 28px,#9c6a3a 28px 30px);box-shadow:inset 0 0 0 4px #6d4520}
+body.house .coach{background:rgba(0,0,0,.25)}
+.pc.boss{z-index:2}.pc.boss svg{width:112%;height:112%}
+.pc .hp{position:absolute;top:-6%;left:0;right:0;text-align:center;font:22px/1 Bangers,Impact,sans-serif;color:#ff1744;-webkit-text-stroke:1px #111;text-shadow:2px 2px 0 #111;letter-spacing:2px}
+.pc.hit svg{animation:hit .5s ease}@keyframes hit{20%{transform:scale(.85) rotate(-8deg);filter:brightness(2.2)}60%{transform:scale(1.1) rotate(6deg)}}
+body.bossfight .board{box-shadow:inset 0 0 0 5px #111,6px 6px 0 #6a1b9a}
+body.bossfight .lvl{color:#ff1744}
+.boom{animation:boom 1.6s ease-in .6s both}@keyframes boom{to{transform:scale(1.6) rotate(20deg);opacity:0}}
+.o1,.o2,.o3{animation:out 1.8s ease-out both}.o1{--dx:-150px;--dy:-60px;animation-delay:.6s}.o2{--dx:150px;--dy:-70px;animation-delay:1s}.o3{--dx:0px;--dy:-110px;animation-delay:1.4s}
+@keyframes out{from{transform:scale(0) rotate(-360deg);opacity:0}to{transform:translate(var(--dx),var(--dy)) rotate(0);opacity:1}}
+.wake{animation:wake .6s ease-out .4s both}@keyframes wake{from{transform:translateY(16px) scale(.9)}to{transform:none}}
+.bang2{animation:pop .4s 1.6s both}
+@keyframes sink{60%{transform:translateY(-30%) scale(1.1)}100%{transform:scale(.1) rotate(200deg);opacity:0}}
+.big{min-width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:rgba(0,0,0,.18);color:#fff;font-weight:800;font-size:16px;line-height:1;display:grid;place-items:center}
+.mid{display:flex;gap:10px}
+.mid .round{color:#fff;width:56px;height:56px}
+#next{background:var(--pink);border-color:#fff}
+#next:disabled{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 5px,transparent 5px 10px);opacity:.55;cursor:not-allowed}
+.credit{text-align:center;font-size:14px;opacity:.8;margin:0}
+</style>
+<div class="board" id="board"></div>
+<div class="bar">
+<button class="big" id="pause">PAUSE</button>
+<div class="mid">
+<button class="round" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+<button class="round" id="restart" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+</div>
+<button class="big" id="next" disabled>NEXT →</button>
+</div>
+<p class="credit">Game rules and screens from a hand-drawn plan</p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(4,30,36,.72);display:none;place-items:center;padding:16px;z-index:5}
+.ov.on{display:grid}
+.card{background:var(--panel);color:light-dark(#2a2a2a,#eef);border-radius:26px;padding:22px;max-width:440px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.card h2{margin:0 0 8px;font-size:34px;line-height:1.05;color:light-dark(#127a8a,#7fd6e2)}
+.card ol{padding-left:1.3em;margin:0 0 12px}
+.card li{margin-bottom:6px}
+.card .go{display:block;width:100%;margin-top:12px;height:52px;border-radius:26px;border:0;background:var(--pink);color:#fff;font-weight:800;font-size:20px}
+.lvls .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.lvls h3{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:20px}
+.lvls h3 svg{width:34px;height:34px}.lvls .soon{opacity:.55}
+.lvls button{height:48px;border-radius:14px;border:2px solid currentColor;background:none;color:inherit;font-weight:800;font-size:18px}
+.lvls button.done{background:var(--pad);color:#fff;border-color:var(--padD)}
+.lvls button:disabled{opacity:.3;cursor:not-allowed}
+.win h2{text-align:center;font-size:40px}
+.win p{text-align:center;margin:0}
+.win svg{display:block;margin:0 auto;width:120px;height:120px}
+</style>
+<div class="ov" id="ovHelp"><div class="card">
+<h2>Rules</h2>
+<ol>
+<li>One frog jumps over another piece — horizontally, vertically or diagonally — onto an empty lily pad.</li>
+<li>Whatever it jumps over leaves the board. At the end, no frog is standing but one.</li>
+<li>No cheating!</li>
+</ol>
+<p><b>How to play:</b> tap a frog, then tap a glowing spot. Logs can be jumped over but can't move.</p>
+<p><b>Swim water:</b> a frog can swim one step into, out of, or through the water, no jump needed.</p>
+<p><b>Traps and crocodile goop:</b> land there and your frog is gone, so you have to restart!</p>
+<p><b>The Forest</b> (after the pond): the last frog has to finish on the exit door. Magic mushroom rings teleport you, and thorn bushes make you restart.</p>
+<p><b>The Desert</b> (after the forest): get the last frog to the oasis. Cactus is too prickly to jump over or land on, and quicksand makes you restart.</p>
+<p><b>Space</b> (after the desert): get the last frog back to the rocket. Wormholes teleport you, black holes make you restart, and satellites block the way.</p>
+<p><b>Santa’s Workshop</b> (after space): get the last frog to the sleigh. On ice you keep sliding, fireplaces make you restart, and candy canes block the way.</p>
+<p><b>Comic Quest</b> (after the workshop): jump over the robots to beat them and reach THE END. Robot lasers and ink blots make you restart, page flips teleport you, and speech bubbles block the way.</p>
+<p><b>The House</b> (after the comic boss): get the last frog to the garden door. Don’t land on the cat! You can swim in the bathtub, you slide on the shiny floor, and the couch blocks the way.</p>
+<p>Stuck? Press the light bulb for a hint, or undo.</p>
+<button class="go" data-close>Let's hop!</button>
+</div></div>
+<div class="ov" id="ovPause"><div class="card">
+<h2>Paused</h2>
+<p>Pick a level:</p>
+<div class="lvls" id="lvls"></div>
+<button class="go" data-close>Keep playing</button>
+</div></div>
+<div class="ov" id="ovLose"><div class="card win">
+<div id="loseArt"></div>
+<h2 id="loseT">Oh no!</h2>
+<p id="loseP"></p>
+<button class="go" id="loseGo">Restart level</button>
+</div></div>
+<div class="ov" id="ovMovie"><div class="card mv">
+<div id="mvStage"></div>
+<p id="mvCap"></p>
+<div class="mvb"><button class="go" id="mvSkip">Skip ⏭</button><button class="go" id="mvGo" hidden>Let’s go!</button></div>
+</div></div>
+<div class="ov" id="ovWin"><div class="card win">
+<div id="winArt"></div>
+<h2 id="winT">Last frog standing!</h2>
+<p id="winP"></p>
+<button class="go" id="winNext">Next level →</button>
+</div></div>
+
+<script>
+{
+const FROG=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="40" ry="26" fill="#2f9e3a"/><ellipse cx="50" cy="70" rx="26" ry="15" fill="#a8e06b"/><circle cx="30" cy="36" r="15" fill="#2f9e3a"/><circle cx="70" cy="36" r="15" fill="#2f9e3a"/><circle cx="30" cy="35" r="9" fill="#fff"/><circle cx="70" cy="35" r="9" fill="#fff"/><circle cx="32" cy="36" r="4.5" fill="#1b1b1b"/><circle cx="68" cy="36" r="4.5" fill="#1b1b1b"/><path d="M36 60q14 10 28 0" stroke="#1b5e20" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="24" cy="58" r="4" fill="#ff8fab" opacity=".7"/><circle cx="76" cy="58" r="4" fill="#ff8fab" opacity=".7"/></svg>`;
+const LOG=`<svg viewBox="0 0 100 100"><rect x="8" y="32" width="74" height="40" rx="20" fill="#9a5b2c"/><path d="M20 42h40M26 60h46" stroke="#6e3b16" stroke-width="3" stroke-linecap="round"/><ellipse cx="78" cy="52" rx="15" ry="20" fill="#e3b072" stroke="#6e3b16" stroke-width="3"/><path d="M78 52m-2 0a2 2 0 1 1 4 0a5 5 0 1 1-9 0a8 8 0 1 1 15 0" stroke="#9a5b2c" stroke-width="2.4" fill="none"/></svg>`;
+const SWIM=`<svg viewBox="0 0 100 100"><path d="M14 58c0-18 10-30 22-30 4-10 24-10 28 0 14 0 24 12 22 30 4 14-8 26-20 22-8 8-24 8-32 0-14 4-24-8-20-22z" fill="#38b6d8" stroke="#1d7fa0" stroke-width="3"/><path d="M26 54q6-6 12 0t12 0 12 0 12 0M30 68q6-6 12 0t12 0 12 0" stroke="#e8fbff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="40" cy="38" r="3" fill="#e8fbff"/><circle cx="62" cy="36" r="2.2" fill="#e8fbff"/></svg>`;
+const TRAP=`<svg viewBox="0 0 100 100"><path d="M10 54Q50 6 90 54" fill="#2b1840"/><path d="M10 54Q50 98 90 54" fill="#2b1840"/><path d="M16 54Q50 20 84 54Q50 86 16 54z" fill="#e0115f"/><path d="M18 52l6-9 6 9 6-11 6 11 6-12 6 12 6-11 6 11 6-9 6 9zM18 56l6 9 6-9 6 11 6-11 6 12 6-12 6 11 6-11 6 9 6-9z" fill="#fff"/><path d="M12 40l-6-10M30 26l-4-12M50 20V8M70 26l4-12M88 40l6-10M12 68l-6 10M88 68l6 10" stroke="#2b1840" stroke-width="5" stroke-linecap="round"/></svg>`;
+const CROC=`<svg viewBox="0 0 100 100"><path d="M10 62c-2-16 12-28 26-26 8-12 30-12 38 0 14-2 22 12 18 26 4 12-8 22-20 18-12 8-34 8-44 0-12 2-22-6-18-18z" fill="#6b8f2a" stroke="#3f5a14" stroke-width="3"/><circle cx="26" cy="74" r="4" fill="#9cbf4a"/><circle cx="74" cy="76" r="5" fill="#9cbf4a"/><circle cx="50" cy="80" r="3" fill="#9cbf4a"/><path d="M26 56q4-14 16-14h30q10 0 12 8-2 8-12 8H40" fill="#2f6b2a" stroke="#173d14" stroke-width="2.5"/><path d="M44 58l3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5" fill="#fff" stroke="#fff" stroke-width="1.5"/><circle cx="34" cy="40" r="7" fill="#2f6b2a" stroke="#173d14" stroke-width="2.5"/><circle cx="35" cy="39" r="3.5" fill="#ffd23f"/><path d="M35 36.5v5" stroke="#000" stroke-width="1.6"/><circle cx="80" cy="47" r="1.8" fill="#173d14"/></svg>`;
+const EXIT=`<svg viewBox="0 0 100 100"><defs><radialGradient id="eg"><stop offset="0" stop-color="#fff7b0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient></defs><path d="M14 94V44C14 20 30 8 50 8s36 12 36 36v50z" fill="#7a4a24" stroke="#4a2a10" stroke-width="4"/><path d="M28 94V48c0-14 10-24 22-24s22 10 22 24v46z" fill="url(#eg)"/><path d="M50 36l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#fff"/><path d="M20 30q-8-8-4-18M80 30q8-8 4-18" stroke="#3f7a2a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const THORN=`<svg viewBox="0 0 100 100"><path d="M50 12l8 18 16-10-2 20 18 2-14 14 14 14-18 2 2 20-16-10-8 18-8-18-16 10 2-20-18-2 14-14-14-14 18-2-2-20 16 10z" fill="#4a2c5e" stroke="#26123a" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="56" r="16" fill="#2e7d32"/><circle cx="43" cy="52" r="4" fill="#e0115f"/><circle cx="56" cy="60" r="4" fill="#e0115f"/><circle cx="54" cy="47" r="3" fill="#e0115f"/></svg>`;
+const RING=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="40" ry="24" fill="#b388ff" opacity=".35"/><ellipse cx="50" cy="60" rx="30" ry="16" fill="none" stroke="#e1bee7" stroke-width="4" stroke-dasharray="6 6"/>${[[14,56],[26,40],[50,34],[74,40],[86,56],[72,78],[50,84],[28,78]].map(([x,y])=>`<path d="M${x-8} ${y}q8-14 16 0z" fill="#e53935"/><rect x="${x-3}" y="${y}" width="6" height="8" rx="2" fill="#fff3e0"/><circle cx="${x-3}" cy="${y-4}" r="1.6" fill="#fff"/><circle cx="${x+3}" cy="${y-3}" r="1.3" fill="#fff"/>`).join('')}<path d="M50 44v-12M44 38l6-6 6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const STUMP=`<svg viewBox="0 0 100 100"><path d="M10 50v18c0 12 18 20 40 20s40-8 40-20V50" fill="#8d5a2b"/><ellipse cx="50" cy="50" rx="40" ry="20" fill="#e3b072" stroke="#8d5a2b" stroke-width="4"/><ellipse cx="50" cy="50" rx="26" ry="12" fill="none" stroke="#c48a4c" stroke-width="2.5"/><ellipse cx="50" cy="50" rx="12" ry="5.5" fill="none" stroke="#c48a4c" stroke-width="2.5"/></svg>`;
+const SAND=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="42" ry="26" fill="#e9b872"/><ellipse cx="50" cy="54" rx="40" ry="23" fill="#f6d59a"/><path d="M26 52q8-5 16 0M56 60q8-5 16 0M44 44q6-4 12 0" stroke="#e3b06a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const ROCK=`<svg viewBox="0 0 100 100"><path d="M14 72q-4-22 14-34 10-16 30-12 22 2 28 24 8 14-2 24-36 8-70-2z" fill="#a1887f" stroke="#5d4037" stroke-width="3.5"/><path d="M30 46q10-10 22-8M60 40q10 4 14 14" stroke="#d7ccc8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 66l10-8 8 6" stroke="#6d4c41" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const CACTUS=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="28" ry="6" fill="#c98b45" opacity=".6"/><path d="M42 90V22a8 8 0 0 1 16 0v68z" fill="#43a047" stroke="#1b5e20" stroke-width="3"/><path d="M42 60H30a8 8 0 0 1-8-8V38a6 6 0 0 1 12 0v12h8M58 52h10V34a6 6 0 0 1 12 0v18a8 8 0 0 1-8 8H58" fill="#43a047" stroke="#1b5e20" stroke-width="3"/><path d="M47 30v50M53 26v54" stroke="#2e7d32" stroke-width="2"/>${[[40,34],[60,44],[40,70],[60,74],[22,44],[80,40],[38,52],[62,60]].map(([x,y])=>`<path d="M${x} ${y}l${x<50?-5:5} -2" stroke="#fffde7" stroke-width="2" stroke-linecap="round"/>`).join('')}<circle cx="50" cy="14" r="6" fill="#ff5c8a"/></svg>`;
+const QUICK=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="44" ry="30" fill="#c98b45"/><ellipse cx="50" cy="56" rx="34" ry="22" fill="#a86b2d"/><path d="M50 56m-4 0a4 3 0 1 1 8 0a10 7 0 1 1-20 0a16 11 0 1 1 32 0a22 15 0 1 1-44 0" fill="none" stroke="#7a4515" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="42" r="2.5" fill="#f6d59a"/><circle cx="30" cy="68" r="2" fill="#f6d59a"/></svg>`;
+const OASIS=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="70" rx="44" ry="22" fill="#f6d59a"/><ellipse cx="52" cy="72" rx="34" ry="14" fill="#29b6f6" stroke="#0277bd" stroke-width="3"/><path d="M36 72q6-4 12 0t12 0" stroke="#e1f5fe" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 64q-2-30 8-46" stroke="#8d5a2b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M38 18q-20-6-30 8 14-4 30-8zM38 18q20-10 32 2-16-2-32-2zM38 18q-8 14-20 20 4-14 20-20zM38 18q14 8 18 24-8-14-18-24z" fill="#43a047" stroke="#1b5e20" stroke-width="2"/><circle cx="36" cy="22" r="3.5" fill="#8d5a2b"/><path d="M78 28l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff59d"/></svg>`;
+const TILE={W:SWIM,T:TRAP,C:CROC,E:EXIT,X:THORN,P:RING,K:CACTUS,Q:QUICK};
+const ROCKET=`<svg viewBox="0 0 100 100"><path d="M34 70l-14 18 18-6zM66 70l14 18-18-6z" fill="#e53935" stroke="#8e1b1b" stroke-width="2.5"/><path d="M50 6c18 14 22 40 16 70H34C28 46 32 20 50 6z" fill="#f5f5f5" stroke="#455a64" stroke-width="3"/><path d="M50 6c8 6 13 14 15 22H35c2-8 7-16 15-22z" fill="#e53935"/><circle cx="50" cy="48" r="11" fill="#81d4fa" stroke="#455a64" stroke-width="3"/><circle cx="46" cy="45" r="3" fill="#fff"/><path d="M40 76h20l-4 12h-12z" fill="#ff9800"/><path d="M44 88l6 10 6-10z" fill="#ffd23f"/></svg>`;
+const MOON=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="42" ry="26" fill="#78909c"/><ellipse cx="50" cy="54" rx="40" ry="23" fill="#b0bec5"/><ellipse cx="34" cy="50" rx="8" ry="4.5" fill="#90a4ae"/><ellipse cx="62" cy="60" rx="10" ry="5" fill="#90a4ae"/><ellipse cx="66" cy="44" rx="5" ry="3" fill="#90a4ae"/></svg>`;
+const SROCK=`<svg viewBox="0 0 100 100"><path d="M18 60q-6-26 18-38 20-12 40 2 18 14 10 34-6 20-34 22-28 2-34-20z" fill="#8d6e63" stroke="#4e342e" stroke-width="3.5"/><circle cx="40" cy="44" r="8" fill="#6d4c41"/><circle cx="64" cy="58" r="10" fill="#6d4c41"/><circle cx="44" cy="70" r="5" fill="#6d4c41"/><path d="M30 36q8-8 18-8" stroke="#bcaaa4" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`;
+const BHOLE=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="46" ry="30" fill="#5e35b1" opacity=".35"/><path d="M50 52m-6 0a6 4 0 1 1 12 0a14 9 0 1 1-28 0a22 14 0 1 1 44 0a30 19 0 1 1-60 0" fill="none" stroke="#b39ddb" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="50" cy="52" rx="13" ry="9" fill="#000"/><circle cx="20" cy="30" r="2" fill="#fff"/><circle cx="82" cy="72" r="2" fill="#fff"/></svg>`;
+const WORM=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="44" ry="30" fill="#00bcd4" opacity=".3"/><ellipse cx="50" cy="52" rx="36" ry="24" fill="none" stroke="#80deea" stroke-width="4" stroke-dasharray="10 6"/><ellipse cx="50" cy="52" rx="24" ry="15" fill="none" stroke="#e0f7fa" stroke-width="4" stroke-dasharray="6 5"/><ellipse cx="50" cy="52" rx="10" ry="6" fill="#e0f7fa"/><path d="M80 20l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff59d"/></svg>`;
+const SAT=`<svg viewBox="0 0 100 100"><rect x="4" y="40" width="28" height="20" fill="#1e88e5" stroke="#0d47a1" stroke-width="2.5"/><rect x="68" y="40" width="28" height="20" fill="#1e88e5" stroke="#0d47a1" stroke-width="2.5"/><path d="M13 40v20M23 40v20M77 40v20M87 40v20" stroke="#90caf9" stroke-width="1.5"/><path d="M32 50h36" stroke="#90a4ae" stroke-width="4"/><rect x="38" y="34" width="24" height="32" rx="4" fill="#cfd8dc" stroke="#455a64" stroke-width="3"/><path d="M50 34V20" stroke="#455a64" stroke-width="3"/><circle cx="50" cy="17" r="5" fill="#ff5c8a"/><circle cx="50" cy="50" r="5" fill="#ffd23f"/></svg>`;
+const FROGS=FROG.replace('</svg>','<circle cx="50" cy="52" r="46" fill="#e1f5fe" fill-opacity=".22" stroke="#e1f5fe" stroke-width="3.5"/><path d="M22 34q10-18 30-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/></svg>');
+Object.assign(TILE,{B:BHOLE,S:SAT});
+const SNOWF=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="42" ry="26" fill="#90caf9"/><ellipse cx="50" cy="54" rx="40" ry="23" fill="#fafdff"/><circle cx="34" cy="48" r="2.5" fill="#bbdefb"/><circle cx="64" cy="60" r="2" fill="#bbdefb"/><circle cx="58" cy="44" r="1.8" fill="#bbdefb"/></svg>`;
+const GIFT=`<svg viewBox="0 0 100 100"><rect x="18" y="42" width="64" height="44" rx="4" fill="#e53935" stroke="#8e1b1b" stroke-width="3"/><rect x="14" y="32" width="72" height="14" rx="3" fill="#ef5350" stroke="#8e1b1b" stroke-width="3"/><rect x="44" y="32" width="12" height="54" fill="#43a047"/><path d="M50 32c-10-16-28-10-18 0zM50 32c10-16 28-10 18 0z" fill="#43a047" stroke="#1b5e20" stroke-width="2.5"/><circle cx="50" cy="31" r="5" fill="#ffd23f"/></svg>`;
+const SLEIGH=`<svg viewBox="0 0 100 100"><path d="M10 82h68q14 0 14-12" stroke="#ffb300" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 82v-8M64 82v-8" stroke="#ffb300" stroke-width="4"/><path d="M14 40h20l6 14h36q8 0 8 10v10H22q-8 0-8-10z" fill="#d32f2f" stroke="#7f0000" stroke-width="3"/><path d="M22 64h58" stroke="#ffd23f" stroke-width="3"/><path d="M40 50q-6-30 18-30 22 0 18 30z" fill="#8d6e63" stroke="#4e342e" stroke-width="3"/><path d="M50 22q8 6 16 0" stroke="#4e342e" stroke-width="3" fill="none"/><path d="M84 18l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff59d"/></svg>`;
+const ICE=`<svg viewBox="0 0 100 100"><path d="M12 52l20-24h40l18 24-18 26H30z" fill="#b3e5fc" stroke="#4fc3f7" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 44l12-10M40 60l26-24M58 64l14-14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
+const FIRE=`<svg viewBox="0 0 100 100"><rect x="12" y="24" width="76" height="66" fill="#b71c1c" stroke="#5d0f0f" stroke-width="3"/><path d="M12 40h76M12 56h76M12 72h76M32 24v16M60 24v16M46 40v16M24 56v16M70 56v16M40 72v18" stroke="#ff8a80" stroke-width="2"/><rect x="6" y="16" width="88" height="12" rx="3" fill="#5d4037"/><path d="M30 90V58q0-12 20-12t20 12v32z" fill="#212121"/><path d="M50 88c-14 0-14-14-6-22 0 6 4 8 6 4 2-6-2-10 4-16 4 8 12 12 8 24-2 6-6 10-12 10z" fill="#ff6d00"/><path d="M50 88c-6 0-8-6-3-12 2 4 4 2 5-2 4 4 6 8 4 10-1 2-3 4-6 4z" fill="#ffd23f"/></svg>`;
+const CANE=`<svg viewBox="0 0 100 100"><defs><pattern id="stripe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><rect width="6" height="12" fill="#e53935"/></pattern></defs><path d="M58 94V34q0-20-16-20T26 34" fill="none" stroke="#7f0000" stroke-width="16" stroke-linecap="round"/><path d="M58 94V34q0-20-16-20T26 34" fill="none" stroke="url(#stripe)" stroke-width="11" stroke-linecap="round"/><path d="M74 60l10-6M74 74l12 2" stroke="#43a047" stroke-width="5" stroke-linecap="round"/><circle cx="70" cy="66" r="5" fill="#e53935"/></svg>`;
+const HAT='<path d="M18 30q8-28 40-24 22 4 28 30" fill="#e53935" stroke="#8e1b1b" stroke-width="2.5"/><path d="M60 8q20-6 26 10" stroke="#e53935" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="88" cy="22" r="7" fill="#fff"/><rect x="12" y="26" width="76" height="11" rx="5.5" fill="#fff"/>';
+const FROGH=FROG.replace('</svg>',HAT+'</svg>');
+const SANTA=`<svg viewBox="0 0 100 100"><path d="M24 98q0-44 26-44t26 44z" fill="#d32f2f"/><rect x="24" y="76" width="52" height="8" fill="#212121"/><rect x="44" y="75" width="12" height="10" fill="#ffd23f"/><circle cx="50" cy="42" r="16" fill="#ffccbc"/><path d="M32 44q0 26 18 26t18-26q-6 6-18 6t-18-6z" fill="#fff"/><path d="M40 52q10-6 20 0" fill="#fff"/><circle cx="44" cy="40" r="2.2" fill="#3e2723"/><circle cx="56" cy="40" r="2.2" fill="#3e2723"/><circle cx="50" cy="46" r="3" fill="#ef9a9a"/><path d="M32 32q6-24 30-18 10 4 16 18" fill="#d32f2f"/><circle cx="80" cy="34" r="6" fill="#fff"/><rect x="30" y="28" width="40" height="8" rx="4" fill="#fff"/></svg>`;
+Object.assign(TILE,{I:ICE,H:FIRE,Y:CANE});
+const RBODY=(guns)=>`<svg viewBox="0 0 100 100"><path d="M50 4v12" stroke="#212121" stroke-width="4"/><circle cx="50" cy="6" r="5" fill="#ff1744" stroke="#212121" stroke-width="2.5"/>${guns}<rect x="24" y="16" width="52" height="34" rx="8" fill="#90a4ae" stroke="#212121" stroke-width="4"/><rect x="31" y="25" width="38" height="13" rx="6" fill="#212121"/><rect x="35" y="28" width="30" height="7" rx="3.5" fill="#ff1744" class="eye"/><path d="M38 44h24" stroke="#212121" stroke-width="3" stroke-dasharray="4 3"/><rect x="20" y="52" width="60" height="34" rx="6" fill="#607d8b" stroke="#212121" stroke-width="4"/><circle cx="50" cy="66" r="7" fill="#ffd23f" stroke="#212121" stroke-width="3"/><rect x="26" y="86" width="16" height="10" fill="#455a64" stroke="#212121" stroke-width="3"/><rect x="58" y="86" width="16" height="10" fill="#455a64" stroke="#212121" stroke-width="3"/></svg>`;
+const ROBOTH=RBODY('<path d="M20 64H4M80 64h16" stroke="#212121" stroke-width="9" stroke-linecap="round"/><path d="M20 64H6M80 64h14" stroke="#ff1744" stroke-width="4" stroke-linecap="round"/>');
+const ROBOTV=RBODY('<path d="M12 22v-14M88 22v-14" stroke="#212121" stroke-width="8" stroke-linecap="round"/><path d="M12 22v-12M88 22v-12" stroke="#ff1744" stroke-width="3.5" stroke-linecap="round"/><path d="M8 92h10M82 92h10" stroke="#ff1744" stroke-width="4"/>').replace('<rect x="24" y="16"','<path d="M12 22h12M76 22h12" stroke="#212121" stroke-width="4"/><rect x="24" y="16"');
+const BOOKS=`<svg viewBox="0 0 100 100"><rect x="14" y="66" width="72" height="18" rx="3" fill="#29b6f6" stroke="#111" stroke-width="4"/><rect x="20" y="48" width="62" height="18" rx="3" fill="#ffd23f" stroke="#111" stroke-width="4"/><rect x="16" y="30" width="66" height="18" rx="3" fill="#ff5c8a" stroke="#111" stroke-width="4"/><path d="M24 75h40M30 57h40M26 39h40" stroke="#111" stroke-width="2.5"/></svg>`;
+const PANEL=`<svg viewBox="0 0 100 100"><defs><pattern id="htd" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#29b6f6"/></pattern></defs><rect x="8" y="14" width="84" height="72" rx="4" fill="#fff" stroke="#111" stroke-width="5"/><rect x="8" y="14" width="84" height="72" rx="4" fill="url(#htd)" opacity=".5"/></svg>`;
+const THEEND=`<svg viewBox="0 0 100 100"><path d="M50 4l10 18 20-6-4 20 18 8-16 12 10 18-20-2-4 20-14-14-14 14-4-20-20 2 10-18-16-12 18-8-4-20 20 6z" fill="#ffd23f" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="50" y="50" text-anchor="middle" font-size="19" font-family="Bangers,Impact,sans-serif" fill="#e0115f" stroke="#111" stroke-width="1">THE</text><text x="50" y="70" text-anchor="middle" font-size="21" font-family="Bangers,Impact,sans-serif" fill="#e0115f" stroke="#111" stroke-width="1">END!</text></svg>`;
+const INK=`<svg viewBox="0 0 100 100"><path d="M50 18c10 0 12 12 22 10s14 10 8 18 6 16-4 22-6 16-18 12-14 8-22-2-18 0-18-12 2-14-6-22 6-12 16-12 8-14 22-14z" fill="#111"/><circle cx="86" cy="24" r="5" fill="#111"/><circle cx="14" cy="80" r="4" fill="#111"/><circle cx="80" cy="86" r="3" fill="#111"/><path d="M36 40q6-6 12-2" stroke="#555" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const FLIP=`<svg viewBox="0 0 100 100"><path d="M14 16h56l16 16v52H14z" fill="#fff" stroke="#111" stroke-width="4"/><path d="M70 16v16h16z" fill="#ffd23f" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M24 34h36M24 46h52M24 58h52M24 70h40" stroke="#90a4ae" stroke-width="3.5"/><path d="M58 92q20-4 26-24" stroke="#e0115f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M78 66l7 1 1 8" stroke="#e0115f" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const BUBBLE=`<svg viewBox="0 0 100 100"><path d="M14 20h72q8 0 8 8v40q0 8-8 8H44L26 92l4-16h-16q-8 0-8-8V28q0-8 8-8z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="50" y="58" text-anchor="middle" font-size="28" font-family="Bangers,Impact,sans-serif" fill="#111">HALT!</text></svg>`;
+const FROGC=FROG.replace('<svg viewBox="0 0 100 100">','<svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="44" ry="30" fill="#111"/><circle cx="30" cy="36" r="19" fill="#111"/><circle cx="70" cy="36" r="19" fill="#111"/>');
+Object.assign(TILE,{N:INK,G:BUBBLE});
+const BOSS=`<svg viewBox="0 0 100 100"><path d="M30 14l-8-12 14 8zM70 14l8-12-14 8z" fill="#ffd23f" stroke="#111" stroke-width="3"/><path d="M50 50H2M50 50h96M50 50V0M50 50v50" stroke="#111" stroke-width="7"/><path d="M50 50H4M50 50h92M50 50V2M50 50v46" stroke="#ff1744" stroke-width="3" class="eye"/><rect x="18" y="12" width="64" height="40" rx="10" fill="#6a1b9a" stroke="#111" stroke-width="4.5"/><path d="M26 26l16 6M74 26l-16 6" stroke="#111" stroke-width="5" stroke-linecap="round"/><rect x="28" y="32" width="44" height="12" rx="6" fill="#111"/><circle cx="40" cy="38" r="4.5" fill="#ff1744" class="eye"/><circle cx="60" cy="38" r="4.5" fill="#ff1744" class="eye"/><path d="M36 48h28" stroke="#ffd23f" stroke-width="3" stroke-dasharray="4 3"/><rect x="12" y="54" width="76" height="36" rx="8" fill="#4a148c" stroke="#111" stroke-width="4.5"/><path d="M50 60l6 10h-5l3 10-10-13h6l-4-7z" fill="#ffd23f" stroke="#111" stroke-width="2"/><rect x="2" y="58" width="12" height="24" rx="5" fill="#7b1fa2" stroke="#111" stroke-width="3.5"/><rect x="86" y="58" width="12" height="24" rx="5" fill="#7b1fa2" stroke="#111" stroke-width="3.5"/><rect x="22" y="90" width="20" height="9" fill="#311b92" stroke="#111" stroke-width="3"/><rect x="58" y="90" width="20" height="9" fill="#311b92" stroke="#111" stroke-width="3"/></svg>`;
+const WOODT=`<svg viewBox="0 0 100 100"><rect x="10" y="14" width="80" height="72" rx="10" fill="#ffe0b2" stroke="#d7a86e" stroke-width="4"/><rect x="20" y="24" width="60" height="52" rx="6" fill="none" stroke="#e57373" stroke-width="3" stroke-dasharray="6 5"/></svg>`;
+const TOY=`<svg viewBox="0 0 100 100"><rect x="14" y="50" width="38" height="38" rx="4" fill="#42a5f5" stroke="#1565c0" stroke-width="3"/><text x="33" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">A</text><rect x="52" y="50" width="38" height="38" rx="4" fill="#ffca28" stroke="#ff8f00" stroke-width="3"/><text x="71" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">B</text><rect x="32" y="12" width="38" height="38" rx="4" fill="#ef5350" stroke="#c62828" stroke-width="3"/><text x="51" y="40" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">C</text></svg>`;
+const BATH=`<svg viewBox="0 0 100 100"><path d="M8 46h84v12q0 26-26 26H34Q8 84 8 58z" fill="#fff" stroke="#78909c" stroke-width="3.5"/><rect x="6" y="40" width="88" height="10" rx="5" fill="#eceff1" stroke="#78909c" stroke-width="3"/><path d="M14 40q0-30 20-30 10 0 10 10" stroke="#90a4ae" stroke-width="5" fill="none"/><path d="M22 84l-4 10M78 84l4 10" stroke="#90a4ae" stroke-width="5" stroke-linecap="round"/>${[[24,36,8],[38,30,10],[56,34,9],[72,30,11],[84,38,6],[46,22,6],[64,20,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e1f5fe" stroke="#81d4fa" stroke-width="2"/>`).join('')}<circle cx="30" cy="62" r="5" fill="#ffd23f"/><circle cx="34" cy="58" r="2.5" fill="#ffd23f"/></svg>`;
+const SHINY=`<svg viewBox="0 0 100 100"><rect x="10" y="14" width="80" height="72" rx="10" fill="#e3f2fd" stroke="#64b5f6" stroke-width="4"/><path d="M24 70L56 28M42 74l30-38" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M74 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd23f"/><text x="50" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#1565c0" font-family="Baloo 2,sans-serif">SLIPPERY</text></svg>`;
+const COUCH=`<svg viewBox="0 0 100 100"><rect x="14" y="26" width="72" height="34" rx="10" fill="#7e57c2" stroke="#4527a0" stroke-width="3.5"/><rect x="6" y="46" width="20" height="34" rx="8" fill="#9575cd" stroke="#4527a0" stroke-width="3.5"/><rect x="74" y="46" width="20" height="34" rx="8" fill="#9575cd" stroke="#4527a0" stroke-width="3.5"/><rect x="22" y="54" width="56" height="22" rx="6" fill="#b39ddb" stroke="#4527a0" stroke-width="3"/><path d="M50 56v18" stroke="#4527a0" stroke-width="2.5"/><path d="M16 80v8M84 80v8" stroke="#4e342e" stroke-width="5"/><rect x="30" y="32" width="16" height="14" rx="4" fill="#ffd23f"/></svg>`;
+const CAT=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="74" rx="34" ry="18" fill="#ff9800" stroke="#e65100" stroke-width="3"/><path d="M80 70q18-6 10-26" stroke="#ff9800" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M80 70q18-6 10-26" stroke="#e65100" stroke-width="2" fill="none" stroke-dasharray="4 6"/><circle cx="40" cy="44" r="22" fill="#ff9800" stroke="#e65100" stroke-width="3"/><path d="M22 34l-4-20 16 10zM58 34l4-20-16 10z" fill="#ff9800" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/><ellipse cx="32" cy="42" rx="5" ry="6" fill="#c6ff00"/><ellipse cx="48" cy="42" rx="5" ry="6" fill="#c6ff00"/><ellipse cx="32" cy="42" rx="1.8" ry="5" fill="#111" class="eye"/><ellipse cx="48" cy="42" rx="1.8" ry="5" fill="#111" class="eye"/><path d="M37 52l3 3 3-3z" fill="#f48fb1"/><path d="M40 55q-4 5-8 2M40 55q4 5 8 2M26 52H12M26 56l-12 4M54 52h14M54 56l12 4" stroke="#5d4037" stroke-width="1.8" fill="none"/><path d="M38 64l4-4M50 72l4-4M28 74l4-4" stroke="#e65100" stroke-width="3"/></svg>`;
+const DOOR=`<svg viewBox="0 0 100 100"><rect x="18" y="6" width="64" height="90" rx="4" fill="#2e7d32" stroke="#1b5e20" stroke-width="4"/><rect x="28" y="14" width="44" height="30" rx="3" fill="#b3e5fc" stroke="#1b5e20" stroke-width="3"/><path d="M28 36q10-8 22-2t22-4v14H28z" fill="#66bb6a"/><circle cx="62" cy="26" r="5" fill="#fff59d"/><rect x="28" y="52" width="44" height="36" rx="3" fill="none" stroke="#1b5e20" stroke-width="3"/><circle cx="70" cy="58" r="4.5" fill="#ffd23f" stroke="#111" stroke-width="1.5"/><path d="M40 70h20M52 62l8 8-8 8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+TILE.A=CAT;
+const tileArt=(t,w)=>w===6?({E:DOOR,W:BATH,I:SHINY,Y:COUCH}[t]||TILE[t]):w===5&&t==='E'?THEEND:w===5&&t==='P'?FLIP:w===4&&t==='E'?SLEIGH:w===2&&t==='E'?OASIS:w===3&&t==='E'?ROCKET:w===3&&t==='P'?WORM:TILE[t];
+const LEG=[[[FROG,'Frog — jumps'],[LOG,'Log — jump over it'],[SWIM,'Swim in it'],[TRAP,'Trap — restart!'],[CROC,'Crocodile — restart!']],
+ [[FROG,'Frog — jumps'],[EXIT,'Exit door — finish here'],[RING,'Magic ring — teleport'],[THORN,'Thorn bush — restart!'],[SWIM,'Stream — swim in it']]];
+LEG.push([[FROG,'Frog — jumps'],[ROCK,'Rock — jump over it'],[OASIS,'Oasis — finish here'],[CACTUS,'Cactus — too prickly'],[QUICK,'Quicksand — restart!']]);
+LEG.push([[FROGS,'Frog — jumps'],[SROCK,'Space rock — jump over it'],[ROCKET,'Rocket — finish here'],[WORM,'Wormhole — teleport'],[BHOLE,'Black hole — restart!'],[SAT,'Satellite — blocks']]);
+LEG.push([[FROGH,'Frog — jumps'],[GIFT,'Present — jump over it'],[SLEIGH,'Sleigh — finish here'],[ICE,'Ice — you slide!'],[FIRE,'Fireplace — restart!'],[CANE,'Candy cane — blocks']]);
+LEG.push([[FROGC,'Frog — jumps'],[ROBOTH,'Robot — jump it to win! Laser ↔'],[ROBOTV,'Robot — laser ↕'],[THEEND,'THE END — finish here'],[INK,'Ink blot — restart!'],[FLIP,'Page flip — teleport'],[BUBBLE,'Speech bubble — blocks'],[BOOKS,'Books — jump over']]);
+LEG.push([[FROG,'Frog — jumps'],[TOY,'Toy blocks — jump over'],[DOOR,'Garden door — finish here'],[CAT,'Cat — restart!'],[BATH,'Bathtub — swim in it'],[SHINY,'Shiny floor — you slide!'],[COUCH,'Couch — blocks']]);
+const WORLDS=['Pond','Forest','Desert','Space','Workshop','Comic','House'],WICON=[SWIM,RING,CACTUS,ROCKET,GIFT,THEEND,DOOR];
+document.getElementById('winArt').innerHTML=FROG;
+
+const POND=[[3,"..F.L..L."],[3,"F..F...F."],[3,"F..TFF..."],[3,".F.FL...W"],[3,"FC.FF..F."],[3,".FFFLLWT."],[4,"FF...F...LC.FT.."],[4,".WLF..TW.L..F.FF"],[4,".F...CF..TLFF.FF"],[4,"W.FF.CL.FLTL.L.F"],[5,".L....L.T.FFC..WLFW..F.F."],[5,".L..TLLT....CFFFL.F..L..."],[5,"F.LF.FFW....C...FTLW.FFF."],[5,"FL.F.LL.LL.CC.FFLF.T....W"],[5,"FL.WWTLFL.T.LC..FLF..FL.F"]];
+const FOREST=[[3,".F..F.E.F"],[3,"FF.LL...E"],[3,"EL..XFFF."],[4,"...F.FEF.FF.PP.."],[4,"..X.PFFLF..PF.LE"],[4,"F..WFFFE.XL..L.F"],[4,"EX.P.PF.FLL.FFFF"],[5,"..PF..F....FPF.FX.LFF.X.E"],[5,"PP.L.FF.X..LLLF.EFFWW...."],[5,"....F.LLPFXFLL..EFLLW..XP"]];
+const DESERT=[[3,"..KFF.F.E"],[3,"E.Q.FF.LF"],[3,"EQK.LF.FF"],[4,".FQ.EL..FLK.FK.."],[4,"FF.EFFFFKK.Q...."],[4,".L..EFF.FLFQQK.F"],[4,"K.F..FFFLLQLFK.E"],[5,".KK..LLEQF..FL..F.KFQ..L."],[5,"..Q...FLL..FE.KKQFLKF.LF."],[5,".Q.L.FFLKF.QEKFKLFF..F.Q."]];
+const SPACE=[[3,"..BFF.F.E"],[3,"F..LFF.SE"],[4,"..P..FF.EFF...PF"],[4,"...F.FFFFB..SEF."],[4,".E..FFFFPF.LBPL."],[4,".FF.FFFF.FLBSS.E"],[5,"......LP..LSP.B.FLLEF.FF."],[5,".F.LFL.F.S.LSB.LLB...F.E."],[5,"..FL..EBP..FSLLLFLFFPS..."],[5,"FE.BP.FP.LLLBS..FL.L..LFF"]];
+const WORKSHOP=[[3,"H...FFE.F"],[4,".FIEL...F......."],[3,".F.LYLF.E"],[4,"...IE.I.ILF.FFFH"],[4,"...HYFLFIFLF.E.."],[4,"..LF.LFYIIFFIE.F"],[4,"F.LE.ILFFLYFFI.H"],[5,"FIIIF.LELY..LF.HFF......."],[5,"YHFE.YLIF.IFLF..FHFF....."],[5,".EFYIYLLLIH.LF.I.FFLI...F"]];
+const COMIC=[[3,"E..R...FF"],[3,"E..NRF.FF"],[4,"G...FF..R.FF..E."],[4,"....EP...VFLFP.F"],[4,"F..N.LRG.FE.FF.."],[4,"....N.R..LVFFLEF"],[4,"FP...VL.LGEFPLF."],[5,".....FFN...F..FR..L..VEFG"],[5,"EP...FV....F.F..RNLL..FFP"],[5,"..FN..FGF..FR3..G.FF...E."]];
+const HOUSE=[[3,".AE.F..FF"],[4,"...W.F.LEFL..W.."],[4,"I....IF.F..FE.IF"],[4,"..FYFFLEAL......"],[4,"WA..FEFL..LF.FY."],[4,"F...FI.FIFLFEFA."],[5,"W..E..W...FL.FYFL.L.A.LF."],[5,".FA.EAFL...FFI...FLF...IY"],[5,".LFF.ILFFWE.ALLY..F....I."],[5,"FY.F..LILLL.ALIFAELF...Y."]];
+const LV=[...POND.map(x=>[...x,0]),...FOREST.map(x=>[...x,1]),...DESERT.map(x=>[...x,2]),...SPACE.map(x=>[...x,3]),...WORKSHOP.map(x=>[...x,4]),...COMIC.map(x=>[...x,5]),...HOUSE.map(x=>[...x,6])];
+const P0=POND.length,P1=P0+FOREST.length,P2=P1+DESERT.length,P3=P2+SPACE.length,P4=P3+WORKSHOP.length,P5=P4+COMIC.length,START=[0,P0,P1,P2,P3,P4,P5],SIZE=[POND.length,FOREST.length,DESERT.length,SPACE.length,WORKSHOP.length,COMIC.length,HOUSE.length];
+const INTRO={2:'New: the trap! Jump onto it and your frog is gone. Watch out!',3:'New: swim water! A frog can swim one step into or out of it, no jump needed.',4:'New: crocodile goop! Land there and the crocodile gets you.',
+ [P0]:'Welcome to the Forest! To get out, the last frog must finish on the glowing exit door.',[P0+2]:'New: thorn bush! Land on it and you have to restart.',[P0+3]:'New: magic mushroom rings! Land on one and you teleport to the other.',[P1]:'Welcome to the Desert! Cactus is too prickly: you can’t jump over it or land on it. Get the last frog to the oasis!',[P1+1]:'New: quicksand! Land in it and your frog sinks — restart!',[P2]:'Welcome to Space! Get the last frog back to the rocket. Black holes suck you in — restart!',[P2+1]:'New: satellites! You can’t jump over them or land on them.',[P2+2]:'New: wormholes! Land in one and you come out of the other.',[P3]:'Welcome to Santa’s Workshop! Hop over the presents and get the last frog to the sleigh. Don’t land in the fireplace!',[P3+1]:'New: ice! Land on it and you slide on in the same direction until something stops you.',[P3+2]:'New: candy canes! You can’t jump over them or land on them.',[P4]:'Welcome to the comic! The robot’s laser zaps any frog that lands in it. Jump over the robot to beat it — then reach THE END!',[P4+1]:'New: ink blots! Land on one and your frog gets smudged — restart!',[P4+2]:'New: speech bubbles! You can’t jump over them or land on them, and they block lasers.',[P4+3]:'New: page flips! Land on one and you pop out of the other.',[P4+9]:'BOSS FIGHT! The Mega-Bot shoots lasers in all four directions. Jump over it 3 times to beat it — then reach THE END!',[P5]:'Welcome to the House! Get the last frog to the garden door. Don’t land on the cat!',[P5+1]:'New: the bathtub! A frog can swim one step into, out of, or through it.',[P5+2]:'New: shiny floor! Land on it and you slide until something stops you.',[P5+3]:'New: the couch! You can’t jump over it or land on it.'};
+const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const $=id=>document.getElementById(id);
+const isP=x=>x==='F'||x==='L'||x==='R'||x==='V'||x==='1'||x==='2'||x==='3';const isBoss=x=>x==='1'||x==='2'||x==='3',hitOf=v=>v==='2'||v==='3'?String(+v-1):null;const DEAD='TCXQBHNA';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let done=store.get('lfs-done',[]);const lvlOf=i=>i-START[LV[i][2]]+1,lvlCount=i=>SIZE[LV[i][2]];
+let lvl=Math.min(store.get('lfs-lvl',0),LV.length-1);
+let n,ter,b,pcs,hist,sel=null,hint=null,busy=false,over=false;
+
+// a move is [from, jumpedOver (-1 for a swim), to]
+function legal(bd,from,safe){const m=[];if(bd[from]!=='F')return m;const r=Math.floor(from/n),c=from%n;
+ for(const[dr,dc]of DIRS){const r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
+  if(r1>=0&&c1>=0&&r1<n&&c1<n){const j=r1*n+c1;if(!bd[j]&&!DEAD.includes(ter[j])&&!'KSYG'.includes(ter[j])&&(ter[from]==='W'||ter[j]==='W'))m.push([from,-1,j])}
+  if(r2<0||c2<0||r2>=n||c2>=n)continue;const o=r1*n+c1,t=r2*n+c2;
+  if(isP(bd[o])&&!bd[t]&&!'KSYG'.includes(ter[t]))m.push([from,o,t])}
+ return safe?m.filter(x=>!DEAD.includes(ter[finalPos(bd,x)])&&!zapped(bd,x)):m}
+function allMoves(bd,safe){let m=[];for(let i=0;i<n*n;i++)m=m.concat(legal(bd,i,safe));return m}
+function left(bd){return bd.filter(isP).length}
+function landAt(bd,t){if(ter[t]==='P'){const o=ter.findIndex((x,i)=>x==='P'&&i!==t);if(o>=0&&!bd[o])return o}return t}
+function slideFrom(bd,a,t){let r=Math.floor(t/n),c=t%n;const dr=Math.sign(r-Math.floor(a/n)),dc=Math.sign(c-a%n);
+ while(ter[r*n+c]==='I'){const r2=r+dr,c2=c+dc;if(r2<0||c2<0||r2>=n||c2>=n)break;const j=r2*n+c2;if(bd[j]||'KSYG'.includes(ter[j]))break;r=r2;c=c2}return r*n+c}
+function finalPos(bd,[a,o,t]){const nb=bd.slice();nb[a]=null;if(o>=0)nb[o]=hitOf(bd[o]);const l=landAt(nb,t);return l!==t?l:slideFrom(nb,a,t)}
+function lasers(bd){const z=new Map();for(let i=0;i<n*n;i++){const k=bd[i];if(k!=='R'&&k!=='V'&&!isBoss(k))continue;const r=Math.floor(i/n),c=i%n;
+ for(const[dr,dc]of k==='R'?[[0,1],[0,-1]]:k==='V'?[[1,0],[-1,0]]:[[0,1],[0,-1],[1,0],[-1,0]]){let rr=r+dr,cc=c+dc;while(rr>=0&&cc>=0&&rr<n&&cc<n){const j=rr*n+cc;if(bd[j]||ter[j]==='G')break;z.set(j,dr?'V':'R');rr+=dr;cc+=dc}}}return z}
+function zapped(bd,mv){const f=finalPos(bd,mv);const nb=apply(bd,mv);nb[f]=null;return lasers(nb).has(f)}
+function apply(bd,mv){const[a,o]=mv;const f=finalPos(bd,mv);const nb=bd.slice();nb[a]=null;if(o>=0)nb[o]=hitOf(bd[o]);nb[f]='F';return nb}
+function won(bd){if(left(bd)!==1)return false;const e=ter.indexOf('E');return e<0?bd.includes('F'):bd[e]==='F'}
+function solveK(bd,k,seen){if(won(bd))return[];if(left(bd)===1)return null;const key=bd.join(',')+'|'+k;if(seen.has(key))return null;seen.add(key);
+ for(const mv of allMoves(bd,true)){const sw=mv[1]<0;if(sw&&!k)continue;const r=solveK(apply(bd,mv),sw?k-1:k,seen);if(r)return[mv,...r]}return null}
+function solve(bd){for(let k=0;k<=12;k++){const r=solveK(bd,k,new Set());if(r)return r}return null}
+
+const COACH=["1. Tap the frog, then hop it over log ① onto the glowing pad.","2. Now hop the frog over log ②.","3. Only one frog left — you win! Press NEXT."];
+function load(i){lvl=i;store.set('lfs-lvl',i);n=LV[i][0];const w=LV[i][2];document.body.classList.toggle('forest',w===1);document.body.classList.toggle('desert',w===2);document.body.classList.toggle('space',w===3);document.body.classList.toggle('workshop',w===4);document.body.classList.toggle('comic',w===5);document.body.classList.toggle('house',w===6);
+ $('legend').innerHTML=LEG[w].map(([s,t])=>`<div>${s}<span>${t}</span></div>`).join('');const s=LV[i][1].split('');
+ ter=s.map(x=>isP(x)?'.':x);b=s.map(x=>isP(x)?x:null);hist=[];sel=null;hint=null;over=false;
+ pcs=b.map((x,j)=>x?{id:j,t:x,at:j,el:null,hp:isBoss(x)?+x:0}:null).filter(Boolean);
+ $('lvlname').textContent=LV[i][1].includes('3')&&w===5?'Comic · BOSS FIGHT!':WORLDS[w]+' · Level '+lvlOf(i)+' of '+lvlCount(i);document.body.classList.toggle('bossfight',LV[i][1].includes('3')&&w===5);$('next').disabled=false;build()}
+function build(){const bd=$('board');const s=100/n;let h='';
+ for(let j=0;j<n*n;j++){const r=Math.floor(j/n),c=j%n,t=ter[j];
+  h+=`<button class="cell ${t}" data-i="${j}" style="left:${c*s}%;top:${r*s}%;width:${s}%;height:${s}%" aria-label="${{W:'Swim water',T:'Trap',C:'Crocodile',E:'Exit door',X:'Thorn bush',P:'Magic ring',K:'Cactus',Q:'Quicksand',B:'Black hole',S:'Satellite',I:'Ice',H:'Fireplace',Y:'Candy cane',N:'Ink blot',G:'Speech bubble',A:'Cat'}[t]||'Spot'} ${r+1},${c+1}">${LV[lvl][2]?(t==='.'?`<span class="tile">${[0,STUMP,SAND,MOON,SNOWF,PANEL,WOODT][LV[lvl][2]]}</span>`:''):'<span class="lily"></span>'}${TILE[t]?`<span class="tile">${tileArt(t,LV[lvl][2])}</span>`:''}</button>`}
+ bd.innerHTML=h;
+ for(const p of pcs){const e=document.createElement('div');e.className='pc';e.innerHTML=p.t==='F'?[FROG,FROG,FROG,FROGS,FROGH,FROGC,FROG][LV[lvl][2]]:isBoss(p.t)?BOSS+`<div class="hp"></div>`:p.t==='R'?ROBOTH:p.t==='V'?ROBOTV:[LOG,LOG,ROCK,SROCK,GIFT,BOOKS,TOY][LV[lvl][2]];if('RV'.includes(p.t))e.classList.add('robot');if(isBoss(p.t))e.classList.add('robot','boss');
+  if(lvl===0&&p.t==='L')e.insertAdjacentHTML('beforeend',`<b style="position:absolute;right:8%;top:6%;background:#fff;color:#127a8a;border-radius:50%;width:30%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(14px,4vw,22px)">${p.id===4?1:2}</b>`);
+  p.el=e;bd.appendChild(e);place(p);hearts(p)}
+ render()}
+function place(p){const s=100/n,r=Math.floor(p.at/n),c=p.at%n;Object.assign(p.el.style,{left:c*s+'%',top:r*s+'%',width:s+'%',height:s+'%'})}
+function render(){const tg=sel==null?[]:legal(b,sel).map(m=>m[2]);const lz=lasers(b);
+ document.querySelectorAll('.cell').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('lzH',lz.get(i)==='R');c.classList.toggle('lzV',lz.get(i)==='V');c.classList.toggle('target',tg.includes(i));c.classList.toggle('hintT',!!hint&&hint[2]===i)});
+ for(const p of pcs){p.el.classList.toggle('sel',p.at===sel&&!p.dead);p.el.classList.toggle('hintF',!!hint&&p.at===hint[0]&&!p.dead)}
+ coach()}
+function coach(){const c=$('coach');if(lvl===0){c.textContent=COACH[Math.min(hist.length,2)];return}
+ if(over)return;if(!hist.length&&INTRO[lvl]){c.textContent=INTRO[lvl];return}
+ const l=left(b);const rb=b.filter(x=>x==='R'||x==='V'||isBoss(x)).length;const bh=b.find(isBoss);c.textContent=LV[lvl][2]===6?`${l} pieces in the house. Leave one frog — at the garden door!`:LV[lvl][2]===5&&bh?`BOSS: ${'♥'.repeat(+bh)} — jump over the Mega-Bot ${bh==='1'?'one more time':bh+' more times'}!`:LV[lvl][2]===5?(rb?`${rb} robot${rb>1?'s':''} left! Jump over ${rb>1?'them':'it'} — and leave one frog on THE END.`:`Robots beaten! Leave one frog on THE END.`):LV[lvl][2]===4?`${l} pieces in the workshop. Leave one frog — on the sleigh!`:LV[lvl][2]===3?`${l} pieces in space. Leave one frog — on the rocket!`:LV[lvl][2]===2?`${l} pieces in the desert. Leave one frog — at the oasis!`:LV[lvl][2]?`${l} pieces in the forest. Leave one frog — on the exit door!`:`${l} pieces on the pond. Leave just one frog!`}
+function tap(i){if(busy||over)return;if(b[i]==='F'){sel=sel===i?null:i;hint=null;render();return}
+ if(sel!=null){const mv=legal(b,sel).find(m=>m[2]===i);if(mv){doMove(mv);return}}sel=null;render()}
+function snap(){return pcs.map(p=>[p.at,!!p.dead,p.hp])}
+function hearts(p){const h=p.el.querySelector('.hp');if(h)h.textContent='♥'.repeat(p.hp)}
+function doMove(mv){const[a,o,t]=mv;busy=true;if(plan&&plan.moves[0]&&plan.moves[0].join()===mv.join()){plan.moves=plan.moves.slice(1);plan.key=apply(b,mv).join(',')}else plan=null;hist.push({b:b.slice(),s:snap()});sel=null;hint=null;
+ const fp=pcs.find(p=>p.at===a&&!p.dead);fp.at=t;fp.el.classList.remove('hop');void fp.el.offsetWidth;fp.el.classList.add('hop');place(fp);
+ if(o>=0){const op=pcs.find(p=>p.at===o&&!p.dead);if(hitOf(b[o]))setTimeout(()=>{op.hp--;hearts(op);op.el.classList.remove('hit');void op.el.offsetWidth;op.el.classList.add('hit')},200);else setTimeout(()=>{op.dead=true;op.el.classList.add('gone')},200)}
+ const zap=zapped(b,mv),robo=o>=0&&('RV'.includes(b[o])||isBoss(b[o])),bossV=o>=0&&isBoss(b[o])?b[o]:'',fin=finalPos(b,mv),deadly=DEAD.includes(ter[fin])||zap,slid=fin!==t&&ter[t]==='I';
+ b=apply(b,mv);
+ const lag=slid?Math.abs(Math.floor(fin/n)-Math.floor(t/n))+Math.abs(fin%n-t%n)>2?650:450:0;
+ if(slid){setTimeout(()=>{fp.at=fin;fp.el.classList.add('slide');place(fp)},420);setTimeout(()=>fp.el.classList.remove('slide'),420+lag+60)}
+ if(!deadly&&ter[t]==='P'&&b[t]!=='F'){const dest=ter.findIndex((x,i)=>x==='P'&&i!==t);fp.at=dest;
+  setTimeout(()=>{fp.el.classList.add('zap')},420);setTimeout(()=>{place(fp);fp.el.style.transition='none';},700);
+  setTimeout(()=>{fp.el.style.transition='';fp.el.classList.remove('zap')},760);
+  setTimeout(()=>{busy=false;render();check()},1100);render();return}
+ if(deadly){over=true;render();setTimeout(()=>{fp.el.classList.add('dying')},420+lag);
+  if(zap)setTimeout(()=>fx(fin,'ZAP!','#ff1744'),420+lag);
+  setTimeout(()=>{busy=false;const t=fin;const croc=ter[t]==='C';$('loseArt').innerHTML=croc?CROC:TRAP;$('loseT').textContent=croc?'Chomp!':'Oh no!';
+   const thorn=ter[t]==='X';if(thorn){$('loseArt').innerHTML=THORN;$('loseT').textContent='Ouch!'}
+   const qs=ter[t]==='Q';if(qs){$('loseArt').innerHTML=QUICK;$('loseT').textContent='Glub glub!'}
+   const bh=ter[t]==='B';if(bh){$('loseArt').innerHTML=BHOLE;$('loseT').textContent='Whoooosh!'}
+   const fh=ter[t]==='H';if(fh){$('loseArt').innerHTML=FIRE;$('loseT').textContent='Too hot!'}
+   const ink=ter[t]==='N';if(ink){$('loseArt').innerHTML=INK;$('loseT').textContent='SPLAT!'}
+   const cat=ter[t]==='A';if(cat){$('loseArt').innerHTML=CAT;$('loseT').textContent='MEOW!'}
+   if(zap){$('loseArt').innerHTML=b.some(isBoss)?BOSS:ROBOTH;$('loseT').textContent='ZAPPED!'}
+   $('loseP').textContent=cat?'The cat pounced on your frog. Try again!':zap?'Your frog hopped into a robot laser. Try again!':ink?'Your frog got smudged by the ink blot. Try again!':fh?'Your frog hopped into the fireplace. Try again!':bh?'Your frog got sucked into the black hole. Try again!':qs?'Your frog sank in the quicksand. Try again!':thorn?'Your frog got stuck in the thorn bush. Try again!':croc?'The crocodile got your frog. Try again!':'Your frog jumped into the trap. Try again!';$('coach').textContent='Your frog is gone — restart the level.';$('ovLose').classList.add('on')},1050+lag);return}
+ if(LV[lvl][2]===5){setTimeout(()=>fx(bossV?o:fin,bossV==='1'?'KABOOM!':bossV?'BAM!':robo?'POW!':['BOING!','HOP!','BOINK!','WHOOSH!'][hist.length%4],robo?'#ffd23f':'#29b6f6'),380+lag)}
+ if(bossV==='1')setTimeout(()=>$('coach').textContent='KABOOM! The Mega-Bot is beaten!',500+lag);
+ setTimeout(()=>{busy=false;render();check()},450+lag);render()}
+function fx(i,txt,col){const s=100/n,e=document.createElement('div');e.className='fx';e.textContent=txt;e.style.cssText=`left:${(i%n)*s}%;top:${Math.floor(i/n)*s}%;width:${s}%;height:${s}%;--c:${col}`;$('board').appendChild(e);setTimeout(()=>e.remove(),1000)}
+function check(){const l=left(b);if(won(b)){over=true;if(!done.includes(lvl)){done.push(lvl);store.set('lfs-done',done)}$('next').disabled=false;
+  const last=lvl===LV.length-1,portal=lvl===P0-1,fout=lvl===P1-1,dout=lvl===P2-1,sout=lvl===P3-1,wout=lvl===P4-1,cout=lvl===P5-1,w=LV[lvl][2];$('winArt').innerHTML=portal?RING:cout?BOSS:[FROG,EXIT,OASIS,ROCKET,SLEIGH,THEEND,DOOR][w];
+  $('winT').textContent=portal?'A magic portal appears!':fout?'You got out of the forest!':dout?'You made it to the oasis!':sout?'Space is done!':wout?'Merry Christmas!':cout?'BOSS DEFEATED!':last?'Home sweet pond! You beat the game!':['Last frog standing!','Out the door!','Splash! Oasis!','Back on the rocket!','Ho ho hop!','KA-POW!','Out to the garden!'][w];
+  $('winP').textContent=portal?'You beat the whole pond. Hop in to teleport to the Forest!':fout?'The frogs hop through the exit door… but where does it go?':dout?'The frogs splash in the water… but what is that buried in the sand?':sout?'The frogs zoom around in their rocket… and something red flies past!':wout?'All the presents are sorted. Santa sits down to read the frogs a story…':cout?'KABOOM! The Mega-Bot is beaten… and the comic book starts to glow again!':last?'The frogs hop out the garden door and all the way home to their pond. All seven worlds done — amazing hopping!':`Level ${lvlOf(lvl)} done in ${hist.length} moves.`;
+  $('winNext').textContent=portal?'Teleport to the Forest ✦':fout||dout||sout||wout||cout?'Watch what happens ▶':last?'Play again from the pond':'Next level →';
+  $('coach').textContent=lvl===0?COACH[2]:'You did it!';setTimeout(()=>$('ovWin').classList.add('on'),350);return}
+ if(l===1&&b.includes('F')){$('coach').textContent=(LV[lvl][2]===6?'One frog left, but it is not at the door!':LV[lvl][2]===5?'One frog left, but it is not on THE END!':LV[lvl][2]===4?'One frog left, but it is not on the sleigh!':LV[lvl][2]===3?'One frog left, but it is not on the rocket!':LV[lvl][2]===2?'One frog left, but it is not at the oasis!':'One frog left, but it is not on the exit door!')+' Undo or restart.';return}
+ if(!allMoves(b,true).length)$('coach').textContent='Stuck! No safe move left. Press undo or restart.'}
+function undo(){if(busy||!hist.length||over)return;const h=hist.pop();b=h.b;sel=null;hint=null;
+ pcs.forEach((p,i)=>{const[at,d,hp]=h.s[i];p.at=at;p.dead=d;p.hp=hp;hearts(p);p.el.classList.toggle('gone',d);p.el.classList.remove('dying');place(p)});render()}
+let plan=null;
+function doHint(){if(busy||over)return;const key=b.join(',');const s=plan&&plan.key===key?plan.moves:solve(b);plan=s?{key,moves:s}:null;if(!s||!s.length){$('coach').textContent='No way to win from here — try undo or restart.';hint=null;render();return}
+ hint=s[0];sel=null;render();$('coach').textContent=ter[hint[2]]==='P'?'Hint: the wiggling frog can hop to the pink spot — and teleport!':hint[1]<0?'Hint: the wiggling frog can swim to the pink spot.':'Hint: the wiggling frog can hop to the pink spot.'}
+
+$('board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)});
+$('undo').onclick=undo;$('restart').onclick=()=>{if(!busy)load(lvl)};$('hint').onclick=doHint;
+$('help').onclick=()=>$('ovHelp').classList.add('on');
+$('pause').onclick=()=>{const btn=i=>`<button data-l="${i}" class="${done.includes(i)?'done':''}" >${lvlOf(i)}</button>`;
+ $('lvls').innerHTML='<button class="movie" data-m="0">▶ Movie: to the desert</button><button class="movie" data-m="1">▶ Movie: the rocket</button><button class="movie" data-m="2">▶ Movie: to Santa’s workshop</button><button class="movie" data-m="3">▶ Movie: into the comic</button><button class="movie" data-m="4">▶ Movie: out of the book</button>'+WORLDS.map((w,k)=>`<h3>${WICON[k]}${w}</h3><div class="grid">${LV.map((x,i)=>x[2]===k?btn(i):'').join('')}</div>`).join('')+`<h3 class="soon">${EXIT}More worlds coming soon…</h3>`;
+ $('ovPause').classList.add('on')};
+$('lvls').addEventListener('click',e=>{const x=e.target.closest('button');if(x&&!x.disabled){$('ovPause').classList.remove('on');load(+x.dataset.l)}});
+document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>x.closest('.ov').classList.remove('on'));
+$('loseGo').onclick=()=>{$('ovLose').classList.remove('on');load(lvl)};
+const goNext=()=>{$('ovWin').classList.remove('on');if(lvl===P0-1){load(P0);return}if(lvl===P1-1&&done.includes(lvl)){playMovie(SCENES,()=>load(P1));return}if(lvl===P2-1&&done.includes(lvl)){playMovie(SCENES2,()=>load(P2));return}if(lvl===P3-1&&done.includes(lvl)){playMovie(SCENES3,()=>load(P3));return}if(lvl===P4-1&&done.includes(lvl)){playMovie(SCENES4,()=>load(P4));return}if(lvl===P5-1&&done.includes(lvl)){playMovie(SCENES5,()=>load(P5));return}load(lvl>=LV.length-1?0:lvl+1)};
+// ---- the movie: forest door -> desert ----
+const fr=(x,y,s,c='')=>`<g class="${c}"><g transform="translate(${x} ${y}) scale(${s/100})">${FROG.replace('<svg viewBox="0 0 100 100">','').replace('</svg>','')}</g></g>`;
+const art=(svg,x,y,s,c='')=>`<g class="${c}"><g transform="translate(${x} ${y}) scale(${s/100})">${svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g></g>`;
+const SCENES=[
+ {t:'The frogs hop through the exit door…',d:3800,svg:`<rect width="400" height="260" fill="#1e4620"/>${[30,90,300,360].map((x,i)=>`<path d="M${x} 230l-34 0 34-150 34 150z" fill="${i%2?'#2e7d32':'#1b5e20'}"/><rect x="${x-6}" y="226" width="12" height="20" fill="#5d4037"/>`).join('')}<rect y="226" width="400" height="34" fill="#3e2723"/><g class="glow">${art(EXIT,155,80,90)}</g>${fr(40,190,44,'h1')}${fr(90,196,40,'h2')}${fr(130,200,36,'h3')}`},
+ {t:'WHOOSH!',d:900,svg:`<rect width="400" height="260" fill="#fff"/><circle cx="200" cy="130" r="40" fill="#ffd23f" class="burst"/>`},
+ {t:'…but it isn’t home. It’s the DESERT! So hot!',d:4200,svg:`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="400" height="260" fill="url(#sky)"/><g class="sun"><circle cx="320" cy="60" r="34" fill="#fff176"/><circle cx="320" cy="60" r="48" fill="#fff176" opacity=".3"/></g><path d="M0 190q100-40 200 0t200-10v80H0z" fill="#f0b45e"/><path d="M0 215q120-30 240 0t160 0v45H0z" fill="#f6d59a"/>${fr(110,150,50,'d1')}${fr(170,158,46,'d2')}${fr(225,150,50,'d3')}<g class="sweat"><path d="M150 150q4 8 0 12q-4-4 0-12z" fill="#81d4fa"/><path d="M262 148q4 8 0 12q-4-4 0-12z" fill="#81d4fa"/></g><g class="tumble"><circle cx="0" cy="0" r="16" fill="none" stroke="#8d6e63" stroke-width="3" stroke-dasharray="7 4"/><circle cx="0" cy="0" r="9" fill="none" stroke="#a1887f" stroke-width="2.5" stroke-dasharray="5 3"/></g>`},
+ {t:'Look — an oasis! But cactus and quicksand are in the way…',d:4600,svg:`<rect width="400" height="260" fill="#ffc46b"/><circle cx="60" cy="50" r="28" fill="#fff176"/><path d="M0 170q200-30 400 0v90H0z" fill="#f6d59a"/><g class="mirage">${art(OASIS,290,96,96)}</g>${art(CACTUS,170,120,70,'pop1')}${art(QUICK,205,170,60,'pop2')}${art(CACTUS,240,140,50,'pop3')}${fr(30,170,50,'look')}${fr(80,182,42,'look')}<g class="bang"><text x="62" y="168" font-size="44" font-weight="800" fill="#e0115f" font-family="Baloo 2,sans-serif">!</text></g>`},
+ {t:'Get the last frog to the oasis!',d:0,svg:`<rect width="400" height="260" fill="#f0a04b"/><path d="M0 180q100-30 200 0t200 0v80H0z" fill="#f6d59a"/>${art(CACTUS,30,110,80)}${art(CACTUS,320,120,64)}${art(OASIS,160,130,90)}<text x="200" y="80" text-anchor="middle" font-size="58" font-weight="800" fill="#fff" stroke="#8d3b0d" stroke-width="3" paint-order="stroke" font-family="Baloo 2,sans-serif" class="titleIn">DESERT</text>`,end:true}];
+let movieT=[],movieDone=null;
+function playMovie(list,cb){movieDone=cb;$('ovMovie').classList.add('on');let at=0;movieT.forEach(clearTimeout);movieT=[];
+ list.forEach((sc,i)=>{movieT.push(setTimeout(()=>{$('mvStage').innerHTML=`<svg viewBox="0 0 400 260" class="scene">${sc.svg}</svg>`;$('mvCap').textContent=sc.t;$('mvSkip').hidden=!!sc.end;$('mvGo').hidden=!sc.end;if(sc.end)$('mvGo').focus()},at));at+=sc.d})}
+function endMovie(){movieT.forEach(clearTimeout);$('ovMovie').classList.remove('on');const cb=movieDone;movieDone=null;if(cb)cb()}
+$('mvSkip').onclick=endMovie;$('mvGo').onclick=endMovie;
+$('lvls').addEventListener('click',e=>{const m=e.target.closest('.movie');if(m){$('ovPause').classList.remove('on');playMovie([SCENES,SCENES2,SCENES3,SCENES4,SCENES5][+m.dataset.m],null)}});
+const STARS=Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%260}" r="${i%5?1.2:2.2}" fill="#fff" class="${i%3?'':'tw'}"/>`).join('');
+const RK=(x,y,s,c='')=>art(ROCKET,x,y,s,c);
+const SCENES2=[
+ {t:'Splash! Cool water at last!',d:3300,svg:`<rect width="400" height="260" fill="#ffc46b"/><circle cx="340" cy="46" r="26" fill="#fff176"/><path d="M0 150q200-30 400 0v110H0z" fill="#f6d59a"/><ellipse cx="200" cy="200" rx="160" ry="44" fill="#29b6f6" stroke="#0277bd" stroke-width="4"/>${art(OASIS,40,60,110)}<g class="rip"><ellipse cx="150" cy="200" rx="30" ry="8" fill="none" stroke="#e1f5fe" stroke-width="3"/><ellipse cx="250" cy="206" rx="30" ry="8" fill="none" stroke="#e1f5fe" stroke-width="3"/></g>${fr(120,160,56,'d1')}${fr(180,166,52,'d2')}${fr(240,160,56,'d3')}`},
+ {t:'Wait… something is buried in the sand!',d:3800,svg:`<rect width="400" height="260" fill="#ffc46b"/><g class="shake">${RK(240,90,140,'rise')}</g><path d="M0 170q200-36 400 0v90H0z" fill="#f6d59a"/><g class="dust"><circle cx="270" cy="168" r="10" fill="#e9b872"/><circle cx="330" cy="164" r="13" fill="#e9b872"/><circle cx="300" cy="172" r="8" fill="#e9b872"/></g>${fr(60,170,54,'look')}${fr(120,178,48,'look')}<g class="bang"><text x="96" y="168" font-size="44" font-weight="800" fill="#e0115f" font-family="Baloo 2,sans-serif">?!</text></g>`},
+ {t:'A ROCKET! Everybody in!',d:3300,svg:`<rect width="400" height="260" fill="#ffc46b"/><path d="M0 200q200-30 400 0v60H0z" fill="#f6d59a"/>${RK(220,40,180)}${fr(40,190,48,'r1')}${fr(90,196,44,'r2')}${fr(136,200,40,'r3')}`},
+ {t:'3… 2… 1… BLAST OFF!',d:3900,svg:`<rect width="400" height="260" fill="#ffb74d"/><path d="M0 210q200-20 400 0v50H0z" fill="#f6d59a"/><g class="lift">${art(ROCKET.replace('</svg>','<g class="flame"><path d="M40 84h20l-10 34z" fill="#ff5722"/><path d="M44 84h12l-6 20z" fill="#ffd23f"/></g></svg>'),130,30,180)}</g><g class="smoke"><circle cx="170" cy="224" r="22" fill="#eee"/><circle cx="260" cy="226" r="24" fill="#eee"/><circle cx="215" cy="236" r="20" fill="#fafafa"/></g>${['3','2','1'].map((n,i)=>`<text x="330" y="90" font-size="70" font-weight="800" fill="#fff" stroke="#8d3b0d" stroke-width="3" paint-order="stroke" font-family="Baloo 2,sans-serif" class="cd" style="animation-delay:${i*.6}s">${n}</text>`).join('')}`},
+ {t:'Up, up, into SPACE!',d:3600,svg:`<rect width="400" height="260" fill="#0b1030"/>${STARS}<circle cx="40" cy="250" r="90" fill="#29b6f6"/><path d="M-20 220q30-30 60-10t50 20" fill="#66bb6a"/><circle cx="330" cy="60" r="22" fill="#cfd8dc"/><circle cx="322" cy="54" r="5" fill="#b0bec5"/><g class="fly">${RK(60,140,90)}</g>`},
+ {t:'Get the last frog back to the rocket!',d:0,svg:`<rect width="400" height="260" fill="#0b1030"/>${STARS}${art(MOON,10,170,120)}${art(MOON,270,180,110)}${RK(150,110,100)}${art(BHOLE,300,90,70)}<text x="200" y="82" text-anchor="middle" font-size="62" font-weight="800" fill="#fff" stroke="#5e35b1" stroke-width="3" paint-order="stroke" font-family="Baloo 2,sans-serif" class="titleIn">SPACE</text>`,end:true}];
+$('next').onclick=goNext;$('winNext').onclick=goNext;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+load(lvl);
+if(!store.get('lfs-seen2',false)&&lvl<P0){$('ovHelp').classList.add('on');store.set('lfs-seen2',true)}
+const FLAKES=Array.from({length:34},(_,i)=>`<circle cx="${(i*71)%400}" cy="${(i*37)%240}" r="${i%4?2:3.2}" fill="#fff" class="snow" style="animation-delay:${-(i%7)*.4}s"/>`).join('');
+const REIN=(x,y,nose)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="16" ry="8" fill="#8d6e63"/><path d="M-10 6v12M-4 6v12M6 6v12M12 6v12" stroke="#5d4037" stroke-width="3"/><circle cx="18" cy="-8" r="6" fill="#8d6e63"/><path d="M16-14l-4-10M16-20l-6 0M20-14l4-10M22-20l6-2" stroke="#5d4037" stroke-width="2.5" fill="none"/><circle cx="24" cy="-7" r="3" fill="${nose?'#ff1744':'#3e2723'}"/></g>`;
+const SLED=`<g>${REIN(150,40,1)}${REIN(110,40)}${REIN(70,40)}<path d="M40 40H-4" stroke="#ffd23f" stroke-width="1.5"/>${art(SLEIGH,-40,0,70)}${art(SANTA,-18,-10,40)}</g>`;
+const SCENES3=[
+ {t:'Hey… was that a SLEIGH flying in space?!',d:3600,svg:`<rect width="400" height="260" fill="#0b1030"/>${STARS}<g class="fly2">${RK(40,120,90)}</g><g class="sled">${SLED}</g><g class="spark"><path d="M0 0" /></g>`},
+ {t:'Follow that sleigh!',d:3400,svg:`<rect width="400" height="260" fill="#0d2b4f"/>${FLAKES}<g class="dive">${RK(150,20,110)}</g>`},
+ {t:'They land at the North Pole!',d:3900,svg:`<rect width="400" height="260" fill="#132f57"/>${FLAKES}<path d="M0 190q200-30 400 0v70H0z" fill="#fafdff"/><g><rect x="190" y="110" width="170" height="96" fill="#8d4a26" stroke="#4e2610" stroke-width="3"/><path d="M178 112l97-58 97 58z" fill="#c62828" stroke="#7f0000" stroke-width="3"/><path d="M190 106l85-50 85 50" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="330" y="50" width="18" height="40" fill="#b71c1c"/><rect x="206" y="132" width="34" height="28" fill="#ffd54f" class="glowW"/><rect x="310" y="132" width="34" height="28" fill="#ffd54f" class="glowW"/><path d="M258 206v-46q0-14 17-14t17 14v46z" fill="#5d4037"/></g>${art(CANE,120,120,70)}<g class="land">${RK(40,60,110)}</g>`},
+ {t:'“Ho ho ho! The presents got all mixed up. Can you help me, little frogs?”',d:4600,svg:`<rect width="400" height="260" fill="#132f57"/>${FLAKES}<path d="M0 190q200-30 400 0v70H0z" fill="#fafdff"/>${art(SANTA,230,90,130,'wave')}${art(GIFT,330,170,60)}${art(GIFT,360,186,44)}${art(FROGH,40,168,60,'d1')}${art(FROGH,100,176,54,'d2')}${art(FROGH,160,168,60,'d3')}`},
+ {t:'Hop over the presents and get the last frog to the sleigh!',d:0,svg:`<rect width="400" height="260" fill="#b71c1c"/>${FLAKES}<path d="M0 200q200-30 400 0v60H0z" fill="#fafdff"/>${art(SLEIGH,150,120,110)}${art(GIFT,40,160,70)}${art(GIFT,300,168,60)}${art(CANE,320,90,70)}<g class="titleIn"><text x="200" y="54" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" stroke="#1b5e20" stroke-width="4" paint-order="stroke" font-family="Baloo 2,sans-serif">SANTA’S</text><text x="200" y="98" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" stroke="#1b5e20" stroke-width="4" paint-order="stroke" font-family="Baloo 2,sans-serif">WORKSHOP</text></g>`,end:true}];
+const HT=(id,col)=>`<defs><pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2" fill="${col}"/></pattern></defs>`;
+const BOOKBIG=(x,y,s,c='')=>`<g class="${c}"><g transform="translate(${x} ${y}) scale(${s/100})"><path d="M50 30Q30 18 6 22v56q24-4 44 8 20-12 44-8V22Q70 18 50 30z" fill="#1565c0" stroke="#111" stroke-width="3"/><path d="M50 32Q32 22 12 26v48q22-2 38 8zM50 32q18-10 38-6v48q-22-2-38 8z" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M18 36h24M18 44h22M58 36h24M58 44h20M20 56l8-6 6 6 8-8" stroke="#90a4ae" stroke-width="2.5" fill="none"/><text x="70" y="64" text-anchor="middle" font-size="11" font-family="Bangers,Impact,sans-serif" fill="#e0115f">POW!</text></g></g>`;
+const BURST=(x,y,r,f)=>{let p='';for(let i=0;i<24;i++){const a=i*Math.PI/12,rr=i%2?r*.62:r;p+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}return `<path d="${p}Z" fill="${f}" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`};
+const CT=(x,y,sz,txt,fill='#ffd23f',cls='',w=0)=>`<text ${w?`textLength="${w}" lengthAdjust="spacingAndGlyphs"`:''} x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-family="Bangers,Impact,sans-serif" fill="${fill}" stroke="#111" stroke-width="${Math.max(2,sz/14)}" paint-order="stroke" letter-spacing="1" class="${cls}">${txt}</text>`;
+const BIGBOT=(x,y,s,c='')=>art(ROBOTH,x,y,s,c);
+const SCENES4=[
+ {t:'That night, Santa read the frogs a comic book by the fire…',d:4000,svg:`<rect width="400" height="260" fill="#5d2a14"/><rect x="0" y="0" width="400" height="190" fill="#7a3b1c"/><path d="M0 40h400M0 90h400M0 140h400" stroke="#6b3216" stroke-width="3"/>${art(FIRE,20,60,130)}<rect y="190" width="400" height="70" fill="#4e2410"/><ellipse cx="230" cy="225" rx="150" ry="26" fill="#c62828"/><ellipse cx="230" cy="225" rx="120" ry="18" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="8 6"/><rect x="250" y="70" width="120" height="120" rx="18" fill="#2e7d32" stroke="#1b5e20" stroke-width="4"/>${art(SANTA,262,64,100)}${BOOKBIG(256,110,64,'glow')}${art(FROGH,140,184,52,'look')}${art(FROGH,190,192,46,'look')}${art(FROGH,236,188,50,'look')}`},
+ {t:'Then the comic book started to GLOW… and pulled the frogs inside!',d:3600,svg:`<rect width="400" height="260" fill="#311b92"/><circle cx="200" cy="130" r="110" fill="#ffd23f" opacity=".25" class="sun"/>${BOOKBIG(110,30,180,'glow')}${art(FROGH,30,170,50,'s1')}${art(FROGH,320,170,50,'s2')}${art(FROGH,175,200,50,'s3')}`},
+ {t:'KA-ZAP!',d:1500,svg:`${HT('ht1','#ffb300')}<rect width="400" height="260" fill="#ffe082"/><rect width="400" height="260" fill="url(#ht1)"/><g class="titleIn">${BURST(200,130,130,'#ff5c8a')}${BURST(200,130,90,'#ffd23f')}${CT(200,150,70,'KA-ZAP!','#fff','',210)}</g>`},
+ {t:'They’re INSIDE the comic… and a giant ROBOT is coming!',d:4600,svg:`${HT('ht2','#81d4fa')}${HT('ht3','#ffab91')}<rect width="400" height="260" fill="#fff"/><rect x="8" y="8" width="180" height="120" fill="#e1f5fe" stroke="#111" stroke-width="5"/><rect x="8" y="8" width="180" height="120" fill="url(#ht2)"/>${art(FROGC,30,58,60,'d1')}${art(FROGC,100,66,54,'d2')}${CT(98,40,26,'WHERE ARE WE?!','#fff','',160)}<rect x="196" y="8" width="196" height="244" fill="#ffccbc" stroke="#111" stroke-width="5"/><rect x="196" y="8" width="196" height="244" fill="url(#ht3)"/><g class="shake">${BIGBOT(220,70,170,'stomp')}</g>${CT(294,46,24,'BEEP BOOP!','#fff','',130)}${CT(294,240,30,'STOMP! STOMP!','#ffd23f','',176)}<rect x="8" y="136" width="180" height="116" fill="#fff9c4" stroke="#111" stroke-width="5"/>${art(FROGC,20,170,60,'look')}${art(FROGC,80,176,54,'look')}${art(FROGC,134,170,52,'look')}${CT(98,166,28,'UH-OH!','#ff5c8a','bang')}`},
+ {t:'The frogs get ready to fight!',d:3400,svg:`${HT('ht4','#ffcc80')}<rect width="400" height="260" fill="#fff3e0"/><rect width="400" height="260" fill="url(#ht4)"/><path d="M0 260L200 130 0 0zM400 0L200 130 400 260z" fill="#ffd23f" opacity=".35"/>${art(FROGC,40,120,110,'d1')}${BIGBOT(250,60,150,'shake')}${CT(110,90,40,'HI-YAH!','#29b6f6','bang')}${CT(310,40,28,'INTRUDER!','#ff1744')}`},
+ {t:'Jump over the robots to beat them, dodge their lasers, and reach THE END!',d:0,svg:`${HT('ht5','#ff8a80')}<rect width="400" height="260" fill="#ffd23f"/><rect width="400" height="260" fill="url(#ht5)" opacity=".6"/>${BURST(200,140,120,'#fff')}${art(THEEND,150,96,100)}${art(FROGC,30,170,70)}${BIGBOT(300,150,80)}<g class="titleIn">${CT(200,70,62,'COMIC QUEST','#ff5c8a','',340)}</g>`,end:true}];
+const ROOM=(cat)=>`<rect width="400" height="260" fill="#4db6ac"/><path d="M0 0h400v170H0z" fill="#80cbc4"/>${Array.from({length:14},(_,i)=>`<rect x="${i*30}" y="0" width="14" height="170" fill="#b2dfdb" opacity=".5"/>`).join('')}<rect x="250" y="24" width="120" height="86" fill="#b3e5fc" stroke="#fff" stroke-width="7"/><path d="M250 92q30-16 60-6t60-6v30H250z" fill="#66bb6a"/><ellipse cx="330" cy="96" rx="26" ry="7" fill="#29b6f6"/><path d="M310 24v86M250 67h120" stroke="#fff" stroke-width="5"/><rect y="170" width="400" height="90" fill="#a1683a"/><path d="M0 190h400M0 214h400M0 238h400" stroke="#8d5a2b" stroke-width="2"/><ellipse cx="170" cy="222" rx="140" ry="26" fill="#e57373"/><ellipse cx="170" cy="222" rx="112" ry="18" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="8 6"/>${art(COUCH,20,96,110)}${cat?art(CAT,38,64,70,cat):''}`;
+const SCENES5=[
+ {t:'KABOOM! The Mega-Bot is beaten!',d:3200,svg:`${HT('hb1','#ffab91')}<rect width="400" height="260" fill="#fff3e0"/><rect width="400" height="260" fill="url(#hb1)"/><g class="shake">${art(BOSS,140,50,130,'boom')}</g><g class="titleIn">${BURST(200,120,120,'#ff5c8a')}${BURST(200,120,80,'#ffd23f')}${CT(200,140,56,'KABOOM!','#fff','',200)}</g>${art(FROGC,20,170,70,'d1')}${art(FROGC,310,170,70,'d3')}`},
+ {t:'The comic book starts to glow again… and the frogs fly OUT of the pages!',d:3800,svg:`<rect width="400" height="260" fill="#311b92"/><circle cx="200" cy="140" r="110" fill="#ffd23f" opacity=".25" class="sun"/>${BOOKBIG(110,50,180,'glow')}${art(FROGC,175,110,50,'o1')}${art(FROGC,175,110,50,'o2')}${art(FROGC,175,110,50,'o3')}`},
+ {t:'ZAP!',d:1000,svg:`<rect width="400" height="260" fill="#fff"/><circle cx="200" cy="130" r="40" fill="#ffd23f" class="burst"/>`},
+ {t:'They tumble out of the book… into a real HOUSE!',d:4200,svg:`${ROOM('')}${BOOKBIG(150,186,90,'glow')}${art(FROG,110,170,56,'d1')}${art(FROG,170,176,52,'d2')}${art(FROG,228,170,56,'d3')}`},
+ {t:'Uh-oh… a CAT! And look — their pond is right outside the window!',d:4400,svg:`${ROOM('wake')}${art(FROG,130,180,56,'look')}${art(FROG,190,186,50,'look')}${art(FROG,246,180,54,'look')}<g class="bang">${CT(80,58,30,'MEOW?','#fff','',90)}</g><g class="bang2">${CT(310,20,24,'OUR POND!','#ffd23f','',120)}</g>`},
+ {t:'Get the last frog to the garden door — and watch out for the cat!',d:0,svg:`<rect width="400" height="260" fill="#4db6ac"/>${Array.from({length:14},(_,i)=>`<rect x="${i*30}" y="0" width="14" height="260" fill="#80cbc4" opacity=".5"/>`).join('')}<rect y="200" width="400" height="60" fill="#a1683a"/>${art(DOOR,150,90,110)}${art(CAT,20,150,80)}${art(TOY,300,150,70)}${art(FROG,90,196,50)}<g class="titleIn">${CT(200,70,58,'THE HOUSE','#fff','',300)}</g>`,end:true}];
+}
+</script>
+</body>
+</html>

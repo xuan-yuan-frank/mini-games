@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>好角度！爷爷的摄影课</title>
+<meta name="claude:search" content="中文拍照游戏：拖动、放大、摆正相机，给古塔、荷花、熊猫、下棋的爷爷和风筝拍出最美的照片，游戏会给照片打分。">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2733;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;color:#222}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;max-width:900px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer;border:0;touch-action:manipulation}
+/* home */
+#home{background:linear-gradient(#ffe7b8,#f6c27a);align-items:center;overflow-y:auto;touch-action:pan-y;padding:18px 14px 30px}
+#home h1{font-size:46px;margin:10px 0 0;color:#8a2b0f;letter-spacing:4px}
+#home .sub{font-size:24px;color:#6b3a14;margin:4px 0 14px}
+.cam{font-size:70px;line-height:1}
+.big{font-size:28px;font-weight:bold;padding:16px 34px;border-radius:18px;background:#c8321e;color:#fff;box-shadow:0 5px 0 #7d1d10;margin:8px}
+.big.alt{background:#2f6fa8;box-shadow:0 5px 0 #1b4166}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1d10}
+#lvList{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px;margin-top:14px}
+.lv{background:#fff8ea;border-radius:16px;padding:12px 8px;font-size:22px;font-weight:bold;color:#5a2a0a;box-shadow:0 4px 0 #c9945a;text-align:center}
+.lv .em{font-size:40px;display:block}
+.lv .st{color:#e8a100;font-size:22px;display:block;min-height:26px}
+.foot{margin-top:18px;font-size:20px;color:#8a2b0f}
+/* play */
+#play{background:#1d2733;color:#fff}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:22px;font-weight:bold}
+#top .back{background:#3b4b5e;color:#fff;font-size:20px;padding:8px 12px;border-radius:12px}
+#lvName{flex:1;text-align:center}
+#task{font-size:19px;padding:0 12px 8px;color:#ffe08a;text-align:center;line-height:1.35}
+#main{flex:1;display:flex;flex-direction:column;min-height:0}
+#vfWrap{position:relative;display:flex;justify-content:center;align-items:center;flex:0 0 auto}
+#vf{display:block;background:#000;border-radius:6px;touch-action:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#ctrl{display:flex;flex-direction:column;gap:10px;padding:12px 10px;flex:1;justify-content:flex-start}
+#btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cb{background:#3b4b5e;color:#fff;font-size:21px;font-weight:bold;border-radius:14px;padding:10px 4px;line-height:1.15;box-shadow:0 4px 0 #222d3a}
+.cb b{display:block;font-size:28px}
+.cb:active{transform:translateY(3px);box-shadow:0 1px 0 #222d3a}
+#shootRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#gridBtn{flex:1}
+#gridBtn.on{background:#2f7d4a}
+#shoot{width:92px;height:92px;border-radius:50%;background:#e0301e;color:#fff;font-size:26px;font-weight:bold;border:6px solid #fff;box-shadow:0 0 0 4px #e0301e;flex:0 0 auto}
+#shoot:active{transform:scale(.94)}
+#tipBtn{flex:1}
+@media (orientation:landscape) and (max-height:600px){
+  #main{flex-direction:row}
+  #vfWrap{flex:1 1 auto}
+  #ctrl{flex:0 0 300px;padding:6px}
+  #task{display:none}
+  .cb{font-size:17px;padding:6px 2px}.cb b{font-size:22px}
+  #shoot{width:76px;height:76px;font-size:22px}
+}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(10,15,25,.82);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;touch-action:pan-y;z-index:5;padding:16px 10px 40px}
+.ov.on{display:flex}
+.card{background:#fffaf0;border-radius:20px;padding:16px;max-width:520px;width:100%;color:#2a1a0a;text-align:center}
+.card h2{font-size:30px;margin:4px 0 10px;color:#8a2b0f}
+.card p,.card li{font-size:21px;line-height:1.5;text-align:left}
+.card ul{padding-left:4px;list-style:none;margin:8px 0}
+.polaroid{background:#fff;padding:10px 10px 34px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:inline-block;transform:rotate(-1.5deg);max-width:100%;margin:6px 0 10px}
+.polaroid canvas,.polaroid img{display:block;width:100%;max-width:440px;height:auto}
+.score{font-size:64px;font-weight:bold;color:#c8321e;line-height:1}
+.score small{font-size:26px}
+.stars{font-size:40px;color:#f0a500;letter-spacing:4px;margin:4px 0}
+.rate{font-size:28px;font-weight:bold;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px;font-size:19px;text-align:left;padding:6px 4px;border-bottom:1px dashed #e2cfa8}
+.row .nm{flex:0 0 92px;font-weight:bold;font-size:20px;white-space:nowrap}.row .ok{flex:0 0 26px;font-size:20px}
+.row .bar{flex:0 0 50px;height:14px;background:#eadcc0;border-radius:7px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:#3a9a4a}
+.row .bar i.mid{background:#e7a520}.row .bar i.low{background:#d6452e}
+.row .cm{flex:1;line-height:1.3}
+.btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btnRow .big{font-size:24px;padding:14px 22px;margin:4px}
+#albumGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+#albumGrid .ph{background:#fff;padding:6px 6px 8px;box-shadow:0 3px 8px rgba(0,0,0,.3);font-size:18px;font-weight:bold}
+#albumGrid .ph img{width:100%;display:block}
+#albumGrid .ph.empty{background:#eee;color:#999;padding:30px 6px}
+</style>
+</head>
+<body>
+<script>
+window.I18N_CFG={key:'hjd-lang',src:'zh',cols:['en','fr'],pos:'top:8px;right:8px',
+showWhen:function(){var h=document.getElementById('home');return !h||getComputedStyle(h).display!=='none';},
+D:{
+"好角度！爷爷的摄影课":["Good Angle! Grandpa's Photo Class","Bon angle ! Le cours photo de Papi"],
+"好角度！":["Good Angle!","Bon angle !"],"爷爷的摄影课":["Grandpa's Photo Class","Le cours photo de Papi"],
+"开始拍照":["Start taking photos","Commencer les photos"],"怎么玩":["How to play","Comment jouer"],"我的相册":["My album","Mon album"],
+"送给最棒的爷爷 ❤":["For the best grandpa ❤","Pour le meilleur des papis ❤"],"← 返回":["← Back","← Retour"],
+"放大":["Zoom in","Zoom +"],"向左转":["Turn left","Tourner à gauche"],"亮一点":["Brighter","Plus clair"],"缩小":["Zoom out","Zoom −"],"向右转":["Turn right","Tourner à droite"],"暗一点":["Darker","Plus sombre"],
+"网格":["Grid","Grille"],"拍照":["Take photo","Photo"],"提示":["Hint","Astuce"],
+"👆 用手指":["👆 Use your finger to","👆 Avec le doigt,"],"拖动":["drag","fais glisser"],"画面，找到好角度":["the picture and find a good angle","l'image pour trouver un bon angle"],
+"＋ 放大":["＋ Zoom in","＋ Zoom avant"],"－ 缩小":["－ Zoom out","－ Zoom arrière"],"（也可以两个手指捏）":["(you can also pinch with two fingers)","(tu peux aussi pincer avec deux doigts)"],
+"⟲⟳ 相机歪了？按":["⟲⟳ Camera tilted? Press","⟲⟳ Appareil penché ? Appuie sur"],"向左转、向右转":["Turn left / Turn right","Tourner à gauche / à droite"],"把它摆正":["to straighten it","pour le redresser"],
+"☀ 太暗或太亮？按":["☀ Too dark or too bright? Press","☀ Trop sombre ou trop clair ? Appuie sur"],"亮一点、暗一点":["Brighter / Darker","Plus clair / Plus sombre"],
+"🔴 准备好了，按红色":["🔴 When ready, press the red","🔴 Quand tu es prêt, appuie sur le bouton rouge"],
+"好照片的秘诀：":["Secrets of a good photo:","Les secrets d'une bonne photo :"],
+"① 主角要完整，不要切掉":["① Keep the subject whole, don't cut it off","① Le sujet doit être entier, ne le coupe pas"],
+"② 主角大小要合适":["② The subject should be the right size","② Le sujet doit avoir la bonne taille"],
+"③ 把主角放在网格线的":["③ Put the subject on a","③ Place le sujet sur un"],"交叉点":["crossing point","point d'intersection"],"上（三分法）":["of the grid lines (rule of thirds)","des lignes de la grille (règle des tiers)"],
+"④ 相机要摆平":["④ Keep the camera level","④ Garde l'appareil droit"],"⑤ 亮度要合适":["⑤ The brightness should be right","⑤ La luminosité doit être bonne"],
+"⑥ 不要拍到乱七八糟的东西":["⑥ Don't include messy things","⑥ Ne photographie pas de choses en désordre"],
+"知道了":["Got it","Compris"],"好的":["OK","D'accord"],"再拍一次":["Take it again","Reprendre la photo"],"下一关":["Next level","Niveau suivant"],
+"📒 我的相册":["📒 My album","📒 Mon album"],"回到首页":["Back to home","Retour à l'accueil"],
+"古塔夕阳":["Old Pagoda at Sunset","Vieille pagode au couchant"],"给夕阳下的古塔拍一张漂亮的照片":["Take a beautiful photo of the old pagoda at sunset","Prends une belle photo de la vieille pagode au coucher du soleil"],
+"古塔太小了，先放大。小心别把电线杆和垃圾桶拍进去！把古塔放在一条竖线上。":["The pagoda is small, zoom in first. Careful not to include the power pole and the trash can! Put the pagoda on a vertical line.","La pagode est petite, zoome d'abord. Attention à ne pas prendre le poteau électrique et la poubelle ! Mets la pagode sur une ligne verticale."],
+"电线杆":["the power pole","le poteau électrique"],"垃圾桶":["the trash can","la poubelle"],
+"荷塘荷花":["Lotus Pond","L'étang aux lotus"],"给池塘里最美的那朵荷花拍照（上面有只蜻蜓）":["Photograph the most beautiful lotus flower in the pond (a dragonfly is on it)","Photographie le plus beau lotus de l'étang (une libellule est dessus)"],
+"荷花很小，要多放大几次。别拍到\"禁止游泳\"的牌子和水上的塑料瓶。":["The lotus is small, zoom in a few times. Don't include the \"No swimming\" sign or the plastic bottle on the water.","Le lotus est petit, zoome plusieurs fois. Ne prends pas le panneau « Baignade interdite » ni la bouteille en plastique sur l'eau."],
+"荷花很小，要多放大几次。别拍到“禁止游泳”的牌子和水上的塑料瓶。":["The lotus is small, zoom in a few times. Don't include the \"No swimming\" sign or the plastic bottle on the water.","Le lotus est petit, zoome plusieurs fois. Ne prends pas le panneau « Baignade interdite » ni la bouteille en plastique sur l'eau."],
+"塑料瓶":["the plastic bottle","la bouteille en plastique"],"牌子":["the sign","le panneau"],"禁止游泳":["NO SWIMMING","BAIGNADE INTERDITE"],
+"熊猫吃竹子":["Panda Eating Bamboo","Panda qui mange du bambou"],"给正在吃竹子的大熊猫拍一张照片":["Take a photo of the giant panda eating bamboo","Prends en photo le panda géant qui mange du bambou"],
+"把熊猫的脸放在网格的交叉点上。别拍到左边的铁栏杆和右边的水桶。":["Put the panda's face on a grid crossing point. Don't include the iron railing on the left or the bucket on the right.","Mets le visage du panda sur un point d'intersection. Ne prends pas la grille en fer à gauche ni le seau à droite."],
+"铁栏杆":["the iron railing","la grille en fer"],"水桶":["the bucket","le seau"],
+"公园下棋":["Chess in the Park","Échecs au parc"],"两位爷爷在公园下象棋，把他们拍下来":["Two grandpas are playing Chinese chess in the park. Take their photo","Deux papis jouent aux échecs chinois au parc. Prends-les en photo"],
+"两位爷爷和棋盘都要拍进去，别切掉头！别拍到自行车和垃圾桶。":["Include both grandpas and the board, don't cut off their heads! Don't include the bicycle or the trash can.","Prends les deux papis et l'échiquier, ne coupe pas les têtes ! Ne prends pas le vélo ni la poubelle."],
+"自行车":["the bicycle","le vélo"],
+"放风筝":["Flying a Kite","Cerf-volant"],"小朋友在放风筝，给飞在天上的风筝拍照":["A child is flying a kite. Photograph the kite in the sky","Un enfant fait voler un cerf-volant. Photographie le cerf-volant dans le ciel"],
+"风筝会动！先放大，然后跟着风筝拖动画面，看准了再拍。别拍到右边的电线杆。":["The kite moves! Zoom in first, then drag to follow the kite, and take the photo when it's right. Don't include the power pole on the right.","Le cerf-volant bouge ! Zoome d'abord, puis suis-le en faisant glisser, et prends la photo au bon moment. Ne prends pas le poteau à droite."],
+"亮度":["Brightness","Luminosité"],"水平 ✓":["Level ✓","Droit ✓"],"倾斜":["Tilted","Penché"],
+"👆 拖动画面 · 按＋放大":["👆 Drag · ＋ to zoom in","👆 Glisse · ＋ pour zoomer"],
+"主角完整":["Subject whole","Sujet entier"],"主角完完整整，很好！":["The subject is all there, very good!","Le sujet est bien entier, très bien !"],
+"主角不在照片里！":["The subject isn't in the photo!","Le sujet n'est pas sur la photo !"],"主角被切掉了一部分":["Part of the subject is cut off","Une partie du sujet est coupée"],
+"先把主角拍进来":["Get the subject in the photo first","Mets d'abord le sujet dans la photo"],"主角太小了，再放大一点":["The subject is too small, zoom in a bit more","Le sujet est trop petit, zoome encore un peu"],
+"太近了，缩小一点":["Too close, zoom out a bit","Trop près, dézoome un peu"],"大小刚刚好！":["The size is just right!","La taille est parfaite !"],"大小合适":["Right size","Bonne taille"],
+"三分构图":["Rule of thirds","Règle des tiers"],"放在交叉点上，很专业！":["On a crossing point, very professional!","Sur un point d'intersection, très pro !"],
+"把主角放在黄色交叉点上会更好看":["It looks better with the subject on a yellow crossing point","C'est plus joli avec le sujet sur un point jaune"],
+"水平端正":["Camera level","Appareil droit"],"相机很平，很稳！":["The camera is level and steady!","L'appareil est bien droit et stable !"],
+"亮度合适":["Good brightness","Bonne luminosité"],"亮度正好！":["The brightness is just right!","La luminosité est parfaite !"],
+"太暗了，按“亮一点”":["Too dark, press \"Brighter\"","Trop sombre, appuie sur « Plus clair »"],"太亮了，按“暗一点”":["Too bright, press \"Darker\"","Trop clair, appuie sur « Plus sombre »"],
+"背景干净":["Clean background","Fond propre"],"背景很干净！":["The background is clean!","Le fond est bien propre !"],
+"再试试，你可以的！":["Try again, you can do it!","Réessaie, tu peux y arriver !"],"还不错！":["Not bad!","Pas mal !"],"拍得真好！":["Great photo!","Très belle photo !"],"大师作品！":["A master's work!","Une œuvre de maître !"],
+"下一关 →":["Next level →","Niveau suivant →"],"看相册 📒":["See album 📒","Voir l'album 📒"],"还没拍":["Not taken yet","Pas encore prise"],
+"🏆 爷爷是摄影大师！":["🏆 Grandpa is a photo master!","🏆 Papi est un maître de la photo !"],"👍 爷爷拍得真好！":["👍 Grandpa takes great photos!","👍 Papi prend de super photos !"],
+"拍完十五关，看看你是不是摄影大师！":["Finish all fifteen levels and see if you're a photo master!","Finis les quinze niveaux pour voir si tu es un maître de la photo !"],"拍完五关，看看你是不是摄影大师！":["Finish all five levels and see if you're a photo master!","Finis les cinq niveaux pour voir si tu es un maître de la photo !"],
+"声音":["Sound","Son"],"🔍 按":["🔍 Press","🔍 Appuie sur"],"键！":["button!","!"]
+},
+P:[
+["照片歪了 {0n} 度，按⟲⟳摆正",["The photo is tilted {0} degrees, press ⟲⟳ to straighten","La photo est penchée de {0} degrés, appuie sur ⟲⟳"]],
+["拍到了{0}，挪开一点",["You got {0} in the photo, move a little","Tu as pris {0}, déplace-toi un peu"]],
+["{0}和{1}",["{0} and {1}","{0} et {1}"]],
+["第六关 · {0}",["Level 6 · {0}","Niveau 6 · {0}"]],["第六关",["Level 6","Niveau 6"]],["第七关 · {0}",["Level 7 · {0}","Niveau 7 · {0}"]],["第七关",["Level 7","Niveau 7"]],["第八关 · {0}",["Level 8 · {0}","Niveau 8 · {0}"]],["第八关",["Level 8","Niveau 8"]],["第九关 · {0}",["Level 9 · {0}","Niveau 9 · {0}"]],["第九关",["Level 9","Niveau 9"]],["第十关 · {0}",["Level 10 · {0}","Niveau 10 · {0}"]],["第十关",["Level 10","Niveau 10"]],["第十一关 · {0}",["Level 11 · {0}","Niveau 11 · {0}"]],["第十一关",["Level 11","Niveau 11"]],["第十二关 · {0}",["Level 12 · {0}","Niveau 12 · {0}"]],["第十二关",["Level 12","Niveau 12"]],["第十三关 · {0}",["Level 13 · {0}","Niveau 13 · {0}"]],["第十三关",["Level 13","Niveau 13"]],["第十四关 · {0}",["Level 14 · {0}","Niveau 14 · {0}"]],["第十四关",["Level 14","Niveau 14"]],["第十五关 · {0}",["Level 15 · {0}","Niveau 15 · {0}"]],["第十五关",["Level 15","Niveau 15"]],["{0}·挑战",["{0} · Challenge","{0} · Défi"]],["{0}·大师",["{0} · Master","{0} · Maître"]],["⏱ {0n}秒",["⏱ {0}s","⏱ {0} s"]],["要{0n}分才能过关",["Need {0} points to pass","Il faut {0} points pour passer"]],["要{0n}分",["Need {0}","Il faut {0}"]],["任务：{0}（要{1n}分才能过关）",["Task: {0} (need {1} points to pass)","Mission : {0} (il faut {1} points pour passer)"]],["{0}挑战关：只有70秒，要拍到75分以上才能过关。",["{0} Challenge level: only 70 seconds, and you need 75+ points to pass.","{0} Niveau défi : 70 secondes seulement, il faut 75 points ou plus."]],["{0}大师关：只有45秒，要拍到88分以上才能过关。",["{0} Master level: only 45 seconds, and you need 88+ points to pass.","{0} Niveau maître : 45 secondes seulement, il faut 88 points ou plus."]],["总分：{0n} / {1n}",["Total: {0} / {1}","Total : {0} / {1}"]],
+["第一关 · {0}",["Level 1 · {0}","Niveau 1 · {0}"]],["第二关 · {0}",["Level 2 · {0}","Niveau 2 · {0}"]],["第三关 · {0}",["Level 3 · {0}","Niveau 3 · {0}"]],["第四关 · {0}",["Level 4 · {0}","Niveau 4 · {0}"]],["第五关 · {0}",["Level 5 · {0}","Niveau 5 · {0}"]],
+["第一关",["Level 1","Niveau 1"]],["第二关",["Level 2","Niveau 2"]],["第三关",["Level 3","Niveau 3"]],["第四关",["Level 4","Niveau 4"]],["第五关",["Level 5","Niveau 5"]],
+["任务：{0}",["Task: {0}","Mission : {0}"]],
+["最高 {0n}分",["Best {0}","Record {0}"]],["最高 {0n}",["Best {0}","Record {0}"]],
+["{0} · {1n}分",["{0} · {1} pts","{0} · {1} pts"]],["{0n}分",["{0} pts","{0} pts"]],
+["{0n} 倍",["{0}×","{0}×"]],
+["总分：{0n} / 500",["Total: {0} / 500","Total : {0} / 500"]]
+]};
+
+</script>
+<script>
+/* ==== Language picker (English / 中文 / Français) ==== */
+(function(){
+var C=window.I18N_CFG||{};
+var LANGS=[['en','English','EN'],['zh','中文','中'],['fr','Français','FR']];
+var SPEECH={en:'en-US',zh:'zh-CN',fr:'fr-FR'};
+var src=C.src||'en',L=C.def||src;
+try{var q=(location.search.match(/[?&]lang=(en|zh|fr)/)||[])[1];var s=q||localStorage.getItem(C.key);if(s&&LANGS.some(function(x){return x[0]===s}))L=s;}catch(e){}
+var cols=C.cols||LANGS.map(function(x){return x[0]}).filter(function(x){return x!==src});
+var ci=cols.indexOf(L),on=L!==src&&ci>=0;
+var map=new Map(),lmap=new Map(),pats=[],cache=new Map(),miss=new Set();
+var dbg=/i18ndebug/.test(location.search);
+function norm(s){return s.replace(/\s+/g,' ').trim();}
+function addDict(D){for(var k in D){map.set(norm(k),D[k]);lmap.set(norm(k).toLowerCase(),D[k]);}}
+function addPats(P){(P||[]).forEach(function(p){var parts=p[0].split(/(\{\dn?\})/),re='^',ids=[];parts.forEach(function(x){var m=x.match(/^\{(\d)(n?)\}$/);if(m){re+=m[2]?'([-+]?[\\d.,:/]+)':'([\\s\\S]+?)';ids.push(+m[1]);}else re+=x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');});pats.push({re:new RegExp(re+'$','i'),ids:ids,v:p[1],lit:p[0].replace(/\{\dn?\}/g,'')});});}
+addDict(C.D||{});addPats(C.P);
+var EDGE=/^([\s\d\p{Extended_Pictographic}\p{S}\p{P}‍️⃣]*)([\s\S]*?)([\s\d\p{Extended_Pictographic}\p{S}\p{P}‍️⃣]*)$/u;
+var HAS=src==='zh'?/[一-鿿]/:/[A-Za-zÀ-ÿ]{2}/;
+function pick(v){var r=v[ci];return r==null?null:r;}
+function look(core,deep){
+  var n=norm(core),v=map.get(n)||lmap.get(n.toLowerCase());if(v)return pick(v);
+  for(var i=0;i<pats.length;i++){var m=core.match(pats[i].re);if(m){var t=pick(pats[i].v);if(t==null)continue;var a=[],ch=false;pats[i].ids.forEach(function(id,j){a[id]=tr(m[j+1]);if(a[id]!==m[j+1])ch=true;});if(!ch&&!/[A-Za-zÀ-ÿ\u4e00-\u9fff]/.test(pats[i].lit))continue;return t.replace(/\{(\d)\}/g,function(_,d){return a[+d]!=null?a[+d]:'';});}}
+  if(!deep){var e=core.match(EDGE);if(e&&e[2]&&e[2]!==core){var r,a=e[1].length,tl=e[3].length;for(var k=0;k<=tl;k++){var c=core.slice(a,core.length-k);if(!c||c===core)continue;r=look(c,true);if(r!=null)return e[1]+r+core.slice(core.length-k);}}}
+  return null;
+}
+var outs=null;function isOut(x){if(!outs){outs=[];map.forEach(function(v){if(v[ci])outs.push(v[ci]);});pats.forEach(function(p){if(p.v[ci])outs.push(p.v[ci].replace(/\{\d\}/g,''));});outs=outs.join('\n');}return outs.indexOf(x)>=0||outs.indexOf(x.split(' ').slice(-2).join(' '))>=0&&x.split(' ').length<4;}
+function tr(s){
+  if(!on||typeof s!=='string'||!s)return s;
+  if(cache.has(s))return cache.get(s);
+  var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),r=s;
+  if(m[2]){var t=look(m[2]);if(t!=null)r=m[1]+t+m[3];else if(HAS.test(m[2])&&!(L==='zh'&&/[\u4e00-\u9fff]/.test(m[2]))&&!isOut(m[2])){miss.add(m[2]);}}
+  if(cache.size<5000)cache.set(s,r);return r;
+}
+window.I18N={lang:L,src:src,on:on,tr:tr,miss:miss,add:function(D,P){addDict(D||{});addPats(P);cache.clear();outs=null;},
+  cjk:function(t){return /[\u3000-\u9fff\uff00-\uffef]/.test(t);},
+  t:function(en,zh,fr){return L==='zh'?zh:L==='fr'?fr:en;}};
+try{document.documentElement.lang=L==='zh'?'zh-CN':L;}catch(e){}
+/* picker */
+function picker(){
+  var cur=LANGS.filter(function(x){return x[0]===L})[0];
+  var st=document.createElement('style');
+  st.textContent='#i18nBox{position:fixed;z-index:2147483000;font:600 14px system-ui,sans-serif;'+(C.pos||'top:8px;left:8px')+'}'+
+  '#i18nBox>button{all:unset;cursor:pointer;background:rgba(255,255,255,.92);color:#222;border-radius:999px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 14px system-ui,sans-serif;line-height:1}'+
+  '#i18nMenu{display:none;position:absolute;'+(C.menuUp?'bottom:36px;':'top:36px;')+(/right/.test(C.pos||'')?'right:0;':'left:0;')+'background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:6px;min-width:130px}'+
+  '#i18nMenu button{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;color:#222;padding:10px 12px;border-radius:10px;font:600 16px system-ui,sans-serif}'+
+  '#i18nMenu button.on{background:#ffe08a}#i18nBox.open #i18nMenu{display:block}';
+  document.head.appendChild(st);
+  var b=document.createElement('div');b.id='i18nBox';b.setAttribute('data-noi18n','1');
+  b.innerHTML='<button type="button" aria-label="Language">🌐 '+cur[2]+'</button><div id="i18nMenu">'+LANGS.map(function(x){return '<button type="button" data-l="'+x[0]+'" class="'+(x[0]===L?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  ['pointerdown','touchstart','mousedown','keydown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});
+  b.addEventListener('click',function(e){e.stopPropagation();var l=e.target.closest('[data-l]');if(!l){b.classList.toggle('open');return;}
+    var v=l.getAttribute('data-l');b.classList.remove('open');if(v===L)return;try{localStorage.setItem(C.key,v);}catch(x){}
+    try{window.dispatchEvent(new Event('pagehide'));}catch(x){}
+    var u=location.href.replace(/([?&])lang=(en|zh|fr)&?/,'$1').replace(/[?&]$/,'');location.replace(u);});
+  document.addEventListener('click',function(){b.classList.remove('open');});
+  document.body.appendChild(b);
+  if(C.showWhen){var chk=function(){var s=false;try{s=!!C.showWhen();}catch(e){}b.style.display=s?'':'none';};chk();setInterval(chk,400);}
+}
+/* dom */
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1};
+var seen=new WeakMap();
+function skipEl(el){for(var e=el;e&&e.nodeType===1;e=e.parentNode){if(SKIP[e.tagName]||e.isContentEditable||e.hasAttribute('data-noi18n'))return true;}return false;}
+var INL={B:1,STRONG:1,I:1,EM:1,SPAN:1,SMALL:1,A:1,U:1,MARK:1};
+function pad(n,t){if(!/^[\s\S]*[A-Za-zÀ-ÿ]/.test(t))return t;var p=n.parentNode,pv=n.previousSibling||(p&&INL[p.tagName]&&p.previousSibling),nx=n.nextSibling||(p&&INL[p.tagName]&&p.nextSibling);
+  if(pv&&!(pv.nodeType===1&&pv.tagName==='BR')&&!/^[\s(（«]/.test(t))t=' '+t;if(nx&&!(nx.nodeType===1&&nx.tagName==='BR')&&!/[\s(（«]$/.test(t)&&!/^[\s.,!?:;)）»。，！？]/.test(nx.textContent||''))t=t+' ';return t;}
+function doText(n){var v=n.nodeValue;if(seen.get(n)===v)return;if(n.parentNode&&skipEl(n.parentNode)){seen.set(n,v);return;}var t=tr(v);if(t!==v&&src==='zh')t=pad(n,t);if(t!==v)n.nodeValue=t;seen.set(n,t);}
+var ATTR=['placeholder','title','aria-label'];
+function doEl(el){if(skipEl(el))return;ATTR.forEach(function(a){var v=el.getAttribute(a);if(v){var t=tr(v);if(t!==v)el.setAttribute(a,t);}});
+  if(el.tagName==='INPUT'&&/^(button|submit)$/i.test(el.type)){var v=el.value,t=tr(v);if(t!==v)el.value=t;}}
+function walk(root){if(root.nodeType===3){doText(root);return;}if(root.nodeType!==1)return;if(skipEl(root))return;doEl(root);
+  var w=document.createTreeWalker(root,5,null),n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doEl(n);}}
+function startDom(){
+  if(document.title)document.title=tr(document.title);
+  walk(document.body);
+  new MutationObserver(function(rs){rs.forEach(function(r){
+    if(r.type==='characterData')doText(r.target);
+    else if(r.type==='attributes'){if(r.target.nodeType===1)doEl(r.target);}
+    else r.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+}
+if(on){
+  var P2=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+  if(P2)['fillText','strokeText','measureText'].forEach(function(fn){var o=P2[fn];P2[fn]=function(t){var a=Array.prototype.slice.call(arguments);a[0]=tr(String(t));return o.apply(this,a);};});
+  ['alert','confirm','prompt'].forEach(function(fn){var o=window[fn];if(o)window[fn]=function(m){var a=Array.prototype.slice.call(arguments);a[0]=tr(String(m==null?'':m));return o.apply(window,a);};});
+}
+/* speech: translate the words and use a voice for the chosen language */
+if(window.speechSynthesis&&C.speech!==false){try{
+  var ss=window.speechSynthesis,sp=ss.speak.bind(ss),want=SPEECH[L];var want0=want;
+  var fit=function(v){return v&&String(v.lang||'').replace('_','-').toLowerCase().indexOf(want.slice(0,2))===0;};
+  window.I18N.voice=function(){var vs=ss.getVoices()||[],p=vs.filter(fit);return p.filter(function(v){return v.lang.replace('_','-')===want})[0]||p[0]||null;};
+  ss.speak=function(u){try{if(on){var t=tr(u.text);if(t!==u.text)u.text=t;}want=/[\u3400-\u9fff]/.test(u.text)?'zh-CN':(L==='zh'?(src==='fr'?'fr-FR':'en-US'):want0);
+    if(on||C.forceSpeech){if(!u.lang||u.lang.slice(0,2)!==want.slice(0,2))u.lang=want;if(u.voice&&!fit(u.voice))u.voice=window.I18N.voice();}}catch(e){}return sp(u);};
+}catch(e){}}
+function boot(){if(C.css&&C.css[L]){var cs=document.createElement('style');cs.textContent=C.css[L];document.head.appendChild(cs);}if(on)startDom();if(C.picker!==false)picker();if(dbg)setInterval(function(){console.log('I18N-MISS '+JSON.stringify(Array.from(miss)));},3000);}
+if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
+})();
+
+</script>
+
+
+<div id="home" class="screen on">
+  <div class="cam">📷</div>
+  <h1>好角度！</h1>
+  <div class="sub">爷爷的摄影课</div>
+  <button class="big" id="startBtn">开始拍照</button>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center">
+    <button class="big alt" id="helpBtn">怎么玩</button>
+    <button class="big alt" id="albumBtn">我的相册</button>
+  </div>
+  <div id="lvList"></div>
+  <div class="foot">送给最棒的爷爷 ❤</div>
+</div>
+
+<div id="play" class="screen">
+  <div id="top"><button class="back" id="backBtn">← 返回</button><div id="lvName"></div><div id="best" style="color:#f0b400;min-width:60px;text-align:right"></div></div>
+  <div id="task"></div>
+  <div id="main">
+    <div id="vfWrap"><canvas id="vf"></canvas><div id="flash"></div></div>
+    <div id="ctrl">
+      <div id="btns">
+        <button class="cb" data-a="zin"><b>＋</b>放大</button>
+        <button class="cb" data-a="rl"><b>⟲</b>向左转</button>
+        <button class="cb" data-a="eup"><b>🔆</b>亮一点</button>
+        <button class="cb" data-a="zout"><b>－</b>缩小</button>
+        <button class="cb" data-a="rr"><b>⟳</b>向右转</button>
+        <button class="cb" data-a="edn"><b>🌙</b>暗一点</button>
+      </div>
+      <div id="shootRow">
+        <button class="cb on" id="gridBtn"><b>井</b>网格</button>
+        <button id="shoot">拍照</button>
+        <button class="cb" id="tipBtn"><b>？</b>提示</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="helpOv" class="ov"><div class="card">
+  <h2>怎么玩</h2>
+  <ul>
+    <li>👆 用手指<b>拖动</b>画面，找到好角度</li>
+    <li>🔍 按 <b>＋ 放大</b>、<b>－ 缩小</b>（也可以两个手指捏）</li>
+    <li>⟲⟳ 相机歪了？按<b>向左转、向右转</b>把它摆正</li>
+    <li>☀ 太暗或太亮？按<b>亮一点、暗一点</b></li>
+    <li>🔴 准备好了，按红色<b>拍照</b>键！</li>
+  </ul>
+  <p><b>好照片的秘诀：</b></p>
+  <ul>
+    <li>① 主角要完整，不要切掉</li>
+    <li>② 主角大小要合适</li>
+    <li>③ 把主角放在网格线的<b>交叉点</b>上（三分法）</li>
+    <li>④ 相机要摆平</li>
+    <li>⑤ 亮度要合适</li>
+    <li>⑥ 不要拍到乱七八糟的东西</li>
+  </ul>
+  <div class="btnRow"><button class="big" data-close="helpOv">知道了</button></div>
+</div></div>
+
+<div id="tipOv" class="ov"><div class="card">
+  <h2>提示</h2><p id="tipText"></p>
+  <div class="btnRow"><button class="big" data-close="tipOv">好的</button></div>
+</div></div>
+
+<div id="resOv" class="ov"><div class="card">
+  <div class="polaroid"><canvas id="photo" width="800" height="600"></canvas></div>
+  <div class="score"><span id="scNum">0</span><small> 分</small></div>
+  <div class="stars" id="scStars"></div>
+  <div class="rate" id="scRate"></div>
+  <div id="scRows"></div>
+  <div class="btnRow"><button class="big alt" id="againBtn">再拍一次</button><button class="big" id="nextBtn">下一关</button></div>
+</div></div>
+
+<div id="albumOv" class="ov"><div class="card">
+  <h2>📒 我的相册</h2>
+  <div id="albumTotal" style="font-size:24px;font-weight:bold"></div>
+  <div id="albumGrid"></div>
+  <div id="albumMsg" style="font-size:24px;font-weight:bold;color:#8a2b0f"></div>
+  <div class="btnRow"><button class="big" id="albumHome">回到首页</button></div>
+</div></div>
+
+<script>
+"use strict";
+const WW=1600,WH=1200,X0=-900,X1=2500,Y0=-900,Y1=2100;
+const TAU=Math.PI*2;
+// ---------- drawing helpers ----------
+function lg(c,x0,y0,x1,y1,st){const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach((s,i)=>g.addColorStop(i/(st.length-1),s));return g}
+function R(c,col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function C(c,col,x,y,r){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function E(c,col,x,y,rx,ry,rot){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,TAU);c.fill()}
+function P(c,col,p){c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()}
+function L(c,col,w,p){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()}
+function RR(c,col,x,y,w,h,r){c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()}
+function sky(c,yb,st){c.fillStyle=lg(c,0,Y0,0,yb,st);c.fillRect(X0,Y0,X1-X0,yb-Y0+2)}
+function ground(c,yt,st){c.fillStyle=lg(c,0,yt,0,Y1,st);c.fillRect(X0,yt,X1-X0,Y1-yt)}
+function hills(c,col,base,amp,seed,step){c.fillStyle=col;c.beginPath();c.moveTo(X0,Y1);for(let x=X0;x<=X1;x+=step||60){const y=base-amp*(0.55+0.45*Math.sin(x*0.004+seed)*Math.cos(x*0.0017+seed*2));c.lineTo(x,y)}c.lineTo(X1,Y1);c.closePath();c.fill()}
+function cloud(c,x,y,s,col){c.fillStyle=col||'rgba(255,255,255,.9)';c.beginPath();c.arc(x,y,40*s,0,TAU);c.arc(x+45*s,y-18*s,50*s,0,TAU);c.arc(x+95*s,y,40*s,0,TAU);c.arc(x+48*s,y+12*s,42*s,0,TAU);c.fill()}
+function tree(c,x,y,s,col){R(c,'#5b3b22',x-8*s,y-90*s,16*s,90*s);const g=col||'#3f7a3a';C(c,g,x,y-120*s,55*s);C(c,g,x-40*s,y-95*s,40*s);C(c,g,x+40*s,y-95*s,40*s);C(c,'rgba(255,255,255,.08)',x-15*s,y-140*s,25*s)}
+function glow(c,x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+function birds(c,t,x,y,n,col){c.strokeStyle=col||'#222';c.lineWidth=4;c.lineCap='round';for(let i=0;i<n;i++){const bx=x+i*55+Math.sin(t*0.7+i)*20+t*14%400,by=y+(i%2)*30+Math.sin(t*1.3+i*2)*10,f=Math.sin(t*6+i)*8;c.beginPath();c.moveTo(bx-18,by-f);c.quadraticCurveTo(bx-8,by-10,bx,by);c.quadraticCurveTo(bx+8,by-10,bx+18,by-f);c.stroke()}}
+function pole(c,x,base,top,dir){R(c,'#5d4b3b',x-10,top,20,base-top);R(c,'#4a3a2c',x-42,top+18,84,10);C(c,'#ddd',x-34,top+14,6);C(c,'#ddd',x+34,top+14,6);c.strokeStyle='#222';c.lineWidth=3;for(const ox of[-34,34]){c.beginPath();c.moveTo(x+ox,top+14);c.quadraticCurveTo(x+ox+dir*500,top+90,x+ox+dir*1600,top+40);c.stroke()}}
+function bin(c,x,y,col){RR(c,col,x,y,64,80,8);R(c,'#222',x-4,y-8,72,12);R(c,'rgba(255,255,255,.25)',x+10,y+14,8,54)}
+
+// ---------- levels ----------
+const LEVELS=[
+{name:'古塔夕阳',em:'🌇',task:'给夕阳下的古塔拍一张漂亮的照片',
+ tip:'古塔太小了，先放大。小心别把电线杆和垃圾桶拍进去！把古塔放在一条竖线上。',
+ subj:()=>({x:380,y:352,w:280,h:520}),focus:()=>({x:520,y:530}),size:[0.5,0.95],
+ dis:[{n:'电线杆',x:1105,y:270,w:95,h:600},{n:'垃圾桶',x:184,y:780,w:76,h:90}],
+ draw(c,t){sky(c,850,['#1c1f55','#5d3f8a','#e3714a','#ffcf7a']);glow(c,1230,640,420,'rgba(255,220,140,.75)');C(c,'#fff1b8',1230,640,70);
+  cloud(c,150+((t*8)%300),300,1.2,'rgba(255,190,170,.55)');cloud(c,1300-((t*6)%300),380,0.9,'rgba(255,190,170,.5)');
+  birds(c,t,1000,480,3,'#3a1f3a');
+  hills(c,'#7a4f78',820,160,1);hills(c,'#5c3d5e',845,90,3);
+  ground(c,850,['#5d6b3a','#34401f']);
+  P(c,'#8f7a52',[480,872,560,872,700,Y1,340,Y1]);
+  tree(c,110,860,1.3,'#2f5a2c');tree(c,1450,860,1.5,'#2f5a2c');tree(c,900,870,0.9,'#38692f');tree(c,1600,880,1.1,'#2f5a2c');
+  const px=520;R(c,'#8d6a4a',px-130,848,260,26);R(c,'#6e5038',px-140,868,280,10);
+  for(let i=0;i<7;i++){const w=210-i*22,th=60,yb=850-i*th,Lx=px-w/2,Rx=px+w/2,top=yb-th;
+   R(c,'#b8834b',Lx+14,top+16,w-28,th-16);R(c,'#9a6638',px+4,top+16,(w-28)/2-4,th-16);RR(c,'#3a2418',px-9,top+28,18,th-30,8);
+   P(c,'#4b2b1d',[Lx-22,top+24,Lx-34,top+6,Lx-4,top+12,px,top-2,Rx+4,top+12,Rx+34,top+6,Rx+22,top+24]);}
+  R(c,'#5a3a22',px-5,365,10,70);C(c,'#d4a640',px,410,13);C(c,'#d4a640',px,388,10);C(c,'#d4a640',px,368,7);
+  pole(c,1150,870,280,1);bin(c,190,790,'#2f7d4a');
+ }},
+{name:'荷塘荷花',em:'🪷',task:'给池塘里最美的那朵荷花拍照（上面有只蜻蜓）',
+ tip:'荷花很小，要多放大几次。别拍到"禁止游泳"的牌子和水上的塑料瓶。',
+ subj:()=>({x:965,y:585,w:175,h:185}),focus:()=>({x:1050,y:680}),size:[0.35,0.8],
+ dis:[{n:'塑料瓶',x:1245,y:742,w:92,h:44},{n:'牌子',x:752,y:462,w:106,h:160}],
+ draw(c,t){sky(c,400,['#7cc0ec','#e6f4fb']);hills(c,'#9cbfa8',370,90,2);
+  R(c,'#6f9a55',X0,350,X1-X0,52);for(let x=X0;x<X1;x+=110){C(c,'#3f7a3a',x,330+20*Math.sin(x),55);L(c,'#5c9a46',3,[x+20,330,x+26,400]);L(c,'#5c9a46',3,[x-20,330,x-30,395])}
+  ground(c,398,['#8cc3b8','#3d7b74']);
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;for(let i=0;i<14;i++){const rx=(i*263)%2000-100,ry=460+(i*137)%700,k=(t*0.4+i*0.3)%1;c.globalAlpha=1-k;c.beginPath();c.ellipse(rx,ry,30+90*k,10+30*k,0,0,TAU);c.stroke()}c.globalAlpha=1;
+  const pads=[[200,560,70],[420,700,90],[640,620,60],[880,860,110],[1200,900,95],[1380,640,70],[300,950,120],[1520,800,80],[700,1050,120],[1100,1120,130],[60,760,90],[1000,560,55],[1260,1060,90],[520,860,70]];
+  for(const[x,y,r]of pads){c.fillStyle='#3f8f3f';c.beginPath();c.moveTo(x,y);c.ellipse(x,y,r,r*0.42,0,0.25,TAU-0.25);c.closePath();c.fill();c.strokeStyle='#2c6e2c';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x-r*0.8,y+r*0.2);c.moveTo(x,y);c.lineTo(x+r*0.7,y+r*0.25);c.stroke()}
+  lotus(c,330,640,0.7,t);lotus(c,600,820,0.6,t+1);
+  L(c,'#4e8a3a',9,[1050,720,1056,880]);E(c,'#3f8f3f',1110,890,90,32);lotus(c,1050,720,1,t);
+  // dragonfly
+  const dx=1052,dy=612,fl=Math.sin(t*30)*0.35;L(c,'#1c4fa0',7,[dx-48,dy,dx+30,dy]);C(c,'#1c4fa0',dx+34,dy,9);
+  c.fillStyle='rgba(200,230,255,.75)';for(const s of[-1,1])for(const o of[-12,6]){c.beginPath();c.ellipse(dx+o,dy+s*16,30,8,s*(0.25+fl),0,TAU);c.fill()}
+  // sign
+  R(c,'#6b4a2a',800,470,10,150);RR(c,'#fff',755,466,100,54,6);c.fillStyle='#d22';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('禁止游泳',805,502);
+  // bottle
+  c.save();c.translate(1290,764);c.rotate(-0.15+Math.sin(t)*0.05);RR(c,'#cfe9f5',-40,-14,68,28,10);R(c,'#e33',-12,-14,16,28);R(c,'#2d6fd1',28,-8,14,16);c.restore();
+ }},
+{name:'熊猫吃竹子',em:'🐼',task:'给正在吃竹子的大熊猫拍一张照片',
+ tip:'把熊猫的脸放在网格的交叉点上。别拍到左边的铁栏杆和右边的水桶。',
+ subj:()=>({x:570,y:520,w:300,h:415}),focus:()=>({x:720,y:630}),size:[0.5,0.95],
+ dis:[{n:'铁栏杆',x:60,y:730,w:290,h:170},{n:'水桶',x:1050,y:815,w:105,h:95}],
+ draw(c,t){sky(c,880,['#bfe0c6','#eef7e4']);hills(c,'#cfe3c4',700,220,4);hills(c,'#b3d3a5',820,130,1.5);
+  for(const[x,s,col]of[[180,1,'#8fbf6a'],[420,1.2,'#6fa64c'],[980,1.1,'#7db556'],[1250,1.3,'#5f9a40'],[1480,1,'#8fbf6a'],[1700,1.2,'#6fa64c'],[-100,1.2,'#7db556']])bamboo(c,x,900,s,col,t);
+  ground(c,880,['#86b65e','#4f7e35']);E(c,'#9aa09a',1300,900,90,40);E(c,'#b5bab5',1290,890,70,28);
+  // fence
+  for(let x=70;x<=340;x+=30)R(c,'#7d7d86',x,740,9,160);R(c,'#6a6a72',62,770,290,9);R(c,'#6a6a72',62,850,290,9);
+  // bucket
+  P(c,'#2f74d0',[1055,825,1150,825,1138,905,1067,905]);R(c,'#1e57a3',1050,820,105,10);c.strokeStyle='#999';c.lineWidth=4;c.beginPath();c.arc(1102,830,40,Math.PI,TAU);c.stroke();
+  panda(c,720,t);
+ }},
+{name:'公园下棋',em:'♟️',task:'两位爷爷在公园下象棋，把他们拍下来',
+ tip:'两位爷爷和棋盘都要拍进去，别切掉头！别拍到自行车和垃圾桶。',
+ subj:()=>({x:535,y:585,w:540,h:315}),focus:()=>({x:800,y:775}),size:[0.5,0.95],
+ dis:[{n:'自行车',x:160,y:770,w:210,h:120},{n:'垃圾桶',x:1225,y:770,w:80,h:100}],
+ draw(c,t){sky(c,700,['#6fb6ea','#d7efff']);cloud(c,300+((t*10)%400),160,1.3);cloud(c,1100+((t*7)%300),250,1);
+  // pavilion
+  R(c,'#a33',1430,460,14,240);R(c,'#a33',1580,460,14,240);P(c,'#2a5c4c',[1360,470,1660,470,1610,410,1410,410]);P(c,'#2a5c4c',[1340,478,1380,440,1400,470]);
+  for(const[x,s]of[[60,1.8],[380,2.1],[1180,1.9],[1800,2],[-300,2]])tree(c,x,700,s,'#2f6a33');
+  // bird cage
+  L(c,'#5b3b22',10,[330,400,470,430]);L(c,'#444',2,[440,425,440,450]);RR(c,'rgba(120,80,30,.25)',412,450,56,70,20);c.strokeStyle='#7a5226';c.lineWidth=3;for(let i=0;i<5;i++){c.beginPath();c.moveTo(416+i*12,455);c.lineTo(416+i*12,518);c.stroke()}C(c,'#f2c230',440,495+Math.sin(t*3)*3,10);
+  ground(c,700,['#ddcfae','#b9a57d']);c.strokeStyle='rgba(120,100,70,.3)';c.lineWidth=3;for(let y=740;y<1300;y+=70){c.beginPath();c.moveTo(X0,y);c.lineTo(X1,y);c.stroke()}
+  // bike
+  c.strokeStyle='#222';c.lineWidth=6;c.beginPath();c.arc(210,845,40,0,TAU);c.arc(320,845,40,0,TAU);c.stroke();L(c,'#c22',7,[210,845,255,790,320,845,265,845,255,790,300,790,320,845]);L(c,'#222',6,[300,790,295,775,315,772]);L(c,'#222',8,[245,785,268,785]);
+  // bin
+  bin(c,1232,785,'#5a6a7a');
+  oldman(c,590,1,t);oldman(c,1010,-1,t);
+  // table
+  R(c,'#8c8c86',782,790,36,95);E(c,'#7d7d78',800,890,60,14);E(c,'#9d9d97',800,792,175,40);E(c,'#b3b3ad',800,782,170,34);
+  P(c,'#e8c27a',[712,770,888,770,910,796,690,796]);c.strokeStyle='#8a5a20';c.lineWidth=1.5;for(let i=1;i<4;i++){c.beginPath();c.moveTo(712-i*5.5,770+i*6.5);c.lineTo(888+i*5.5,770+i*6.5);c.stroke()}
+  const pcs=[[730,775,1],[760,782,1],[800,776,0],[840,790,0],[860,778,0],[780,790,1],[820,772,1],[870,786,0]];for(const[x,y,r]of pcs){E(c,'#f4e2b8',x,y,9,5);E(c,r?'#c22':'#222',x,y-1,5,3)}
+ }},
+{name:'放风筝',em:'🪁',task:'小朋友在放风筝，给飞在天上的风筝拍照',
+ tip:'风筝会动！先放大，然后跟着风筝拖动画面，看准了再拍。别拍到右边的电线杆。',
+ subj:t=>{const k=kitePos(t);return{x:k.x-70,y:k.y-90,w:140,h:180}},focus:t=>kitePos(t),size:[0.3,0.75],
+ dis:[{n:'电线杆',x:1360,y:470,w:95,h:440}],
+ draw(c,t){sky(c,860,['#3f9be0','#c4e6fb']);glow(c,230,200,240,'rgba(255,250,200,.9)');C(c,'#fffbe0',230,200,60);
+  for(let i=0;i<4;i++){const x=((i*700+t*15)%3200)-900;cloud(c,x,150+i*70,1+0.3*(i%2))}
+  birds(c,t*0.8,300,420,4,'#334');
+  hills(c,'#7cbf5a',860,120,5);ground(c,860,['#79b650','#4a8a32']);
+  tree(c,1180,880,1.2);tree(c,120,870,1.4);tree(c,1550,880,1);
+  pole(c,1400,900,480,1);
+  // kid
+  const k=kitePos(t);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.moveTo(420,830);c.quadraticCurveTo((420+k.x)/2,(830+k.y)/2+120,k.x,k.y+85);c.stroke();
+  L(c,'#2a3a6a',12,[372,960,380,900,390,960]);RR(c,'#d33',360,860,44,50,12);L(c,'#d33',11,[395,872,420,832]);C(c,'#f1c9a0',420,830,7);C(c,'#f1c9a0',382,840,20);c.fillStyle='#222';c.beginPath();c.arc(382,834,20,Math.PI,TAU);c.fill();
+  kite(c,k.x,k.y,t);
+ }},
+];
+function kitePos(t){return{x:930+230*Math.sin(t*0.35),y:380+90*Math.sin(t*0.6+1)}}
+function lotus(c,x,y,s,t){const sw=Math.sin(t*1.2)*0.03;c.save();c.translate(x,y);c.rotate(sw);c.scale(s,s);
+  for(const a of[-1.25,1.25,-0.65,0.65])E(c,'#f6b8cf',Math.sin(a)*38,-Math.cos(a)*30,24,60,a);
+  for(const a of[-0.9,0.9,-0.35,0.35,0]){c.fillStyle=lg(c,0,-90,0,10,['#e5508a','#fbd3e2']);c.beginPath();c.ellipse(Math.sin(a)*30,-Math.cos(a)*34,24,58,a,0,TAU);c.fill();c.strokeStyle='#d6467d';c.lineWidth=2;c.stroke()}
+  E(c,'#f4d03f',0,-8,22,10);c.restore()}
+function bamboo(c,x,base,s,col,t){const sw=Math.sin(t*0.8+x)*10*s;c.save();c.translate(x,base);
+  for(let y=0;y>-1700;y-=95*s){const o=sw*(-y/1700);R(c,col,o-13*s,y-95*s,26*s,92*s);R(c,'rgba(0,0,0,.18)',o-14*s,y-6*s,28*s,6*s);
+   if((-y/95|0)%3==2){for(let j=0;j<4;j++)E(c,'#4f8f3a',o+(j%2?1:-1)*(40+j*6)*s,y-80*s+j*8,42*s,9*s,(j%2?-0.4:0.4)+Math.sin(t+j)*0.05)}}
+  c.restore()}
+function panda(c,x,t){const ch=Math.sin(t*6)*3;
+  E(c,'#222',x-100,905,55,34);E(c,'#222',x+100,905,55,34);E(c,'#f6f4ee',x,800,125,128);
+  E(c,'#222',x,720,120,45);
+  // bamboo held
+  L(c,'#6aa63f',16,[x+95,830,x+12,680+ch]);R(c,'rgba(0,0,0,.2)',x+50,752+ch/2,18,4);for(let j=0;j<3;j++)E(c,'#4f8f3a',x+5+j*14,670+ch-j*10,36,8,-0.6+j*0.4);
+  E(c,'#222',x-80,770,40,70,0.5);E(c,'#222',x+80,775,40,70,-0.7);C(c,'#222',x+60,815,24);
+  C(c,'#222',x-72,552,30);C(c,'#222',x+72,552,30);C(c,'#f6f4ee',x,630,95);
+  E(c,'#222',x-37,630,22,30,0.5);E(c,'#222',x+37,630,22,30,-0.5);C(c,'#fff',x-33,624,7);C(c,'#fff',x+33,624,7);C(c,'#111',x-32,625,3.5);C(c,'#111',x+32,625,3.5);
+  E(c,'#222',x,666,14,9);c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.arc(x-9,680,9,0.2,Math.PI-0.2);c.arc(x+9,680,9,0.2,Math.PI-0.2);c.stroke();E(c,'rgba(240,140,150,.45)',x-58,662,13,8);E(c,'rgba(240,140,150,.45)',x+58,662,13,8)}
+function oldman(c,x,d,t){const skin='#efc39a';R(c,'#6b4a2a',x-35,850,70,14);R(c,'#5a3c22',x-28,862,10,40);R(c,'#5a3c22',x+18,862,10,40);
+  L(c,'#333',20,[x-12,840,x+d*40,850,x+d*45,900]);L(c,'#333',20,[x+12,840,x+d*60,846,x+d*62,900]);
+  const jk=d>0?'#3e5c8a':'#8a7a6a';RR(c,jk,x-48,690,96,160,30);if(d<0)RR(c,'#f1efe8',x-20,700,40,120,10);
+  const lift=d<0?Math.max(0,Math.sin(t*0.7))*1:0;
+  L(c,jk,22,[x+d*30,715,x+d*80,760,x+d*125,775]);C(c,skin,x+d*128,774,12);
+  if(d<0){L(c,jk,20,[x-d*30,715,x-d*10,690-lift*10]);C(c,skin,x-d*0,672-lift*10,11)}else{L(c,jk,22,[x-30,715,x-20,790])}
+  C(c,skin,x,648,42);C(c,skin,x+d*40,650,9);
+  if(d>0){c.fillStyle='#555';c.beginPath();c.ellipse(x,622,46,20,0,Math.PI,TAU);c.fill();R(c,'#555',x-6,612,62,10);C(c,'#ccc',x-38,652,9)}
+  else{c.fillStyle='#ddd';c.beginPath();c.arc(x,652,43,Math.PI*0.75,Math.PI*1.1);c.arc(x,652,43,Math.PI*1.9,Math.PI*2.25);c.fill();c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.arc(x-16,646,10,0,TAU);c.arc(x+16-0,646,10,0,TAU);c.stroke()}
+  C(c,'#222',x+d*14,644,4);c.strokeStyle='#6a3b22';c.lineWidth=3;c.beginPath();c.arc(x+d*8,664,9,0.2,Math.PI-0.2);c.stroke()}
+function kite(c,x,y,t){const r=Math.sin(t*1.7)*0.12;c.save();c.translate(x,y);c.rotate(r);
+  c.strokeStyle='#e33';c.lineWidth=4;c.beginPath();c.moveTo(0,85);for(let i=1;i<=6;i++)c.lineTo(Math.sin(t*4+i)*16,85+i*24);c.stroke();
+  for(let i=1;i<=5;i+=2){const bx=Math.sin(t*4+i)*16,by=85+i*24;P(c,'#ffd23a',[bx-14,by-8,bx,by,bx-14,by+8]);P(c,'#ffd23a',[bx+14,by-8,bx,by,bx+14,by+8])}
+  P(c,'#e8322a',[0,-88,66,0,0,88,-66,0]);P(c,'#ffcf33',[0,-50,38,0,0,50,-38,0]);L(c,'#7a4a1e',3,[0,-88,0,88]);L(c,'#7a4a1e',3,[-66,0,66,0]);
+  C(c,'#222',-14,-8,6);C(c,'#222',14,-8,6);c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.arc(0,6,12,0.2,Math.PI-0.2);c.stroke();c.restore()}
+
+// ---------- 更多关卡：挑战 + 大师（更难、限时、要达到分数才能过关）----------
+const CN=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
+LEVELS.slice(0,5).concat(LEVELS.slice(0,5)).forEach((B,k)=>{const t2=k>=5,mid=(B.size[0]+B.size[1])/2,hw=(B.size[1]-B.size[0])/2*(t2?.4:.65);
+  LEVELS.push(Object.assign({},B,{name:B.name+(t2?'·大师':'·挑战'),em:t2?'🏆':'⭐',size:[mid-hw,mid+hw],need:t2?88:75,time:t2?45:70,tilt:t2?14:9,thirds:t2?.09:.13,disPen:t2?10:8,
+    tip:B.tip+(t2?'大师关：只有45秒，要拍到88分以上才能过关。':'挑战关：只有70秒，要拍到75分以上才能过关。')}))});
+function unlocked(i){if(i<5)return true;const p=LEVELS[i-1];return best[i-1]!=null&&best[i-1]>=(p.need||0)}
+let tLeft=0;
+
+// ---------- state ----------
+const vf=document.getElementById('vf'),vc=vf.getContext('2d');
+let cur=0,cam={x:800,y:600,z:1,r:0,e:0},grid=true,touched=false,running=false;
+const t0=performance.now();const now=()=>(performance.now()-t0)/1000;
+let best={};try{best=JSON.parse(localStorage.getItem('haoJiaoDu1')||'{}')}catch(e){}
+let album={};try{album=JSON.parse(localStorage.getItem('haoJiaoDuAlbum')||'{}')||{}}catch(e){album={}}
+function saveAlbum(){try{localStorage.setItem('haoJiaoDuAlbum',JSON.stringify(album))}catch(e){}}
+function save(){try{localStorage.setItem('haoJiaoDu1',JSON.stringify(best))}catch(e){}}
+function vw(){return WW/cam.z}function vh(){return WH/cam.z}
+function clamp(){cam.z=Math.max(1,Math.min(6,cam.z));const a=vw()/2,b=vh()/2;cam.x=Math.max(a,Math.min(WW-a,cam.x));cam.y=Math.max(b,Math.min(WH-b,cam.y))}
+
+function drawView(c,pw,ph,t,hud){
+  const L=LEVELS[cur],s=pw/vw();
+  c.save();c.fillStyle='#000';c.fillRect(0,0,pw,ph);c.beginPath();c.rect(0,0,pw,ph);c.clip();
+  c.translate(pw/2,ph/2);c.rotate(cam.r*Math.PI/180);c.scale(s,s);c.translate(-cam.x,-cam.y);
+  L.draw(c,t);c.restore();
+  if(cam.e<0){c.fillStyle='rgba(8,8,25,'+(-cam.e*0.26)+')';c.fillRect(0,0,pw,ph)}
+  else if(cam.e>0){c.fillStyle='rgba(255,255,240,'+(cam.e*0.26)+')';c.fillRect(0,0,pw,ph)}
+  if(!hud)return;
+  const f=Math.max(14,ph*0.06);
+  if(grid){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=Math.max(1,pw/400);c.beginPath();for(const k of[1,2]){c.moveTo(pw*k/3,0);c.lineTo(pw*k/3,ph);c.moveTo(0,ph*k/3);c.lineTo(pw,ph*k/3)}c.stroke();
+    c.fillStyle='rgba(255,230,80,.85)';for(const a of[1,2])for(const b of[1,2]){c.beginPath();c.arc(pw*a/3,ph*b/3,Math.max(3,pw/140),0,TAU);c.fill()}}
+  c.strokeStyle='#fff';c.lineWidth=Math.max(2,pw/200);const m=pw*0.03,l=pw*0.07;c.beginPath();
+  for(const[x,y,dx,dy]of[[m,m,1,1],[pw-m,m,-1,1],[m,ph-m,1,-1],[pw-m,ph-m,-1,-1]]){c.moveTo(x,y+dy*l);c.lineTo(x,y);c.lineTo(x+dx*l,y)}c.stroke();
+  c.font='bold '+f+'px sans-serif';c.textBaseline='top';
+  const tag=(txt,x,y,al,col)=>{c.textAlign=al;const w=c.measureText(txt).width;const bx=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(bx-6,y-4,w+12,f+8);c.fillStyle=col||'#fff';c.fillText(txt,x,y)};
+  tag(cam.z.toFixed(1)+' 倍',m+6,m+6,'left');
+  tag('亮度 '+(cam.e>0?'+':'')+cam.e,pw-m-6,m+6,'right',cam.e===0?'#7dff8a':'#ffd34d');
+  const a=Math.abs(cam.r);tag(a===0?'水平 ✓':'倾斜 '+a+'°',pw/2,ph-m-f-6,'center',a===0?'#7dff8a':'#ff8a6a');
+  if(L.time){const sec=Math.ceil(tLeft);tag('⏱ '+sec+'秒',m+6,m+f+18,'left',sec<=10?'#ff6a5a':'#fff')}
+  if(!touched&&cur===0){c.font='bold '+(f*1.1)+'px sans-serif';tag('👆 拖动画面 · 按＋放大',pw/2,ph*0.42,'center','#fff')}
+}
+
+// ---------- scoring ----------
+function toView(p){const r=cam.r*Math.PI/180,dx=p.x-cam.x,dy=p.y-cam.y;return{u:0.5+(dx*Math.cos(r)-dy*Math.sin(r))/vw(),v:0.5+(dx*Math.sin(r)+dy*Math.cos(r))/vh()}}
+function visFrac(b){let n=0,k=0;for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const q=toView({x:b.x+b.w*i/6,y:b.y+b.h*j/6});k++;if(q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)n++}return n/k}
+function score(t){
+  const L=LEVELS[cur],sb=L.subj(t),rows=[];
+  const vis=visFrac(sb);
+  let s1=vis>=0.999?25:Math.round(25*Math.max(0,(vis-0.3)/0.7)*0.8);
+  rows.push(['主角完整',s1,25,vis>=0.999?'主角完完整整，很好！':vis<0.3?'主角不在照片里！':'主角被切掉了一部分']);
+  const fill=Math.max(sb.h/vh(),sb.w/vw()),[lo,hi]=L.size;let s2=0,c2;
+  if(vis<0.3){s2=0;c2='先把主角拍进来'}
+  else if(fill<lo){s2=Math.round(20*Math.max(0,1-(lo-fill)/(lo*0.75)));c2='主角太小了，再放大一点'}
+  else if(fill>hi){s2=Math.round(20*Math.max(0,1-(fill-hi)/0.5));c2='太近了，缩小一点'}
+  else{s2=20;c2='大小刚刚好！'}
+  rows.push(['大小合适',s2,20,c2]);
+  const fp=toView(L.focus(t));let d=9;for(const a of[1/3,2/3])for(const b of[1/3,2/3])d=Math.min(d,Math.hypot(fp.u-a,fp.v-b));
+  let s3=vis<0.3?0:Math.round(20*Math.max(0,Math.min(1,1-(d-0.05)/(L.thirds||0.17))));
+  rows.push(['三分构图',s3,20,s3>=18?'放在交叉点上，很专业！':'把主角放在黄色交叉点上会更好看']);
+  const a=Math.abs(cam.r);const s4=Math.round(15*Math.max(0,Math.min(1,1-(a-0.5)/7)));
+  rows.push(['水平端正',s4,15,a===0?'相机很平，很稳！':'照片歪了 '+a+' 度，按⟲⟳摆正']);
+  const s5=cam.e===0?10:Math.abs(cam.e)===1?4:0;
+  rows.push(['亮度合适',s5,10,cam.e===0?'亮度正好！':cam.e<0?'太暗了，按“亮一点”':'太亮了，按“暗一点”']);
+  const bad=L.dis.filter(b=>visFrac(b)>0.15).map(b=>b.n);const s6=Math.max(0,10-(L.disPen||6)*bad.length);
+  rows.push(['背景干净',s6,10,bad.length?'拍到了'+bad.join('和')+'，挪开一点':'背景很干净！']);
+  const tot=rows.reduce((x,r)=>x+r[1],0);return{tot,rows};
+}
+
+// ---------- layout / loop ----------
+function fit(){const wrap=document.getElementById('vfWrap'),land=matchMedia('(orientation:landscape) and (max-height:600px)').matches;
+  let w,h;if(land){h=window.innerHeight-72;w=Math.min(wrap.clientWidth||window.innerWidth-320,h*4/3);h=w*3/4}
+  else{w=Math.min(document.getElementById('play').clientWidth-16,860);h=w*3/4;const maxH=window.innerHeight-420;if(h>maxH&&maxH>200){h=maxH;w=h*4/3}}
+  const dpr=Math.min(2,window.devicePixelRatio||1);vf.style.width=w+'px';vf.style.height=h+'px';vf.width=Math.round(w*dpr);vf.height=Math.round(h*dpr)}
+addEventListener('resize',()=>{if(running)fit()});
+let lastT=0;function loop(){if(!running)return;{const n=now(),dt=Math.min(.1,n-lastT||0);lastT=n;const L=LEVELS[cur];
+  if(L.time&&tLeft>0&&!document.querySelector('.ov.on')){tLeft-=dt;if(tLeft<=0){tLeft=0;document.getElementById('shoot').click()}}}drawView(vc,vf.width,vf.height,now(),true);requestAnimationFrame(loop)}
+
+function startLevel(i){cur=i;const L=LEVELS[i];
+  cam={x:800,y:600,z:1,r:(Math.random()<.5?-1:1)*(L.tilt?L.tilt-4+(Math.random()*5|0):3+(Math.random()*4|0)),e:(Math.random()<.5?-1:1)*(1+(Math.random()*2|0))};
+  tLeft=L.time||0;
+  document.getElementById('lvName').textContent='第'+CN[i]+'关 · '+L.name;
+  document.getElementById('task').textContent='任务：'+L.task+(L.need?'（要'+L.need+'分才能过关）':'');
+  document.getElementById('best').textContent=best[i]?'最高 '+best[i]:'';
+  show('play');fit();if(!running){running=true;loop()}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id!=='play')running=false}
+
+// ---------- input ----------
+const ptrs=new Map();let pinch=null;
+vf.addEventListener('pointerdown',e=>{vf.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});touched=true;audio();if(ptrs.size===2)pinch=pinchInfo()});
+vf.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1)pan(dx,dy);else if(ptrs.size===2&&pinch){const n=pinchInfo();cam.z*=n.d/pinch.d;pan(n.mx-pinch.mx,n.my-pinch.my);pinch=n;clamp()}});
+function up(e){ptrs.delete(e.pointerId);pinch=ptrs.size===2?pinchInfo():null}
+vf.addEventListener('pointerup',up);vf.addEventListener('pointercancel',up);
+function pinchInfo(){const[a,b]=[...ptrs.values()];return{d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}
+function pan(dx,dy){const s=parseFloat(vf.style.width)/vw(),r=cam.r*Math.PI/180;cam.x-=(dx*Math.cos(r)+dy*Math.sin(r))/s;cam.y-=(-dx*Math.sin(r)+dy*Math.cos(r))/s;clamp()}
+vf.addEventListener('wheel',e=>{e.preventDefault();cam.z*=e.deltaY<0?1.1:1/1.1;clamp();touched=true},{passive:false});
+const acts={zin:()=>{cam.z*=1.08;clamp()},zout:()=>{cam.z/=1.08;clamp()},rl:()=>{cam.r=Math.max(-20,cam.r-1)},rr:()=>{cam.r=Math.min(20,cam.r+1)},eup:()=>{cam.e=Math.min(3,cam.e+1)},edn:()=>{cam.e=Math.max(-3,cam.e-1)}};
+document.querySelectorAll('#btns .cb').forEach(b=>{const a=b.dataset.a,rep=!a.startsWith('e');let to,iv;
+  const stop=()=>{clearTimeout(to);clearInterval(iv)};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();touched=true;audio();click();acts[a]();if(rep){to=setTimeout(()=>{iv=setInterval(acts[a],a[0]==='z'?60:160)},380)}});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop))});
+document.getElementById('gridBtn').onclick=e=>{grid=!grid;e.currentTarget.classList.toggle('on',grid)};
+document.getElementById('tipBtn').onclick=()=>{document.getElementById('tipText').textContent=LEVELS[cur].tip;openOv('tipOv')};
+document.getElementById('backBtn').onclick=()=>{show('home');renderHome()};
+
+// ---------- sound ----------
+let ac=null;function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function noise(dur,vol,hp){if(!ac)return;const n=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=ac.createBufferSource();s.buffer=n;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=ac.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start()}
+function click(){noise(0.03,0.15,3000)}
+function shutterSnd(){noise(0.06,0.5,1500);setTimeout(()=>noise(0.09,0.4,800),90)}
+function chime(n){if(!ac)return;[523,659,784,1047].slice(0,n+1).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0.0001,ac.currentTime+i*0.14);g.gain.exponentialRampToValueAtTime(0.25,ac.currentTime+i*0.14+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+i*0.14+0.5);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*0.14);o.stop(ac.currentTime+i*0.14+0.6)})}
+
+// ---------- shoot ----------
+document.getElementById('shoot').addEventListener('click',()=>{audio();shutterSnd();const t=now();
+  const fl=document.getElementById('flash');fl.style.transition='none';fl.style.opacity=1;requestAnimationFrame(()=>{fl.style.transition='opacity .4s';fl.style.opacity=0});
+  const ph=document.getElementById('photo'),pc=ph.getContext('2d');drawView(pc,800,600,t,false);
+  const res=score(t);setTimeout(()=>showResult(res,ph),450)});
+function showResult(res,ph){const st=res.tot>=85?3:res.tot>=65?2:res.tot>=45?1:0;
+  document.getElementById('scNum').textContent=res.tot;document.getElementById('scStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+  document.getElementById('scRate').textContent=['再试试，你可以的！','还不错！','拍得真好！','大师作品！'][st];
+  document.getElementById('scRows').innerHTML=res.rows.map(r=>{const p=r[1]/r[2],cl=p>=0.9?'':p>=0.5?'mid':'low';return'<div class="row"><span class="ok">'+(p>=0.9?'✅':p>=0.5?'🙂':'❌')+'</span><span class="nm">'+r[0]+'</span><span class="bar"><i class="'+cl+'" style="width:'+(p*100)+'%"></i></span><span class="cm">'+r[3]+'</span></div>'}).join('');
+  if(!best[cur]||res.tot>=best[cur]){best[cur]=res.tot;save();try{album[cur]={img:ph.toDataURL('image/jpeg',0.85),sc:res.tot}}catch(e){}}
+  else if(!album[cur]){try{album[cur]={img:ph.toDataURL('image/jpeg',0.85),sc:best[cur]}}catch(e){}}
+  saveAlbum();
+  document.getElementById('best').textContent='最高 '+best[cur];
+  document.getElementById('nextBtn').textContent=cur<LEVELS.length-1?(unlocked(cur+1)?'下一关 →':'要'+LEVELS[cur].need+'分才能过关'):'看相册 📒';
+  openOv('resOv');chime(st)}
+document.getElementById('againBtn').onclick=()=>{closeOv('resOv');const L=LEVELS[cur];cam.r=(Math.random()<.5?-1:1)*(2+(Math.random()*3|0));cam.e=(Math.random()<.5?-1:1);cam.z=1;tLeft=L.time||0;clamp()};
+document.getElementById('nextBtn').onclick=()=>{closeOv('resOv');if(cur<LEVELS.length-1&&!unlocked(cur+1)){startLevel(cur);return}if(cur<LEVELS.length-1)startLevel(cur+1);else{show('home');renderHome();openAlbum()}};
+
+// ---------- overlays / home ----------
+function openOv(id){document.getElementById(id).classList.add('on')}function closeOv(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeOv(b.dataset.close));
+function stars(sc){return sc>=85?3:sc>=65?2:sc>=45?1:0}
+function renderHome(){document.getElementById('lvList').innerHTML=LEVELS.map((L,i)=>{const b=best[i],u=unlocked(i);return'<button class="lv" data-i="'+i+'"'+(u?'':' disabled style="opacity:.45"')+'><span class="em">'+(u?L.em:'🔒')+'</span>第'+CN[i]+'关<br>'+L.name+'<span class="st">'+(b!=null?'★'.repeat(stars(b))+'☆'.repeat(3-stars(b))+' '+b+'分':(u&&L.need?'要'+L.need+'分':''))+'</span></button>'}).join('');
+  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(b.disabled)return;audio();startLevel(+b.dataset.i)})}
+function openAlbum(){let tot=0,n=0;document.getElementById('albumGrid').innerHTML=LEVELS.map((L,i)=>{const a=album[i];if(best[i]!=null){tot+=best[i];n++}
+  return a?'<div class="ph"><img src="'+a.img+'">'+L.name+' · '+a.sc+'分</div>':'<div class="ph empty">'+L.em+'<br>'+L.name+'<br>'+(best[i]!=null?'最高 '+best[i]+'分':'还没拍')+'</div>'}).join('');
+  document.getElementById('albumTotal').textContent='总分：'+tot+' / '+LEVELS.length*100;
+  document.getElementById('albumMsg').textContent=n===LEVELS.length?(tot>=LEVELS.length*80?'🏆 爷爷是摄影大师！':'👍 爷爷拍得真好！'):'拍完十五关，看看你是不是摄影大师！';
+  openOv('albumOv')}
+document.getElementById('startBtn').onclick=()=>{audio();let i=LEVELS.findIndex((L,k)=>unlocked(k)&&(best[k]==null||best[k]<(L.need||0)));startLevel(i<0?0:i)};
+document.getElementById('helpBtn').onclick=()=>openOv('helpOv');
+document.getElementById('albumBtn').onclick=openAlbum;
+document.getElementById('albumHome').onclick=()=>closeOv('albumOv');
+renderHome();
+if(!localStorage.getItem||best[0]==null)setTimeout(()=>openOv('helpOv'),300);
+</script>
+</body>
+</html>

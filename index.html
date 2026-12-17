@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>孩子们的小游戏 · Kids' Games</title>
+<style>
+:root{color-scheme:light;--bg:#ff6b4a;--ink:#2a1a12;--card:#fff8ec;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(circle,#ffd23f 2px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.45) 1.6px,transparent 2px);background-size:80px 80px,56px 56px;background-position:12px 18px,40px 4px}
+header{max-width:1000px;margin:0 auto;padding:32px 16px 8px;color:#fff;text-align:center}
+h1{margin:0;font-size:clamp(34px,9vw,52px);line-height:1.05;text-shadow:0 4px 0 #b8391f}
+header p{margin:10px auto 0;max-width:560px;font-size:17px;color:#fff3e6}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+a.g{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px 16px;border-radius:20px;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 6px 0 #b8391f;transition:transform .15s}
+a.g:hover,a.g:focus-visible{transform:translateY(-3px)}a.g:active{transform:translateY(2px);box-shadow:0 3px 0 #b8391f}
+a.g:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.i{grid-row:span 3;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:36px;background:var(--c)}
+.g b{font-size:20px;line-height:1.2}
+.g em{font-style:normal;font-size:14px;color:#8a6a55;line-height:1.2}
+.g span.d{font-size:15px;color:#4a3426;line-height:1.35}
+footer{max-width:640px;margin:0 auto;padding:18px 16px 36px;color:#fff;text-align:center;font-size:15px}
+footer .tip{background:rgba(0,0,0,.18);border-radius:16px;padding:10px 14px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>孩子们的小游戏</h1>
+<p>我们家孩子在加拿大设计的游戏，点一个就能玩！<br>Games our kids designed. Tap one to play!</p>
+</header>
+<main id="list"></main>
+<footer>
+<div class="tip">微信里打不开？点右上角 “···”，选“在浏览器打开”。<br>Won't open in WeChat? Tap “···” and choose “Open in browser”.</div>
+<div>游戏进度只保存在你自己的手机里 · Progress is saved on your own phone</div>
+</footer>
+<script>
+{
+const G=[
+ ['frog','🐸','#c6f0b8','青蛙跳跳','Last Frog Standing','跳过别的棋子，最后只留下一只青蛙。七个世界的益智游戏。'],
+ ['draw-it','🎨','#ffd0dd','你画我猜','Draw it!','主持人出题，你来画，小评委猜猜你画的是什么并打分。'],
+ ['photo','📷','#cfe8ff','好角度！爷爷的摄影课','Good Angle!','移动、放大、摆正相机，拍出最美的照片，看看能得几分。'],
+ ['chef-rush','🌭','#ffe2a8','厨师大作战','Chef Rush','热狗、三明治、汉堡，赶在客人等不及之前做好上菜。'],
+ ['bao-rush','🥟','#f3dcc2','包子大厨','Bao Rush!','小包子大厨的厨房：限时做菜模式，还有30关厨房解谜。'],
+ ['puzzle','🧩','#e3d6ff','拼图与画画','Solve it! Design it!','20关越来越难的拼图，还能把自己画的画变成拼图。'],
+ ['salon','💇','#ffd6f0','美发沙龙','Avalon Salon Spa','当一天发型师：洗、剪、染、卷，做出客人想要的发型。'],
+ ['showtime','🎭','#ffe7b3','小导演','Showtime Maker','选演员、写台词、定心情，导演你自己的小剧场。'],
+ ['principal-dad','👨‍💼','#d8f3ef','校长爸爸','Principal Dad','当全世界最严格的校长，用搞笑的理由抓调皮的学生。'],
+ ['bracket-quest','🧮','#fff0a8','括号大冒险','Bracket Quest','八年级数学闯关：练习乘法分配律，每关都有讲解。']
+];
+const t=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+document.getElementById('list').innerHTML=G.map(([p,e,c,z,n,d])=>`<a class="g" href="${p}/"><span class="i" style="--c:${c}">${e}</span><b>${t(z)}</b><em>${t(n)}</em><span class="d">${t(d)}</span></a>`).join('');
+}
+</script>
+</body>
+</html>

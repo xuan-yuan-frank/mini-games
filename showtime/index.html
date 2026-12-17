@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Showtime Maker</title>
+<meta name="claude:search" content="Showtime Maker, a kids' director game. You make your own little show: pick the actors, then build scenes by choosing what each one says and how they feel, like happy, sad, mad, scared or sleepy. Then watch your show play out, directed by you. Like a pretend theater or puppet-show maker.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1a0b2e;font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;color:#fff;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+#app{position:relative;max-width:560px;margin:0 auto;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#4b1c6e 0%,#1a0b2e 70%)}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:12px}
+.scr.on{display:flex}
+h1{font-size:40px;margin:14px 0 2px;color:#ffd84a;text-shadow:0 4px 0 #b3261e,0 0 24px #ffb300;text-align:center}
+h3{margin:14px 0 6px;color:#ffd84a;font-size:20px}
+.sub{text-align:center;opacity:.9;margin:2px 0 10px}
+.btn{border:0;border-radius:16px;padding:12px 18px;font-size:19px;font-weight:bold;color:#3a1600;background:linear-gradient(#ffe46b,#ffb300);box-shadow:0 4px 0 #b36b00;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b36b00}
+.pink{background:linear-gradient(#ff9ad5,#ff4fa8);color:#fff;box-shadow:0 4px 0 #a3125e}
+.blue{background:linear-gradient(#8fd8ff,#3aa0ff);color:#fff;box-shadow:0 4px 0 #1b5fa8}
+.green{background:linear-gradient(#8dffb8,#1fbf5f);color:#073;box-shadow:0 4px 0 #0e6b33}
+.gray{background:linear-gradient(#ddd,#aaa);color:#333;box-shadow:0 4px 0 #666}
+.red{background:linear-gradient(#ff8a8a,#e02b2b);color:#fff;box-shadow:0 4px 0 #861010}
+.sm{font-size:15px;padding:8px 12px;border-radius:12px}
+input[type=text]{font-family:inherit;font-size:18px;padding:9px 12px;border-radius:12px;border:3px solid #6c3a99;background:#2b1247;color:#fff;outline:none;min-width:0}
+input[type=text]:focus{border-color:#ffd84a}
+.center{display:flex;flex-direction:column;align-items:center}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card{background:#2b1247;border:3px solid #6c3a99;border-radius:16px;padding:10px;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#3b1a5e;border:2px solid #8d55c4;border-radius:14px;padding:6px 10px;font-size:17px;color:#fff}
+.chip .e{font-size:26px}
+.ebtn{font-size:28px;background:#3b1a5e;border:2px solid #8d55c4;border-radius:12px;width:50px;height:46px;padding:0;color:#fff;flex:none}
+.step{display:flex;gap:6px;align-items:center;margin:6px 0}
+.step input{flex:1}
+.fxrow{background:#1f3b5e;border-color:#3aa0ff}
+.tag{font-size:13px;opacity:.8}
+.showItem{display:flex;align-items:center;gap:8px}
+.showItem .t{flex:1;font-size:19px;font-weight:bold}
+.hint{background:#14402a;border:2px dashed #5dff9c;border-radius:12px;padding:8px 10px;font-size:16px;margin:6px 0}
+#sheet{position:absolute;inset:0;background:rgba(5,0,15,.7);display:none;z-index:40;align-items:flex-end}
+#sheet.on{display:flex}
+#sheetBox{width:100%;max-height:85%;overflow-y:auto;background:#2b1247;border-top:4px solid #ffd84a;border-radius:22px 22px 0 0;padding:14px}
+#sheetBox h3{margin-top:0}
+#sheetBox h3+.pgrid,#sheetBox .pgrid{margin-bottom:8px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pgrid button{background:#3b1a5e;border:2px solid #8d55c4;border-radius:14px;color:#fff;padding:8px 2px;font-size:13px}
+.pgrid button .e{display:block;font-size:34px;line-height:1.15}
+.pgrid button.sel{border-color:#ffd84a;background:#5c2a8a;box-shadow:0 0 0 2px #ffd84a}
+#toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#ffd84a;color:#3a1600;font-weight:bold;padding:10px 16px;border-radius:14px;z-index:60;display:none;text-align:center;max-width:90%}
+#playScr{padding:0;background:#000}
+#stage{position:relative;flex:1;overflow:hidden;min-height:300px}
+#bg{position:absolute;inset:0}
+#props{position:absolute;inset:0}
+#props span{position:absolute;transform:translate(-50%,-50%);line-height:1}
+#floorP{position:absolute;left:0;right:0;bottom:0;height:16%}
+#cast{position:absolute;inset:0}
+.actor{position:absolute;bottom:13%;transform:translateX(-50%);text-align:center;transition:left .8s,opacity .5s,filter .3s;z-index:3}
+.actor .ae{display:block;font-size:84px;line-height:1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
+.actor .an{display:inline-block;font-size:14px;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:8px;margin-top:2px}
+.actor .am{position:absolute;top:-16px;right:-12px;font-size:30px}
+.actor.dim{filter:brightness(.6)}
+.actor .mw{display:block;transition:filter .3s}
+.actor .am{font-size:38px;z-index:2}
+.actor.m-sad .mw{filter:saturate(.5) drop-shadow(0 0 10px #5aa0ff)}
+.actor.m-angry .mw{filter:drop-shadow(0 0 14px #ff2020) saturate(1.4)}
+.actor.m-scared .mw{filter:brightness(1.15) saturate(.4) drop-shadow(0 0 8px #9be7ff)}
+.actor.m-love .mw{filter:drop-shadow(0 0 14px #ff5fa8)}
+.actor.m-shy .mw{filter:drop-shadow(0 0 12px #ffb3d1)}
+.actor.m-happy .mw{filter:drop-shadow(0 0 12px #ffd84a)}
+.actor.m-cool .mw{filter:drop-shadow(0 0 12px #00e0c0)}
+.actor.m-sleepy .mw{filter:brightness(.85) drop-shadow(0 0 8px #b39ddb)}
+.actor.talk.m-happy .mw{animation:fHappy .3s infinite alternate}
+@keyframes fHappy{to{transform:translateY(-14px) scale(1.05)}}
+.actor.talk.m-sad .mw{animation:fSad 1.2s infinite alternate;transform-origin:50% 100%}
+@keyframes fSad{from{transform:rotate(-6deg) translateY(6px) scaleY(.92)}to{transform:rotate(6deg) translateY(8px) scaleY(.9)}}
+.actor.talk.m-angry .mw{animation:fAngry .08s infinite alternate}
+@keyframes fAngry{from{transform:translateX(-5px) scale(1.12)}to{transform:translateX(5px) scale(1.15)}}
+.actor.talk.m-scared .mw{animation:fScared .06s infinite alternate}
+@keyframes fScared{from{transform:translate(-3px,1px) scale(.92)}to{transform:translate(3px,-1px) scale(.9)}}
+.actor.talk.m-sleepy .mw{animation:fSleepy 1.4s infinite alternate;transform-origin:50% 100%}
+@keyframes fSleepy{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.actor.talk.m-surprised .mw{animation:fSurp .5s 1 forwards}
+@keyframes fSurp{0%{transform:scale(1)}40%{transform:scale(1.4) translateY(-20px)}100%{transform:scale(1.2) translateY(-6px)}}
+.actor.talk.m-silly .mw{animation:fSilly .35s infinite alternate}
+@keyframes fSilly{from{transform:rotate(-18deg) skewX(10deg)}to{transform:rotate(18deg) skewX(-10deg)}}
+.actor.talk.m-love .mw{animation:fLove .5s infinite alternate}
+@keyframes fLove{to{transform:scale(1.15)}}
+.actor.talk.m-shy .mw{animation:fShy 1s infinite alternate;transform-origin:50% 100%}
+@keyframes fShy{from{transform:scale(.85) rotate(8deg)}to{transform:scale(.82) rotate(14deg)}}
+.actor.talk.m-cool .mw{animation:fCool .6s infinite alternate;transform-origin:50% 100%}
+@keyframes fCool{from{transform:rotate(-4deg)}to{transform:rotate(-10deg) translateX(-4px)}}
+.actor.talk.m-whisper .mw{animation:fWh .8s infinite alternate;transform-origin:50% 100%}
+@keyframes fWh{from{transform:rotate(10deg) scale(.95)}to{transform:rotate(14deg) scale(.93)}}
+#bubble{border:4px solid #fff}
+.actor.talk{animation:talk .35s infinite alternate}
+@keyframes talk{from{margin-bottom:0}to{margin-bottom:6px}}
+.actor.gone{opacity:0}
+.actor .ae.jump{animation:jump .5s 3}
+@keyframes jump{50%{transform:translateY(-70px)}}
+.actor .ae.spin{animation:spin .7s 2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.actor .ae.shake{animation:shake .12s 14 alternate}
+@keyframes shake{0%{transform:translateX(-8px)}100%{transform:translateX(8px)}}
+.actor .ae.dance{animation:dance .4s 6 alternate}
+@keyframes dance{0%{transform:rotate(-18deg) translateY(0)}100%{transform:rotate(18deg) translateY(-18px)}}
+.actor .ae.bow{animation:bow 1.2s 1}
+@keyframes bow{50%{transform:rotate(35deg) translateY(10px)}}
+.actor .ae.grow{transform:scale(1.7);transition:transform .5s}
+.actor .ae.tiny{transform:scale(.5);transition:transform .5s}
+.actor .ae.sleep{transform:rotate(-80deg) translateX(-20px);transition:transform .6s}
+.actor .zz{position:absolute;top:-20px;left:60%;font-size:28px;animation:zz 1.6s infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px)}50%{opacity:1}100%{opacity:0;transform:translate(20px,-30px)}}
+#bubble{position:absolute;top:28px;left:4%;right:4%;background:#fff;color:#2a1040;border-radius:20px;padding:10px 14px;font-size:21px;font-weight:bold;z-index:6;display:none;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#bubble .who{font-size:14px;color:#8d55c4;display:block}
+.curtain{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#b3121f 0 18px,#8a0c17 18px 36px);transition:transform 1s ease-in-out;z-index:20;box-shadow:0 0 20px #000}
+.curtain.l{left:0;transform:translateX(-92%)}
+.curtain.r{right:0;transform:translateX(92%)}
+#stage.closed .curtain{transform:translateX(0)}
+#valance{position:absolute;top:0;left:0;right:0;height:22px;background:repeating-linear-gradient(90deg,#d4202f 0 24px,#a01522 24px 48px);border-bottom:4px solid #ffd84a;z-index:21;border-radius:0 0 40% 40%/0 0 100% 100%}
+#big{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:40px;font-weight:bold;color:#ffd84a;text-shadow:0 4px 0 #b3261e,0 0 18px #000;z-index:25;display:none;padding:0 10px}
+#big.go{display:block;animation:popin .6s}
+@keyframes popin{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+#weather{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.drop{position:absolute;top:-30px;width:2px;height:22px;background:rgba(180,210,255,.8);animation:fall linear infinite}
+.flake{position:absolute;top:-30px;color:#fff;font-size:18px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(120vh)}}
+.spark{position:absolute;font-size:22px;animation:tw 1.2s infinite alternate}
+@keyframes tw{from{opacity:.1;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
+#night{position:absolute;inset:0;background:#000030;opacity:0;z-index:7;pointer-events:none;transition:opacity 1s}
+#aud{display:flex;justify-content:space-around;background:#12061f;font-size:28px;padding:2px 0}
+#aud span{display:inline-block}
+#aud span.hop{animation:hop .3s infinite alternate}
+@keyframes hop{to{transform:translateY(-8px)}}
+#pbar{display:flex;justify-content:space-between;align-items:center;background:#0e0519;padding:6px 8px}
+#pbar .t{font-size:15px;opacity:.85;text-align:center;flex:1;padding:0 6px}
+#fly{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.fl{position:absolute;font-size:32px;animation:fly 2s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+</style>
+</head>
+<body>
+<script>
+window.I18N_CFG={key:'studio-lang',src:'en',pos:'top:8px;right:8px',
+showWhen:function(){var h=document.getElementById('homeScr');return h&&h.classList.contains('on');},
+D:{
+"🏆 Director challenges":["🏆 导演挑战","🏆 Défis de réalisatrice"],"Save a show that has:":["保存一个有这些的节目：","Enregistre un spectacle qui a :"],"You finished all 20 challenges! You are a SUPER DIRECTOR!":["20个挑战全部完成！你是超级导演！","Tu as fini les 20 défis ! Tu es une SUPER RÉALISATRICE !"],
+"Showtime Maker":["演出制作器","Fabrique de spectacles"],"🎬 Showtime Maker":["🎬 演出制作器","🎬 Fabrique de spectacles"],
+"Star Show Studio":["明星演出工作室","Studio Star Show"],
+"You are the director!":["你是导演！","C'est toi le metteur en scène !"],
+"Make your very own show.":["制作你自己的演出。","Crée ton propre spectacle."],
+"Director:":["导演：","Metteur en scène :"],
+"Make a new show":["做一个新演出","Créer un nouveau spectacle"],
+"Watch an example show":["看一个示范演出","Voir un spectacle d'exemple"],
+"My shows":["我的演出","Mes spectacles"],
+"Play":["播放","Jouer"],"Save my show":["保存我的演出","Enregistrer mon spectacle"],
+"Your actors":["你的演员","Tes acteurs"],"Add a scene":["添加一幕","Ajouter une scène"],
+"Play my show!":["播放我的演出！","Jouer mon spectacle !"],"Save":["保存","Enregistrer"],"Stop":["停止","Stop"],
+"Next ⏭":["下一个 ⏭","Suivant ⏭"],"Clap again":["再鼓掌","Applaudir encore"],"Watch again":["再看一遍","Revoir"],"Edit show":["编辑演出","Modifier le spectacle"],
+"Your name":["你的名字","Ton prénom"],"Name your show!":["给你的演出起个名字！","Donne un nom à ton spectacle !"],
+"Princess":["公主","Princesse"],"Prince":["王子","Prince"],"Fairy":["仙女","Fée"],"Wizard":["巫师","Magicien"],"Superhero":["超级英雄","Super-héros"],"Mermaid":["美人鱼","Sirène"],
+"Girl":["女孩","Fille"],"Boy":["男孩","Garçon"],"Grandma":["奶奶","Mamie"],"Chef":["厨师","Chef"],"Astronaut":["宇航员","Astronaute"],"Vampire":["吸血鬼","Vampire"],
+"Robot":["机器人","Robot"],"Alien":["外星人","Extraterrestre"],"Ghost":["幽灵","Fantôme"],"Unicorn":["独角兽","Licorne"],"Dragon":["龙","Dragon"],"Dino":["恐龙","Dino"],
+"Bear":["熊","Ours"],"Parrot":["鹦鹉","Perroquet"],"Cat":["猫","Chat"],"Dog":["狗","Chien"],"Bunny":["兔子","Lapin"],"Frog":["青蛙","Grenouille"],
+"Stage":["舞台","Scène"],"Castle":["城堡","Château"],"Bedroom":["卧室","Chambre"],"Forest":["森林","Forêt"],"Beach":["海滩","Plage"],"Under the Sea":["海底","Sous la mer"],
+"Space":["太空","Espace"],"Spooky House":["鬼屋","Maison hantée"],"City":["城市","Ville"],"School":["学校","École"],"Kitchen":["厨房","Cuisine"],"Snowy Hill":["雪山","Colline enneigée"],
+"No mood":["没有心情","Pas d'humeur"],"Happy":["开心","Content"],"Sad":["难过","Triste"],"Angry":["生气","En colère"],"Scared":["害怕","Peur"],"Sleepy":["困了","Fatigué"],
+"Surprised":["惊讶","Surpris"],"Silly":["搞笑","Rigolo"],"Love":["喜爱","Amour"],"Shy":["害羞","Timide"],"Cool":["酷","Cool"],"Whisper":["悄悄话","Chuchoter"],
+"Stand":["站着","Debout"],"Jump":["跳","Sauter"],"Spin":["转圈","Tourner"],"Shake":["发抖","Trembler"],"Dance":["跳舞","Danser"],"Bow":["鞠躬","Saluer"],
+"Grow big":["变大","Grandir"],"Get tiny":["变小","Rapetisser"],"Fall asleep":["睡着","S'endormir"],"Leave":["离开","Partir"],"Go left":["往左走","Aller à gauche"],"Go right":["往右走","Aller à droite"],
+"Clapping":["鼓掌","Applaudissements"],"Laughing":["笑声","Rires"],"Ooooh!":["哇哦！","Ooooh !"],"Thunder":["打雷","Tonnerre"],"Rain":["下雨","Pluie"],"Snow":["下雪","Neige"],
+"Magic":["魔法","Magie"],"Night time":["夜晚","La nuit"],"Day time":["白天","Le jour"],"Drum roll":["鼓声","Roulement de tambour"],"Boing":["嘣","Boing"],"Ding!":["叮！","Ding !"],
+"Snoring":["打呼噜","Ronflements"],"Stop weather":["停止天气","Arrêter la météo"],"Hearts":["爱心","Cœurs"],"Wait a bit":["等一下","Attendre un peu"],
+"Hello everyone!":["大家好！","Bonjour tout le monde !"],"What is that?":["那是什么？","C'est quoi, ça ?"],"Let's go on an adventure!":["我们去冒险吧！","Partons à l'aventure !"],
+"I have a secret...":["我有一个秘密……","J'ai un secret..."],"Follow me!":["跟我来！","Suivez-moi !"],"Oh no!":["哦不！","Oh non !"],
+"This is the best day ever!":["今天是最棒的一天！","C'est le plus beau jour de ma vie !"],"Who are you?":["你是谁？","Qui es-tu ?"],
+"Yay! I'm so happy!":["耶！我好开心！","Youpi ! Je suis trop content !"],"Let's have a party!":["我们开派对吧！","Faisons la fête !"],"I love you all!":["我爱你们大家！","Je vous aime tous !"],
+"Oh no... I lost my teddy.":["哦不……我的小熊不见了。","Oh non... j'ai perdu mon nounours."],"Nobody wants to play with me.":["没有人想和我玩。","Personne ne veut jouer avec moi."],
+"My ice cream fell down...":["我的冰淇淋掉了……","Ma glace est tombée..."],"Hey! That's MINE!":["喂！那是我的！","Hé ! C'est À MOI !"],"Stop doing that!":["别那样做了！","Arrête de faire ça !"],
+"I am SO mad right now!":["我现在超级生气！","Je suis TROP fâché !"],"W-what was that noise?":["那、那是什么声音？","C-c'était quoi, ce bruit ?"],"Is someone there?":["有人在吗？","Il y a quelqu'un ?"],
+"Help! A monster!":["救命！有怪兽！","Au secours ! Un monstre !"],"Yawn... I'm so sleepy...":["哈欠……我好困……","Bâillement... j'ai trop sommeil..."],
+"Just five more minutes...":["再睡五分钟……","Encore cinq minutes..."],"Good night, everyone. Zzz...":["大家晚安。呼呼……","Bonne nuit, tout le monde. Zzz..."],
+"WOW! Look at that!":["哇！快看那个！","WOUAH ! Regarde ça !"],"No way!":["不会吧！","Pas possible !"],"You can talk?!":["你会说话？！","Tu sais parler ?!"],
+"I'm a banana! Ha ha!":["我是一根香蕉！哈哈！","Je suis une banane ! Ha ha !"],"Boop! Got your nose!":["啵！抓到你的鼻子了！","Bip ! Je t'ai pris le nez !"],
+"Let's dance like chickens!":["我们像小鸡一样跳舞吧！","Dansons comme des poulets !"],"You are my best friend!":["你是我最好的朋友！","Tu es mon meilleur ami !"],
+"I'll always help you.":["我会一直帮你。","Je t'aiderai toujours."],"Aww, you're so cute!":["哇，你好可爱！","Ooh, tu es trop mignon !"],"Um... hi...":["嗯……你好……","Euh... salut..."],
+"Can I play too?":["我也能一起玩吗？","Je peux jouer aussi ?"],"I made this for you...":["这是我给你做的……","Je t'ai fait ça..."],"No problem. I got this.":["没问题。交给我。","Pas de souci. Je gère."],
+"Watch this!":["看我的！","Regarde ça !"],"Too easy!":["太简单了！","Trop facile !"],"Shhh... they're sleeping.":["嘘……他们在睡觉。","Chut... ils dorment."],"Tiptoe, tiptoe...":["踮脚，踮脚……","Sur la pointe des pieds..."],
+"The Princess Who Could Not Sleep":["睡不着的公主","La princesse qui ne pouvait pas dormir"],
+"Yawn... time for bed. Good night!":["哈欠……该睡觉了。晚安！","Bâillement... au lit. Bonne nuit !"],
+"Good night? NO WAY! Let's talk! Talk talk talk!":["晚安？才不要！我们聊天吧！聊聊聊！","Bonne nuit ? PAS QUESTION ! On discute ! Bla bla bla !"],
+"Parrot, shhh! I can't sleep!":["鹦鹉，嘘！我睡不着！","Perroquet, chut ! Je n'arrive pas à dormir !"],
+"Don't worry. I know a sleepy trick.":["别担心。我知道一个让人犯困的妙招。","Ne t'inquiète pas. Je connais une astuce pour dormir."],
+"Come with me to the magic forest.":["跟我去魔法森林吧。","Viens avec moi dans la forêt magique."],
+"WOW! The trees are glowing!":["哇！树在发光！","WOUAH ! Les arbres brillent !"],
+"Psst... the trees sing lullabies.":["嘘……树会唱摇篮曲。","Psst... les arbres chantent des berceuses."],
+"Zzzz...":["呼呼……","Zzzz..."],"Oops. The bear fell asleep first!":["哎呀。熊先睡着了！","Oups. L'ours s'est endormi le premier !"],
+"Good morning! I slept SO well!":["早上好！我睡得超级好！","Bonjour ! J'ai SI bien dormi !"],
+"Great! Now can we talk? Talk talk talk!":["太好了！现在可以聊天了吗？聊聊聊！","Super ! Maintenant on discute ? Bla bla bla !"],
+"Okay, okay! You win, Parrot!":["好啦好啦！你赢了，鹦鹉！","D'accord, d'accord ! Tu as gagné, Perroquet !"],
+"Oops! Not enough room to save. Delete some voice recordings.":["哎呀！空间不够保存。删掉一些录音吧。","Oups ! Pas assez de place. Supprime des enregistrements de voix."],
+"Write at least one line first! 💬":["先至少写一句台词！💬","Écris au moins une réplique d'abord ! 💬"],
+"My Show":["我的演出","Mon spectacle"],
+"💾 Saved! Your show is in My shows.":["💾 保存好了！你的演出在“我的演出”里。","💾 Enregistré ! Ton spectacle est dans Mes spectacles."],
+"a Super Star":["一位超级明星","une Super Star"],
+"My unfinished show":["我没做完的演出","Mon spectacle pas fini"],
+"Not saved yet · kept for you":["还没保存 · 帮你留着","Pas encore enregistré · gardé pour toi"],
+"Continue":["继续","Continuer"],"Sure?":["确定吗？","Sûr ?"],
+"No saved shows yet. Make one and tap 💾 Save!":["还没有保存的演出。做一个然后点 💾 保存！","Aucun spectacle enregistré. Crées-en un et touche 💾 Enregistrer !"],
+"You have an unfinished show! Tap ✏️ Continue, or tap again to start a new one.":["你有一个没做完的演出！点 ✏️ 继续，或者再点一次开始新的。","Tu as un spectacle pas fini ! Touche ✏️ Continuer, ou touche encore pour en commencer un nouveau."],
+"Not saved yet! Tap 💾 Save, or tap ◀ again to leave.":["还没保存！点 💾 保存，或者再点 ◀ 离开。","Pas encore enregistré ! Touche 💾 Enregistrer, ou touche ◀ encore pour partir."],
+"Done ✔":["完成 ✔","Fini ✔"],"Add actor":["添加演员","Ajouter un acteur"],
+"👉 First, pick your actors! Tap":["👉 先选你的演员！点","👉 D'abord, choisis tes acteurs ! Touche"],
+"No lines yet. Tap 💬 ＋ Line to write what your actors say!":["还没有台词。点 💬 ＋台词，写下演员要说的话！","Pas encore de répliques. Touche 💬 ＋ Réplique pour écrire ce que disent tes acteurs !"],
+"💬 ＋ Line":["💬 ＋台词","💬 ＋ Réplique"],"Pick an actor first! ⭐":["先选一个演员！⭐","Choisis d'abord un acteur ! ⭐"],"✨ ＋ Effect":["✨ ＋效果","✨ ＋ Effet"],
+"Who says it? Tap to change":["谁说的？点一下换人","Qui le dit ? Touche pour changer"],
+"Where is this scene? 🗺️":["这一幕在哪里？🗺️","Où se passe cette scène ? 🗺️"],"Pick an effect ✨":["选一个效果 ✨","Choisis un effet ✨"],
+"Who is in your show? ⭐":["谁在你的演出里？⭐","Qui joue dans ton spectacle ? ⭐"],"Tap to add. You can add up to 6!":["点一下添加。最多可以加6个！","Touche pour ajouter. Jusqu'à 6 !"],
+"6 actors is the most!":["最多只能有6个演员！","6 acteurs maximum !"],"Actor":["演员","Acteur"],"Voice:":["声音：","Voix :"],"Name:":["名字：","Nom :"],
+"🐘 Low":["🐘 低","🐘 Grave"],"🙂 Middle":["🙂 中","🙂 Moyen"],"🐭 High":["🐭 高","🐭 Aigu"],"Costume:":["服装：","Costume :"],
+"🗑 Remove from show":["🗑 从演出中移除","🗑 Retirer du spectacle"],"What do they say?":["他们说什么？","Qu'est-ce qu'il dit ?"],
+"💡 Give me an idea":["💡 给我一个点子","💡 Donne-moi une idée"],"🔊 Hear it":["🔊 听一听","🔊 Écouter"],
+"How do they feel?":["他们感觉怎么样？","Comment il se sent ?"],"What do they do?":["他们做什么？","Qu'est-ce qu'il fait ?"],
+"🎤 Use your own voice":["🎤 用你自己的声音","🎤 Utilise ta propre voix"],
+"Record yourself saying the line! The actor will talk with your voice.":["录下你说这句台词！演员会用你的声音说话。","Enregistre-toi en disant la réplique ! L'acteur parlera avec ta voix."],
+"⏹ Stop":["⏹ 停止","⏹ Stop"],"⏺ Record":["⏺ 录音","⏺ Enregistrer"],"🗑 Voice":["🗑 删除录音","🗑 Voix"],
+"This device can't record. The actor will talk by itself!":["这个设备不能录音。演员会自己说话！","Cet appareil ne peut pas enregistrer. L'acteur parlera tout seul !"],
+"Voice saved! 🎤":["录音保存了！🎤","Voix enregistrée ! 🎤"],"Recording... say your line!":["正在录音……说出你的台词！","Enregistrement... dis ta réplique !"],
+"The mic didn't turn on. The actor will talk by itself!":["麦克风没打开。演员会自己说话！","Le micro ne s'est pas allumé. L'acteur parlera tout seul !"],
+"Add some lines first! 💬":["先加一些台词！💬","Ajoute d'abord des répliques ! 💬"],
+"THE END 🌟":["剧终 🌟","FIN 🌟"],"Delete":["删除","Supprimer"],"Edit":["编辑","Modifier"],"Example":["示范","Exemple"],"here":["这里","là"]
+},
+P:[
+["{0n} actors",["{0}个演员","{0} acteurs"]],["{0n} lines",["{0}句台词","{0} répliques"]],["{0n} scenes",["{0}场戏","{0} scènes"]],["{0n} different places",["{0}个不同的地方","{0} lieux différents"]],["{0n} different moods",["{0}种不同的心情","{0} humeurs différentes"]],["{0n} effects",["{0}个特效","{0} effets"]],["{0n} moves",["{0}个动作","{0} mouvements"]],["every actor talks {0n}+ times",["每个演员至少说{0}次","chaque acteur parle {0} fois ou plus"]],
+["Challenge {0n} of {1n}",["挑战 {0} / {1}","Défi {0} sur {1}"]],["🏆 Challenge {0n} done!",["🏆 挑战{0}完成！","🏆 Défi {0} réussi !"]],["Challenge {0n}: still need {1}",["挑战{0}：还需要 {1}","Défi {0} : il manque encore {1}"]],
+["{0n} scenes · {1n} actors",["{0}幕 · {1}个演员","{0} scènes · {1} acteurs"]],
+["{0n} scene · {1n} actors",["{0}幕 · {1}个演员","{0} scène · {1} acteurs"]],
+["{0n} scenes · {1n} actor",["{0}幕 · {1}个演员","{0} scènes · {1} acteur"]],
+["{0n} scene · {1n} actor",["{0}幕 · {1}个演员","{0} scène · {1} acteur"]],
+["🎬 Scene {0n}",["🎬 第{0}幕","🎬 Scène {0}"]],["Scene {0n}",["第{0}幕","Scène {0}"]],
+["{0} joined the show!",["{0} 加入了演出！","{0} rejoint le spectacle !"]],
+["Hi! I'm {0}!",["你好！我是{0}！","Salut ! Je suis {0} !"]],
+["{0}'s line",["{0}的台词","Réplique de {0}"]],
+["{0} says...",["{0}说……","{0} dit..."]],
+["a show by {0}",["{0}的作品","un spectacle de {0}"]],
+["Directed by {0}",["导演：{0}","Mis en scène par {0}"]]
+]};
+
+</script>
+<script>
+/* ==== Language picker (English / 中文 / Français) ==== */
+(function(){
+var C=window.I18N_CFG||{};
+var LANGS=[['en','English','EN'],['zh','中文','中'],['fr','Français','FR']];
+var SPEECH={en:'en-US',zh:'zh-CN',fr:'fr-FR'};
+var src=C.src||'en',L=C.def||src;
+try{var q=(location.search.match(/[?&]lang=(en|zh|fr)/)||[])[1];var s=q||localStorage.getItem(C.key);if(s&&LANGS.some(function(x){return x[0]===s}))L=s;}catch(e){}
+var cols=C.cols||LANGS.map(function(x){return x[0]}).filter(function(x){return x!==src});
+var ci=cols.indexOf(L),on=L!==src&&ci>=0;
+var map=new Map(),lmap=new Map(),pats=[],cache=new Map(),miss=new Set();
+var dbg=/i18ndebug/.test(location.search);
+function norm(s){return s.replace(/\s+/g,' ').trim();}
+function addDict(D){for(var k in D){map.set(norm(k),D[k]);lmap.set(norm(k).toLowerCase(),D[k]);}}
+function addPats(P){(P||[]).forEach(function(p){var parts=p[0].split(/(\{\dn?\})/),re='^',ids=[];parts.forEach(function(x){var m=x.match(/^\{(\d)(n?)\}$/);if(m){re+=m[2]?'([-+]?[\\d.,:/]+)':'([\\s\\S]+?)';ids.push(+m[1]);}else re+=x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');});pats.push({re:new RegExp(re+'$','i'),ids:ids,v:p[1],lit:p[0].replace(/\{\dn?\}/g,'')});});}
+addDict(C.D||{});addPats(C.P);
+var EDGE=/^([\s\d\p{Extended_Pictographic}\p{S}\p{P}‍️⃣]*)([\s\S]*?)([\s\d\p{Extended_Pictographic}\p{S}\p{P}‍️⃣]*)$/u;
+var HAS=src==='zh'?/[一-鿿]/:/[A-Za-zÀ-ÿ]{2}/;
+function pick(v){var r=v[ci];return r==null?null:r;}
+function look(core,deep){
+  var n=norm(core),v=map.get(n)||lmap.get(n.toLowerCase());if(v)return pick(v);
+  for(var i=0;i<pats.length;i++){var m=core.match(pats[i].re);if(m){var t=pick(pats[i].v);if(t==null)continue;var a=[],ch=false;pats[i].ids.forEach(function(id,j){a[id]=tr(m[j+1]);if(a[id]!==m[j+1])ch=true;});if(!ch&&!/[A-Za-zÀ-ÿ\u4e00-\u9fff]/.test(pats[i].lit))continue;return t.replace(/\{(\d)\}/g,function(_,d){return a[+d]!=null?a[+d]:'';});}}
+  if(!deep){var e=core.match(EDGE);if(e&&e[2]&&e[2]!==core){var r,a=e[1].length,tl=e[3].length;for(var k=0;k<=tl;k++){var c=core.slice(a,core.length-k);if(!c||c===core)continue;r=look(c,true);if(r!=null)return e[1]+r+core.slice(core.length-k);}}}
+  return null;
+}
+var outs=null;function isOut(x){if(!outs){outs=[];map.forEach(function(v){if(v[ci])outs.push(v[ci]);});pats.forEach(function(p){if(p.v[ci])outs.push(p.v[ci].replace(/\{\d\}/g,''));});outs=outs.join('\n');}return outs.indexOf(x)>=0||outs.indexOf(x.split(' ').slice(-2).join(' '))>=0&&x.split(' ').length<4;}
+function tr(s){
+  if(!on||typeof s!=='string'||!s)return s;
+  if(cache.has(s))return cache.get(s);
+  var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),r=s;
+  if(m[2]){var t=look(m[2]);if(t!=null)r=m[1]+t+m[3];else if(HAS.test(m[2])&&!(L==='zh'&&/[\u4e00-\u9fff]/.test(m[2]))&&!isOut(m[2])){miss.add(m[2]);}}
+  if(cache.size<5000)cache.set(s,r);return r;
+}
+window.I18N={lang:L,src:src,on:on,tr:tr,miss:miss,add:function(D,P){addDict(D||{});addPats(P);cache.clear();outs=null;},
+  cjk:function(t){return /[\u3000-\u9fff\uff00-\uffef]/.test(t);},
+  t:function(en,zh,fr){return L==='zh'?zh:L==='fr'?fr:en;}};
+try{document.documentElement.lang=L==='zh'?'zh-CN':L;}catch(e){}
+/* picker */
+function picker(){
+  var cur=LANGS.filter(function(x){return x[0]===L})[0];
+  var st=document.createElement('style');
+  st.textContent='#i18nBox{position:fixed;z-index:2147483000;font:600 14px system-ui,sans-serif;'+(C.pos||'top:8px;left:8px')+'}'+
+  '#i18nBox>button{all:unset;cursor:pointer;background:rgba(255,255,255,.92);color:#222;border-radius:999px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 14px system-ui,sans-serif;line-height:1}'+
+  '#i18nMenu{display:none;position:absolute;'+(C.menuUp?'bottom:36px;':'top:36px;')+(/right/.test(C.pos||'')?'right:0;':'left:0;')+'background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:6px;min-width:130px}'+
+  '#i18nMenu button{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;color:#222;padding:10px 12px;border-radius:10px;font:600 16px system-ui,sans-serif}'+
+  '#i18nMenu button.on{background:#ffe08a}#i18nBox.open #i18nMenu{display:block}';
+  document.head.appendChild(st);
+  var b=document.createElement('div');b.id='i18nBox';b.setAttribute('data-noi18n','1');
+  b.innerHTML='<button type="button" aria-label="Language">🌐 '+cur[2]+'</button><div id="i18nMenu">'+LANGS.map(function(x){return '<button type="button" data-l="'+x[0]+'" class="'+(x[0]===L?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  ['pointerdown','touchstart','mousedown','keydown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});
+  b.addEventListener('click',function(e){e.stopPropagation();var l=e.target.closest('[data-l]');if(!l){b.classList.toggle('open');return;}
+    var v=l.getAttribute('data-l');b.classList.remove('open');if(v===L)return;try{localStorage.setItem(C.key,v);}catch(x){}
+    try{window.dispatchEvent(new Event('pagehide'));}catch(x){}
+    var u=location.href.replace(/([?&])lang=(en|zh|fr)&?/,'$1').replace(/[?&]$/,'');location.replace(u);});
+  document.addEventListener('click',function(){b.classList.remove('open');});
+  document.body.appendChild(b);
+  if(C.showWhen){var chk=function(){var s=false;try{s=!!C.showWhen();}catch(e){}b.style.display=s?'':'none';};chk();setInterval(chk,400);}
+}
+/* dom */
+var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1};
+var seen=new WeakMap();
+function skipEl(el){for(var e=el;e&&e.nodeType===1;e=e.parentNode){if(SKIP[e.tagName]||e.isContentEditable||e.hasAttribute('data-noi18n'))return true;}return false;}
+var INL={B:1,STRONG:1,I:1,EM:1,SPAN:1,SMALL:1,A:1,U:1,MARK:1};
+function pad(n,t){if(!/^[\s\S]*[A-Za-zÀ-ÿ]/.test(t))return t;var p=n.parentNode,pv=n.previousSibling||(p&&INL[p.tagName]&&p.previousSibling),nx=n.nextSibling||(p&&INL[p.tagName]&&p.nextSibling);
+  if(pv&&!(pv.nodeType===1&&pv.tagName==='BR')&&!/^[\s(（«]/.test(t))t=' '+t;if(nx&&!(nx.nodeType===1&&nx.tagName==='BR')&&!/[\s(（«]$/.test(t)&&!/^[\s.,!?:;)）»。，！？]/.test(nx.textContent||''))t=t+' ';return t;}
+function doText(n){var v=n.nodeValue;if(seen.get(n)===v)return;if(n.parentNode&&skipEl(n.parentNode)){seen.set(n,v);return;}var t=tr(v);if(t!==v&&src==='zh')t=pad(n,t);if(t!==v)n.nodeValue=t;seen.set(n,t);}
+var ATTR=['placeholder','title','aria-label'];
+function doEl(el){if(skipEl(el))return;ATTR.forEach(function(a){var v=el.getAttribute(a);if(v){var t=tr(v);if(t!==v)el.setAttribute(a,t);}});
+  if(el.tagName==='INPUT'&&/^(button|submit)$/i.test(el.type)){var v=el.value,t=tr(v);if(t!==v)el.value=t;}}
+function walk(root){if(root.nodeType===3){doText(root);return;}if(root.nodeType!==1)return;if(skipEl(root))return;doEl(root);
+  var w=document.createTreeWalker(root,5,null),n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doEl(n);}}
+function startDom(){
+  if(document.title)document.title=tr(document.title);
+  walk(document.body);
+  new MutationObserver(function(rs){rs.forEach(function(r){
+    if(r.type==='characterData')doText(r.target);
+    else if(r.type==='attributes'){if(r.target.nodeType===1)doEl(r.target);}
+    else r.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+}
+if(on){
+  var P2=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+  if(P2)['fillText','strokeText','measureText'].forEach(function(fn){var o=P2[fn];P2[fn]=function(t){var a=Array.prototype.slice.call(arguments);a[0]=tr(String(t));return o.apply(this,a);};});
+  ['alert','confirm','prompt'].forEach(function(fn){var o=window[fn];if(o)window[fn]=function(m){var a=Array.prototype.slice.call(arguments);a[0]=tr(String(m==null?'':m));return o.apply(window,a);};});
+}
+/* speech: translate the words and use a voice for the chosen language */
+if(window.speechSynthesis&&C.speech!==false){try{
+  var ss=window.speechSynthesis,sp=ss.speak.bind(ss),want=SPEECH[L];var want0=want;
+  var fit=function(v){return v&&String(v.lang||'').replace('_','-').toLowerCase().indexOf(want.slice(0,2))===0;};
+  window.I18N.voice=function(){var vs=ss.getVoices()||[],p=vs.filter(fit);return p.filter(function(v){return v.lang.replace('_','-')===want})[0]||p[0]||null;};
+  ss.speak=function(u){try{if(on){var t=tr(u.text);if(t!==u.text)u.text=t;}want=/[\u3400-\u9fff]/.test(u.text)?'zh-CN':(L==='zh'?(src==='fr'?'fr-FR':'en-US'):want0);
+    if(on||C.forceSpeech){if(!u.lang||u.lang.slice(0,2)!==want.slice(0,2))u.lang=want;if(u.voice&&!fit(u.voice))u.voice=window.I18N.voice();}}catch(e){}return sp(u);};
+}catch(e){}}
+function boot(){if(C.css&&C.css[L]){var cs=document.createElement('style');cs.textContent=C.css[L];document.head.appendChild(cs);}if(on)startDom();if(C.picker!==false)picker();if(dbg)setInterval(function(){console.log('I18N-MISS '+JSON.stringify(Array.from(miss)));},3000);}
+if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
+})();
+
+</script>
+
+<div id="app">
+
+<div class="scr on" id="homeScr">
+  <div class="center">
+    <h1>🎬 Showtime Maker</h1>
+    <p class="sub">You are the director!<br>Make your very own show.</p>
+    <div class="row" style="justify-content:center">Director: <input type="text" id="dirName" maxlength="16" placeholder="Your name" style="width:180px"></div>
+    <button class="btn pink" id="newShow" style="font-size:24px;margin-top:12px">＋ Make a new show</button>
+    <button class="btn blue sm" id="example">👀 Watch an example show</button>
+  </div>
+  <h3>🏆 Director challenges</h3>
+  <div id="chBox" class="card"></div>
+  <h3>🎭 My shows</h3>
+  <div id="showList"></div>
+</div>
+
+<div class="scr" id="editScr">
+  <div class="row" style="flex-wrap:nowrap">
+    <button class="btn gray sm" id="homeBtn">◀</button>
+    <input type="text" id="titleIn" maxlength="40" placeholder="Name your show!" style="flex:1;font-weight:bold">
+    <button class="btn green sm" id="playTop">▶ Play</button>
+  </div>
+  <div class="row" style="justify-content:center"><button class="btn pink" id="saveTop">💾 Save my show</button></div>
+  <h3>⭐ Your actors</h3>
+  <div class="row" id="castRow"></div>
+  <div id="castHint"></div>
+  <div id="scenes"></div>
+  <div><button class="btn blue" id="addScene">＋ Add a scene</button></div>
+  <div class="row" style="margin:12px 0 30px"><button class="btn green" id="playBottom" style="font-size:22px">▶ Play my show!</button><button class="btn pink" id="saveBottom" style="font-size:22px">💾 Save</button></div>
+</div>
+
+<div class="scr" id="playScr">
+  <div id="pbar"><button class="btn gray sm" id="stopBtn">✖ Stop</button><span class="t" id="ptitle"></span><button class="btn sm" id="skipBtn">Next ⏭</button></div>
+  <div id="stage" class="closed">
+    <div id="bg"></div><div id="props"></div><div id="floorP"></div>
+    <div id="cast"></div>
+    <div id="night"></div><div id="weather"></div><div id="flash"></div>
+    <div id="bubble"></div>
+    <div class="curtain l"></div><div class="curtain r"></div><div id="valance"></div>
+    <div id="big"></div>
+    <div id="fly"></div>
+  </div>
+  <div id="aud"></div>
+  <div id="endBox" style="display:none;background:#0e0519;padding:8px;text-align:center">
+    <button class="btn pink" id="bowAgain">👏 Clap again</button>
+    <button class="btn" id="replayBtn">🔁 Watch again</button>
+    <button class="btn blue" id="editBack">✏️ Edit show</button>
+  </div>
+</div>
+
+<div id="sheet"><div id="sheetBox"></div></div>
+<div id="toast"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+/* ================= DATA ================= */
+var ACTORS=[
+ ["👸","Princess",1.5],["🤴","Prince",0.9],["🧚","Fairy",1.9],["🧙","Wizard",0.6],["🦸","Superhero",1.0],["🧜‍♀️","Mermaid",1.6],
+ ["👧","Girl",1.6],["👦","Boy",1.3],["👵","Grandma",1.2],["👩‍🍳","Chef",1.1],["🧑‍🚀","Astronaut",1.0],["🧛","Vampire",0.5],
+ ["🤖","Robot",0.1],["👽","Alien",2.0],["👻","Ghost",0.4],["🦄","Unicorn",1.8],["🐉","Dragon",0.3],["🦖","Dino",0.4],
+ ["🐻","Bear",0.5],["🦜","Parrot",2.0],["🐱","Cat",1.7],["🐶","Dog",1.2],["🐰","Bunny",1.8],["🐸","Frog",0.8]
+];
+var SETS={
+ stage:{e:"🎭",n:"Stage",bg:"radial-gradient(ellipse at 50% 30%,#fff6c9 0%,#d9a66b 20%,#6b2c1a 60%,#2a0f08 100%)",fl:"repeating-linear-gradient(90deg,#7a4422 0 30px,#6a3a1c 30px 60px)",p:[]},
+ castle:{e:"🏰",n:"Castle",bg:"linear-gradient(#ffb3d9,#ffe0f0 60%)",fl:"linear-gradient(#7bd96b,#3f9e3a)",p:[["🏰",50,42,120],["🚩",20,22,34],["☁️",80,15,46],["🌸",12,78,30],["🌸",88,80,30]]},
+ bedroom:{e:"🛏️",n:"Bedroom",bg:"linear-gradient(#9b7fd9,#c6b3f0)",fl:"linear-gradient(#b5835a,#8a5c3a)",p:[["🪟",22,28,70],["🌙",22,24,26],["🛏️",78,70,90],["🧸",12,80,36],["💡",55,10,30]]},
+ forest:{e:"🌳",n:"Forest",bg:"linear-gradient(#8fd3ff,#c8f0c0 70%)",fl:"linear-gradient(#4fae3a,#2e7d22)",p:[["🌳",12,55,100],["🌲",88,52,110],["🌳",65,45,70],["🍄",28,82,30],["🦋",40,25,26]]},
+ beach:{e:"🏖️",n:"Beach",bg:"linear-gradient(#5bc8ff 0%,#a8e6ff 55%,#2a9fd8 56%,#2a9fd8 70%)",fl:"linear-gradient(#ffe3a0,#f2c86b)",p:[["☀️",82,14,60],["🌴",12,52,110],["🐚",70,84,28],["⛱️",86,68,60],["🦀",35,86,30]]},
+ sea:{e:"🐠",n:"Under the Sea",bg:"linear-gradient(#1a8fd0,#0a3a7a)",fl:"linear-gradient(#e8d29a,#c4a860)",p:[["🐠",20,30,40],["🐙",84,40,56],["🫧",50,15,30],["🪸",12,78,56],["🐟",68,22,34],["🪼",35,50,34]]},
+ space:{e:"🚀",n:"Space",bg:"radial-gradient(circle at 70% 30%,#3a2a7a,#0a0520 70%)",fl:"linear-gradient(#9a9aa8,#5e5e6e)",p:[["🪐",80,20,70],["🌍",18,18,50],["⭐",45,10,20],["✨",60,40,24],["🚀",15,60,50],["⭐",90,55,18]]},
+ spooky:{e:"🏚️",n:"Spooky House",bg:"linear-gradient(#2a0f45,#5a2a7a)",fl:"linear-gradient(#3a2a2a,#1a1010)",p:[["🌕",80,15,60],["🏚️",22,48,100],["🦇",55,20,30],["🦇",65,30,24],["🕸️",92,8,40],["🎃",80,82,36]]},
+ city:{e:"🏙️",n:"City",bg:"linear-gradient(#ff9a6b,#ffd18a 60%)",fl:"linear-gradient(#777,#444)",p:[["🏙️",28,46,120],["🏢",80,46,100],["🚕",60,86,40],["🚦",92,70,40],["🐦",50,14,24]]},
+ school:{e:"🏫",n:"School",bg:"linear-gradient(#8fd3ff,#d8f2ff)",fl:"linear-gradient(#7bd96b,#3f9e3a)",p:[["🏫",50,45,120],["🎒",14,82,34],["📚",86,82,34],["☁️",18,14,40]]},
+ kitchen:{e:"🍳",n:"Kitchen",bg:"linear-gradient(#fff2c4,#ffd98a)",fl:"repeating-linear-gradient(90deg,#fff 0 24px,#e33 24px 48px)",p:[["🍳",20,45,50],["🍰",80,40,50],["🥕",60,18,30],["🧁",88,78,34],["🍕",12,80,34]]},
+ snow:{e:"⛄",n:"Snowy Hill",bg:"linear-gradient(#b8d8f8,#eef6ff)",fl:"linear-gradient(#fff,#dde8f4)",p:[["⛄",84,66,70],["🌲",12,50,90],["🏔️",55,36,110],["❄️",30,15,24]]}
+};
+var SETKEYS=["stage","castle","bedroom","forest","beach","sea","space","spooky","city","school","kitchen","snow"];
+var MOODS=[["","No mood","➖"],["happy","Happy","😊"],["sad","Sad","😢"],["angry","Angry","😠"],["scared","Scared","😨"],["sleepy","Sleepy","😴"],["surprised","Surprised","😲"],["silly","Silly","🤪"],["love","Love","😍"],["shy","Shy","😳"],["cool","Cool","😎"],["whisper","Whisper","🤫"]];
+var MOVES=[["","Stand","🧍"],["jump","Jump","🦘"],["spin","Spin","🌀"],["shake","Shake","🫨"],["dance","Dance","💃"],["bow","Bow","🙇"],["grow","Grow big","⬆️"],["tiny","Get tiny","⬇️"],["sleep","Fall asleep","😴"],["leave","Leave","👋"],["left","Go left","⬅️"],["right","Go right","➡️"]];
+var FX=[["clap","Clapping","👏"],["laugh","Laughing","😂"],["gasp","Ooooh!","😮"],["thunder","Thunder","⛈️"],["rain","Rain","🌧️"],["snow","Snow","❄️"],["sparkle","Magic","✨"],["night","Night time","🌙"],["day","Day time","☀️"],["drum","Drum roll","🥁"],["boing","Boing","🪀"],["ding","Ding!","🔔"],["snore","Snoring","💤"],["clear","Stop weather","🌈"],["hearts","Hearts","💖"],["wait","Wait a bit","⏳"]];
+var IDEAS={
+ "":["Hello everyone!","What is that?","Let's go on an adventure!","I have a secret...","Follow me!","Oh no!","This is the best day ever!","Who are you?"],
+ happy:["Yay! I'm so happy!","Let's have a party!","This is the best day ever!","I love you all!"],
+ sad:["Oh no... I lost my teddy.","Nobody wants to play with me.","My ice cream fell down..."],
+ angry:["Hey! That's MINE!","Stop doing that!","I am SO mad right now!"],
+ scared:["W-what was that noise?","Is someone there?","Help! A monster!"],
+ sleepy:["Yawn... I'm so sleepy...","Just five more minutes...","Good night, everyone. Zzz..."],
+ surprised:["WOW! Look at that!","No way!","You can talk?!"],
+ silly:["I'm a banana! Ha ha!","Boop! Got your nose!","Let's dance like chickens!"],
+ love:["You are my best friend!","I'll always help you.","Aww, you're so cute!"],
+ shy:["Um... hi...","Can I play too?","I made this for you..."],
+ cool:["No problem. I got this.","Watch this!","Too easy!"],
+ whisper:["Shhh... they're sleeping.","I have a secret...","Tiptoe, tiptoe..."]
+};
+var AUD=["🙂","😀","🧒","👧","👦","👵","👴","🐱","🐶","🐰"];
+var POS={1:[50],2:[28,72],3:[18,50,82],4:[13,38,62,87],5:[10,30,50,70,90],6:[9,26,42,58,74,91]};
+
+/* ================= STORE ================= */
+var shows=[],cur=null;
+function uid(){return "s"+Date.now().toString(36)+Math.floor(Math.random()*1e4);}
+function sampleShow(){
+ return {id:uid(),title:"The Princess Who Could Not Sleep",cast:[{e:"👸",n:"Princess",p:1.5},{e:"🐻",n:"Bear",p:0.5},{e:"🦜",n:"Parrot",p:2.0}],
+ scenes:[
+  {set:"bedroom",steps:[{k:"fx",fx:"night"},{k:"line",a:0,t:"Yawn... time for bed. Good night!",m:"sleepy",mv:""},{k:"line",a:2,t:"Good night? NO WAY! Let's talk! Talk talk talk!",m:"silly",mv:"dance"},{k:"line",a:0,t:"Parrot, shhh! I can't sleep!",m:"angry",mv:"shake"},{k:"line",a:1,t:"Don't worry. I know a sleepy trick.",m:"cool",mv:""}]},
+  {set:"forest",steps:[{k:"fx",fx:"sparkle"},{k:"line",a:1,t:"Come with me to the magic forest.",m:"happy",mv:"right"},{k:"line",a:0,t:"WOW! The trees are glowing!",m:"surprised",mv:"jump"},{k:"line",a:2,t:"Psst... the trees sing lullabies.",m:"whisper",mv:""},{k:"fx",fx:"snore"},{k:"line",a:1,t:"Zzzz...",m:"sleepy",mv:"sleep"},{k:"line",a:2,t:"Oops. The bear fell asleep first!",m:"silly",mv:"spin"}]},
+  {set:"bedroom",steps:[{k:"fx",fx:"day"},{k:"line",a:0,t:"Good morning! I slept SO well!",m:"happy",mv:"dance"},{k:"line",a:2,t:"Great! Now can we talk? Talk talk talk!",m:"silly",mv:"jump"},{k:"fx",fx:"laugh"},{k:"line",a:0,t:"Okay, okay! You win, Parrot!",m:"love",mv:"bow"}]}
+ ]};
+}
+function hasLines(s){for(var i=0;i<s.scenes.length;i++)for(var j=0;j<s.scenes[i].steps.length;j++)if(s.scenes[i].steps[j].k==="line")return true;return false;}
+function load(){
+ try{shows=JSON.parse(localStorage.getItem("studio_shows")||"null");}catch(e){shows=null;}
+ if(!shows)shows=[];
+ // only keep shows she saved (older versions saved everything, including the sample show)
+ var n=shows.length;
+ shows=shows.filter(function(s){if(s.saved)return true;if(s.title==="The Princess Who Could Not Sleep"||!hasLines(s))return false;s.saved=true;return true;});
+ if(shows.length!==n)save();
+ try{$("dirName").value=localStorage.getItem("studio_dir")||"";}catch(e){}
+}
+function save(){
+ try{localStorage.setItem("studio_shows",JSON.stringify(shows));return true;}
+ catch(e){toast("Oops! Not enough room to save. Delete some voice recordings.");return false;}
+}
+var saveT=null,changed=false;
+function saveSoon(){changed=true;clearTimeout(saveT);if(cur&&cur.saved)saveT=setTimeout(save,500);else if(cur&&!cur.example)saveT=setTimeout(saveDraft,500);}
+/* autosave: a show she has not saved yet is kept as a draft, so it is still there if she leaves */
+function saveDraft(){if(!cur||cur.saved||cur.example)return;try{localStorage.setItem("studio_draft",JSON.stringify(cur));}catch(e){}}
+function getDraft(){try{var d=JSON.parse(localStorage.getItem("studio_draft")||"null");if(d&&d.scenes&&(hasLines(d)||(d.title||"").trim()||d.cast.length))return d;}catch(e){}return null;}
+function dropDraft(){try{localStorage.removeItem("studio_draft");}catch(e){}}
+function flushSave(){if(!cur)return;if(cur.saved)save();else if(changed)saveDraft();try{localStorage.setItem("studio_where",$("editScr").className.indexOf("on")>=0?"edit:"+cur.id:"home");}catch(e){}}
+window.addEventListener("pagehide",flushSave);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushSave();});
+function saveShow(){
+ if(!cur)return;
+ if(!hasLines(cur)){toast("Write at least one line first! 💬");return;}
+ if(!(cur.title||"").trim()){cur.title=(window.I18N?I18N.tr:String)("My Show");$("titleIn").value=cur.title;}
+ cur.saved=true;if(shows.indexOf(cur)<0)shows.unshift(cur);
+ if(save()){changed=false;dropDraft();snd("ding");toast("💾 Saved! Your show is in My shows.");checkCh(cur);}
+}
+/* ===== Director challenges: 20 missions, each one bigger. Save a show that does it to win. ===== */
+var CH=[{ac:2,ln:3},{ac:2,ln:4,md:2},{sc:2,ln:5},{fx:1,ln:5},{ac:3,ln:8},{mv:3,ln:8},{sc:3,st:2,ln:10},{md:4,ln:10},{fx:3,ln:12},{ac:4,ln:15},
+ {sc:4,st:3,ln:16},{md:6,mv:5,ln:18},{fx:5,ln:20},{ac:5,ln:22},{sc:5,st:4,ln:25},{md:8,ln:28},{ac:4,each:3,ln:28},{ac:6,ln:30},{sc:6,st:5,fx:8,ln:32},{sc:6,ac:6,ln:40,md:10,fx:10,mv:10,each:4}];
+var CHT={ac:["{0} actors"],ln:["{0} lines"],sc:["{0} scenes"],st:["{0} different places"],md:["{0} different moods"],fx:["{0} effects"],mv:["{0} moves"],each:["every actor talks {0}+ times"]};
+var chDone=0;try{chDone=parseInt(localStorage.getItem("studio_ch")||"0",10)||0;}catch(e){}
+function showStats(s){var o={ac:s.cast.length,ln:0,sc:s.scenes.length,fx:0,mv:0},md={},st={},per={};
+ s.scenes.forEach(function(sc){st[sc.set]=1;sc.steps.forEach(function(t){if(t.k==="fx")o.fx++;if(t.k==="line"){o.ln++;if(t.mv)o.mv++;var m=t.m||guessMood(t.t||"");if(m)md[m]=1;per[t.a]=(per[t.a]||0)+1;}});});
+ o.md=Object.keys(md).length;o.st=Object.keys(st).length;o.each=s.cast.length?Math.min.apply(null,s.cast.map(function(_,i){return per[i]||0;})):0;return o;}
+function chParts(c){var a=[];for(var k in CHT)if(c[k])a.push(CHT[k][0].replace("{0}",c[k]));return a;}
+function chMissing(c,st){var a=[];for(var k in CHT)if(c[k]&&st[k]<c[k])a.push(CHT[k][0].replace("{0}",c[k]));return a;}
+function renderCh(){var b=$("chBox");if(!b)return;
+ if(chDone>=CH.length){b.innerHTML='<div style="font-size:22px;text-align:center">🏆🏆🏆</div><div class="hint" style="text-align:center"></div>';b.lastChild.textContent="You finished all 20 challenges! You are a SUPER DIRECTOR!";return;}
+ var c=CH[chDone];b.innerHTML="";var h=el("div","",'<b></b>');h.firstChild.textContent="Challenge "+(chDone+1)+" of "+CH.length;b.appendChild(h);
+ var t=el("div","");t.style.opacity=".85";t.textContent="Save a show that has:";b.appendChild(t);
+ chParts(c).forEach(function(p){var d=el("div","","⭐ <span></span>");d.lastChild.textContent=p;b.appendChild(d);});
+ var bar=el("div","");bar.style.cssText="height:10px;border-radius:6px;background:rgba(0,0,0,.15);margin-top:8px;overflow:hidden";bar.innerHTML='<i style="display:block;height:100%;background:#ff9f1c;width:'+Math.round(chDone/CH.length*100)+'%"></i>';b.appendChild(bar);}
+function checkCh(s){if(chDone>=CH.length||!s)return;var st=showStats(s),c=CH[chDone],miss=chMissing(c,st);
+ if(!miss.length){chDone++;try{localStorage.setItem("studio_ch",String(chDone));}catch(e){}setTimeout(function(){snd("fanfare");toast("🏆 Challenge "+chDone+" done!");},900);}
+ else setTimeout(function(){toast("Challenge "+(chDone+1)+": still need "+miss.map(function(x){return window.I18N?I18N.tr(x):x;}).join(", "));},2800);}
+function toast(t){var x=$("toast");x.textContent=t;x.style.display="block";clearTimeout(x._t);x._t=setTimeout(function(){x.style.display="none";},2600);}
+function director(){return ($("dirName").value||"").trim()||"a Super Star";}
+$("dirName").oninput=function(){try{localStorage.setItem("studio_dir",this.value);}catch(e){}};
+
+/* ================= AUDIO ================= */
+var ctx=null,noise=null;
+function ac(){
+ if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(C){ctx=new C();noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}}
+ if(ctx&&ctx.state==="suspended")ctx.resume();return ctx;
+}
+function nz(t,dur,g,type,f,q){var s=ctx.createBufferSource();s.buffer=noise;var fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;var gn=ctx.createGain();gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+Math.min(0.01,dur/4));gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(gn);gn.connect(ctx.destination);s.start(t,rnd(0,0.9),dur+0.05);}
+function tone(f1,f2,dur,type,vol,delay){var t=ctx.currentTime+(delay||0);var o=ctx.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);var g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.05);}
+function applause(k,dur){if(!ac())return;var n=Math.floor(k*45*dur),now=ctx.currentTime;for(var i=0;i<n;i++){var tt=rnd(0,dur);nz(now+tt,0.08,(0.08+Math.random()*0.25)*k*(1-tt/dur*0.7),"bandpass",rnd(1200,2600),1.2);}}
+function snd(k){
+ if(!ac())return;var t=ctx.currentTime,i;
+ if(k==="clap")applause(0.9,2.5);
+ if(k==="laugh"){for(i=0;i<7;i++){tone(420-i*18,300-i*15,0.13,"triangle",0.12,i*0.17);tone(620-i*20,450-i*15,0.13,"triangle",0.07,0.3+i*0.19);}}
+ if(k==="gasp"){tone(300,700,0.9,"sine",0.1);tone(360,800,0.9,"sine",0.07,0.05);}
+ if(k==="thunder"){nz(t,2.2,0.9,"lowpass",180,1);nz(t+0.05,0.4,0.5,"lowpass",700,1);}
+ if(k==="rain")nz(t,1.9,0.15,"highpass",2500,0.5);
+ if(k==="snow"||k==="sparkle"||k==="hearts"){var n=[1047,1319,1568,2093,1568,2637];for(i=0;i<n.length;i++)tone(n[i],n[i],0.25,"sine",0.08,i*0.09);}
+ if(k==="night")tone(400,200,1.2,"sine",0.1);
+ if(k==="day"){tone(523,523,0.3,"triangle",0.1);tone(659,659,0.3,"triangle",0.1,0.15);tone(784,784,0.5,"triangle",0.1,0.3);}
+ if(k==="drum"){for(i=0;i<36;i++)nz(t+i*0.045,0.05,0.15+i*0.008,"lowpass",300,1);nz(t+1.7,0.5,0.6,"bandpass",3000,0.5);}
+ if(k==="boing"){var o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(500,t+0.6);l.frequency.value=14;lg.gain.value=40;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.connect(g);g.connect(ctx.destination);o.start(t);l.start(t);o.stop(t+0.75);l.stop(t+0.75);}
+ if(k==="ding"){tone(1320,1320,1.2,"sine",0.2);tone(2640,2640,0.6,"sine",0.05);}
+ if(k==="snore"){for(i=0;i<2;i++){tone(110,70,0.9,"sawtooth",0.06,i*1.3);nz(t+i*1.3+0.9,0.35,0.06,"bandpass",900,2);}}
+ if(k==="pop")tone(600,1200,0.1,"sine",0.12);
+ if(k==="curtain")nz(t,0.9,0.12,"lowpass",900,0.7);
+ if(k==="fanfare"){var f=[523,659,784,1047];for(i=0;i<4;i++)tone(f[i],f[i],i===3?0.7:0.18,"square",0.08,i*0.16);}
+}
+
+/* ================= SCREENS ================= */
+function show(id){var s=document.querySelectorAll(".scr");for(var i=0;i<s.length;i++)s[i].className="scr"+(s[i].id===id?" on":"");}
+function renderHome(){
+ renderCh();
+ var L=$("showList");L.innerHTML="";
+ var dr=getDraft();
+ if(dr){var dc=el("div","card showItem");dc.style.border="3px dashed #ff9f1c";
+  dc.innerHTML='<span style="font-size:34px">📝</span><span class="t">'+esc((dr.title||"").trim()||"My unfinished show")+'<br><span class="tag">Not saved yet · kept for you</span></span>';
+  var dg=el("button","btn green sm","✏️ Continue");dg.onclick=function(){ac();snd("pop");cur=dr;changed=true;renderEdit();show("editScr");};
+  var dd=el("button","btn red sm","🗑");dd.onclick=function(){if(dd._sure){dropDraft();renderHome();}else{dd._sure=1;dd.textContent="Sure?";setTimeout(function(){dd._sure=0;dd.textContent="🗑";},2500);}};
+  dc.appendChild(dg);dc.appendChild(dd);L.appendChild(dc);}
+ if(!shows.length&&!dr)L.appendChild(el("div","hint","No saved shows yet. Make one and tap 💾 Save!"));
+ shows.forEach(function(s,idx){
+  var c=el("div","card showItem");var emo=(s.cast[0]&&s.cast[0].e)||"🎭";
+  c.innerHTML='<span style="font-size:34px">'+emo+'</span><span class="t">'+esc(s.title||"My Show")+'<br><span class="tag">'+s.scenes.length+" scene"+(s.scenes.length===1?"":"s")+" · "+s.cast.length+" actor"+(s.cast.length===1?"":"s")+'</span></span>';
+  var p=el("button","btn green sm","▶");p.onclick=function(){ac();cur=s;play();};
+  var e=el("button","btn sm","✏️");e.onclick=function(){ac();snd("pop");cur=s;renderEdit();show("editScr");};
+  var d=el("button","btn red sm","🗑");d.onclick=function(){if(d._sure){shows.splice(idx,1);save();renderHome();}else{d._sure=1;d.textContent="Sure?";setTimeout(function(){d._sure=0;d.textContent="🗑";},2500);}};
+  c.appendChild(p);c.appendChild(e);c.appendChild(d);L.appendChild(c);
+ });
+}
+$("newShow").onclick=function(){ac();snd("pop");if(getDraft()&&!this._sure){var nb=this;nb._sure=1;toast("You have an unfinished show! Tap ✏️ Continue, or tap again to start a new one.");setTimeout(function(){nb._sure=0;},3000);return;}this._sure=0;cur={id:uid(),title:"",cast:[],scenes:[{set:"stage",steps:[]}]};changed=false;renderEdit();show("editScr");};
+$("example").onclick=function(){ac();cur=sampleShow();cur.example=true;play();};
+$("homeBtn").onclick=function(){var b=this;
+ if(cur&&!cur.saved&&!cur.example&&changed&&!b._sure){b._sure=1;toast("Not saved yet! Tap 💾 Save, or tap ◀ again to leave.");setTimeout(function(){b._sure=0;},3000);return;}
+ b._sure=0;if(cur&&cur.saved)save();else if(changed)saveDraft();renderHome();show("homeScr");};
+$("saveTop").onclick=$("saveBottom").onclick=function(){ac();saveShow();};
+
+/* ================= SHEET ================= */
+function openSheet(title,build){var b=$("sheetBox");b.innerHTML="";b.appendChild(el("h3","",title));build(b);
+ var done=el("button","btn",'Done ✔');done.style.width="100%";done.style.marginTop="12px";done.onclick=closeSheet;b.appendChild(done);$("sheet").className="on";b.scrollTop=0;}
+function closeSheet(){if(rec)stopRecord();$("sheet").className="";renderEdit();saveSoon();}
+$("sheet").onclick=function(e){if(e.target===this)closeSheet();};
+function grid(list,selKey,onPick,multi){var g=el("div","pgrid");list.forEach(function(it){var b=el("button",it.key===selKey?"sel":"",'<span class="e">'+it.e+'</span>'+esc(it.n));b.onclick=function(){snd("pop");onPick(it.key,b);if(!multi){var s=g.querySelectorAll("button");for(var i=0;i<s.length;i++)s[i].className="";b.className="sel";}};g.appendChild(b);});return g;}
+
+/* ================= EDITOR ================= */
+$("titleIn").oninput=function(){cur.title=this.value;saveSoon();};
+function renderEdit(){
+ if(!cur)return;
+ $("titleIn").value=cur.title||"";
+ var R=$("castRow");R.innerHTML="";
+ cur.cast.forEach(function(c,i){var b=el("button","chip",'<span class="e">'+c.e+'</span>'+esc(c.n));b.onclick=function(){editActor(i);};R.appendChild(b);});
+ var add=el("button","btn blue sm","＋ Add actor");add.onclick=function(){addActor();};R.appendChild(add);
+ $("castHint").innerHTML=cur.cast.length?"":'<div class="hint">👉 First, pick your actors! Tap <b>＋ Add actor</b>.</div>';
+ var S=$("scenes");S.innerHTML="";
+ cur.scenes.forEach(function(sc,si){
+  var c=el("div","card");var st=SETS[sc.set]||SETS.stage;
+  var h=el("div","row");h.appendChild(el("b","",'🎬 Scene '+(si+1)));
+  var sb=el("button","chip",'<span class="e">'+st.e+'</span>'+st.n+' ▾');sb.onclick=function(){pickSet(sc);};h.appendChild(sb);
+  var sp=el("span","");sp.style.flex="1";h.appendChild(sp);
+  if(cur.scenes.length>1){var dl=el("button","btn red sm","🗑");dl.onclick=function(){if(dl._s){cur.scenes.splice(si,1);renderEdit();saveSoon();}else{dl._s=1;dl.textContent="Sure?";}};h.appendChild(dl);}
+  c.appendChild(h);
+  if(!sc.steps.length)c.appendChild(el("div","tag","No lines yet. Tap 💬 ＋ Line to write what your actors say!"));
+  sc.steps.forEach(function(stp,ti){c.appendChild(stepRow(sc,stp,ti));});
+  var br=el("div","row");br.style.marginTop="6px";
+  var al=el("button","btn sm","💬 ＋ Line");al.onclick=function(){
+   if(!cur.cast.length){toast("Pick an actor first! ⭐");addActor();return;}
+   var last=-1;for(var k=sc.steps.length-1;k>=0;k--)if(sc.steps[k].k==="line"){last=sc.steps[k].a;break;}
+   var a=last<0?0:(last+1)%cur.cast.length;
+   sc.steps.push({k:"line",a:a,t:"",m:"",mv:""});renderEdit();saveSoon();
+   var ins=$("scenes").querySelectorAll(".card")[si].querySelectorAll("input");if(ins.length)ins[ins.length-1].focus();};
+  var af=el("button","btn blue sm","✨ ＋ Effect");af.onclick=function(){var s={k:"fx",fx:"clap"};sc.steps.push(s);pickFx(s);};
+  br.appendChild(al);br.appendChild(af);c.appendChild(br);S.appendChild(c);
+ });
+}
+function stepRow(sc,stp,ti){
+ var r=el("div","step");
+ if(stp.k==="fx"){
+  var f=findIn(FX,stp.fx);var b=el("button","chip fxrow",'<span class="e">'+f[2]+'</span>'+f[1]+' ▾');b.style.flex="1";b.onclick=function(){pickFx(stp);};r.appendChild(b);
+ }else{
+  var a=cur.cast[stp.a]||cur.cast[0]||{e:"❓",n:""};
+  var ab=el("button","ebtn",a.e);ab.title="Who says it? Tap to change";
+  ab.onclick=function(){if(cur.cast.length){stp.a=((stp.a||0)+1)%cur.cast.length;snd("pop");renderEdit();saveSoon();}};r.appendChild(ab);
+  var inp=el("input");inp.type="text";inp.value=stp.t||"";inp.placeholder=(a.n||"")+" says...";inp.maxLength=120;inp.oninput=function(){stp.t=inp.value;saveSoon();};r.appendChild(inp);
+  var mo=findIn(MOODS,stp.m),mv=findIn(MOVES,stp.mv);
+  var lab=(stp.m?mo[2]:"")+(stp.mv?mv[2]:"")+(stp.v?"🎤":"");
+  var ob=el("button","ebtn",lab||"🎭");ob.style.fontSize=lab.length>3?"16px":"22px";ob.style.width="auto";ob.style.minWidth="50px";ob.style.padding="0 6px";
+  ob.onclick=function(){lineSheet(sc,stp);};r.appendChild(ob);
+ }
+ var x=el("button","ebtn","✖");x.style.fontSize="18px";x.style.width="36px";x.onclick=function(){sc.steps.splice(ti,1);renderEdit();saveSoon();};r.appendChild(x);
+ return r;
+}
+function findIn(list,k){for(var i=0;i<list.length;i++)if(list[i][0]===(k||""))return list[i];return list[0];}
+function asItems(list){return list.map(function(x){return {key:x[0],n:x[1],e:x[2]};});}
+function pickSet(sc){openSheet("Where is this scene? 🗺️",function(b){b.appendChild(grid(SETKEYS.map(function(k){return {key:k,e:SETS[k].e,n:SETS[k].n};}),sc.set,function(k){sc.set=k;}));});}
+function pickFx(s){openSheet("Pick an effect ✨",function(b){b.appendChild(grid(asItems(FX),s.fx,function(k){s.fx=k;if(k!=="wait"&&k!=="clear")snd(k);}));});}
+function addActor(){
+ openSheet("Who is in your show? ⭐",function(b){
+  b.appendChild(el("div","tag","Tap to add. You can add up to 6!"));
+  b.appendChild(grid(ACTORS.map(function(a,i){return {key:i,e:a[0],n:a[1]};}),-1,function(i,btn){
+   var a=ACTORS[i];if(cur.cast.length>=6){toast("6 actors is the most!");return;}
+   cur.cast.push({e:a[0],n:a[1],p:a[2]});speak(a[1],{p:a[2]},"",function(){});toast(a[0]+" "+a[1]+" joined the show!");btn.className="sel";
+  },true));
+ });
+}
+function editActor(i){
+ var c=cur.cast[i];
+ openSheet(c.e+" "+esc(c.n||"Actor"),function(b){
+  b.appendChild(el("div","","Name:"));var n=el("input");n.type="text";n.value=c.n;n.maxLength=16;n.style.width="100%";n.oninput=function(){c.n=n.value;};b.appendChild(n);
+  b.appendChild(el("div","","<br>Voice:"));
+  var vr=el("div","row");[["🐘 Low",0.3],["🙂 Middle",1.0],["🐭 High",1.8]].forEach(function(v){var x=el("button","btn sm"+(Math.abs(c.p-v[1])<0.35?" pink":""),v[0]);x.onclick=function(){c.p=v[1];speak("Hi! I'm "+(c.n||"here")+"!",c,"",function(){});var s=vr.querySelectorAll("button");for(var j=0;j<s.length;j++)s[j].className="btn sm";x.className="btn sm pink";};vr.appendChild(x);});
+  b.appendChild(vr);
+  b.appendChild(el("div","","<br>Costume:"));
+  b.appendChild(grid(ACTORS.map(function(a){return {key:a[0],e:a[0],n:a[1]};}),c.e,function(k){c.e=k;}));
+  var rm=el("button","btn red sm","🗑 Remove from show");rm.style.marginTop="10px";
+  rm.onclick=function(){cur.cast.splice(i,1);cur.scenes.forEach(function(sc){sc.steps=sc.steps.filter(function(s){return !(s.k==="line"&&s.a===i);});sc.steps.forEach(function(s){if(s.k==="line"&&s.a>i)s.a--;});});closeSheet();};
+  b.appendChild(rm);
+ });
+}
+function lineSheet(sc,stp){
+ var a=cur.cast[stp.a]||{e:"❓",n:"?"};
+ openSheet(a.e+" "+esc(a.n)+"'s line",function(b){
+  var inp=el("input");inp.type="text";inp.value=stp.t||"";inp.style.width="100%";inp.maxLength=120;inp.placeholder="What do they say?";inp.oninput=function(){stp.t=inp.value;};b.appendChild(inp);
+  var id=el("button","btn sm","💡 Give me an idea");id.onclick=function(){stp.t=(window.I18N?I18N.tr:String)(pick(IDEAS[stp.m||""]||IDEAS[""]));inp.value=stp.t;};b.appendChild(id);
+  var hear=el("button","btn blue sm","🔊 Hear it");hear.onclick=function(){ac();sayLine(stp,a,function(){});};b.appendChild(hear);
+  b.appendChild(el("h3","","How do they feel?"));
+  b.appendChild(grid(asItems(MOODS),stp.m||"",function(k){stp.m=k;}));
+  b.appendChild(el("h3","","What do they do?"));
+  b.appendChild(grid(asItems(MOVES),stp.mv||"",function(k){stp.mv=k;}));
+  b.appendChild(el("h3","","🎤 Use your own voice"));
+  b.appendChild(el("div","tag","Record yourself saying the line! The actor will talk with your voice."));
+  var vr=el("div","row");b.appendChild(vr);
+  function drawV(){vr.innerHTML="";
+   var r=el("button","btn pink sm",rec?"⏹ Stop":"⏺ Record");r.onclick=function(){if(rec)stopRecord();else startRecord(function(url){stp.v=url;drawV();},drawV);};vr.appendChild(r);
+   if(stp.v){var p=el("button","btn green sm","▶ Play");p.onclick=function(){playVoice(stp.v,function(){});};vr.appendChild(p);
+    var d=el("button","btn red sm","🗑 Voice");d.onclick=function(){delete stp.v;drawV();};vr.appendChild(d);}
+  }
+  drawV();
+ });
+}
+$("addScene").onclick=function(){var last=cur.scenes[cur.scenes.length-1];cur.scenes.push({set:last?last.set:"stage",steps:[]});renderEdit();saveSoon();snd("pop");
+ var cs=$("scenes").querySelectorAll(".card");if(cs.length&&cs[cs.length-1].scrollIntoView)cs[cs.length-1].scrollIntoView({behavior:"smooth"});};
+
+/* ================= VOICE ================= */
+var rec=null,recTimer=null;
+function startRecord(cb,redraw){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast("This device can't record. The actor will talk by itself!");return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+  var types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"],ty="";
+  for(var i=0;i<types.length;i++)if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){ty=types[i];break;}
+  var r;try{r=ty?new MediaRecorder(st,{mimeType:ty,audioBitsPerSecond:24000}):new MediaRecorder(st);}catch(e){r=new MediaRecorder(st);}
+  var ch=[];r.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
+  r.onstop=function(){st.getTracks().forEach(function(t){t.stop();});rec=null;var bl=new Blob(ch,{type:r.mimeType||ty||"audio/webm"});
+   var fr=new FileReader();fr.onload=function(){cb(fr.result);saveSoon();toast("Voice saved! 🎤");};fr.readAsDataURL(bl);if(redraw)redraw();};
+  r.start();rec=r;toast("Recording... say your line!");if(redraw)redraw();
+  clearTimeout(recTimer);recTimer=setTimeout(stopRecord,10000);
+ }).catch(function(){toast("The mic didn't turn on. The actor will talk by itself!");});
+}
+function stopRecord(){clearTimeout(recTimer);if(rec&&rec.state!=="inactive")rec.stop();}
+var curAudio=null;
+function playVoice(url,done){var fin=false;function f(){if(!fin){fin=true;curAudio=null;done();}}
+ try{curAudio=new Audio(url);curAudio.onended=f;curAudio.onerror=f;var p=curAudio.play();if(p&&p.catch)p.catch(f);setTimeout(f,12000);}catch(e){f();}}
+var synth=window.speechSynthesis||null;
+function speak(text,actor,mood,done){
+ if(!synth||!text||!window.SpeechSynthesisUtterance){setTimeout(done,900+text.length*60);return;}
+ try{synth.cancel();var u=new SpeechSynthesisUtterance(text);var p=actor.p==null?1:actor.p,r=1;
+  r=1.15;
+  if(mood==="sad"){p*=0.85;r=1.05;}if(mood==="sleepy"){p*=0.85;r=1.0;}if(mood==="angry"){r=1.3;}if(mood==="surprised"||mood==="silly"||mood==="happy"){p*=1.15;r=1.25;}if(mood==="scared"){r=1.35;p*=1.1;}if(mood==="whisper"){u.volume=0.5;r=1.1;}if(mood==="love"||mood==="shy"){r=1.1;}
+  u.pitch=Math.max(0,Math.min(2,p));u.rate=r;u.lang="en-US";var fin=false;function f(){if(!fin){fin=true;done();}}
+  u.onend=f;u.onerror=f;synth.speak(u);setTimeout(f,2500+text.length*110);
+ }catch(e){setTimeout(done,900+text.length*60);}
+}
+function sayLine(stp,actor,done){if(stp.v)playVoice(stp.v,done);else speak(stp.t||"",actor,stp.m,done);}
+function hush(){stopFeel();if(synth)try{synth.cancel();}catch(e){}if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;}}
+
+/* ================= PLAYER ================= */
+var P=null;
+$("playTop").onclick=$("playBottom").onclick=function(){ac();if(cur.saved)save();play();};
+function play(){
+ if(!cur)return;
+ var lines=0;cur.scenes.forEach(function(s){s.steps.forEach(function(t){if(t.k==="line")lines++;});});
+ if(!lines){toast("Add some lines first! 💬");renderEdit();show("editScr");return;}
+ hush();if(P)clearTimeout(P.timer);P={sc:-1,st:-1,token:{},actors:{}};
+ $("ptitle").textContent="🎬 "+(cur.title||"My Show");$("editBack").style.display=cur.example?"none":"";$("endBox").style.display="none";$("skipBtn").style.display="";
+ var a=$("aud");a.innerHTML="";for(var i=0;i<9;i++)a.appendChild(el("span","",pick(AUD)));
+ show("playScr");$("stage").className="closed";$("bubble").style.display="none";$("cast").innerHTML="";$("props").innerHTML="";clearWeather();$("night").style.opacity=0;
+ big(esc(cur.title||"My Show")+'<br><span style="font-size:20px">a show by '+esc(director())+'</span>');snd("drum");
+ later(2600,function(){$("big").className="";nextScene();});
+}
+function later(ms,fn){var tk=P.token;clearTimeout(P.timer);P.timer=setTimeout(function(){if(P&&P.token===tk)fn();},ms);}
+function big(h){var b=$("big");b.innerHTML=h;b.className="";void b.offsetWidth;b.className="go";}
+function nextScene(){
+ P.sc++;P.st=-1;
+ if(P.sc>=cur.scenes.length){theEnd();return;}
+ var sc=cur.scenes[P.sc];var wasOpen=$("stage").className!=="closed";
+ $("stage").className="closed";$("bubble").style.display="none";snd("curtain");
+ later(wasOpen?1100:300,function(){
+  buildSet(sc);clearWeather();$("night").style.opacity=0;
+  big("Scene "+(P.sc+1));
+  later(1000,function(){$("big").className="";$("stage").className="";snd("curtain");later(1200,nextStep);});
+ });
+}
+function buildSet(sc){
+ var s=SETS[sc.set]||SETS.stage;$("bg").style.background=s.bg;$("floorP").style.background=s.fl;
+ var pr=$("props");pr.innerHTML="";s.p.forEach(function(p){var x=el("span","",p[0]);x.style.left=p[1]+"%";x.style.top=p[2]+"%";x.style.fontSize=p[3]+"px";pr.appendChild(x);});
+ var who=[];sc.steps.forEach(function(t){if(t.k==="line"&&cur.cast[t.a]&&who.indexOf(t.a)<0)who.push(t.a);});
+ var C=$("cast");C.innerHTML="";P.actors={};
+ var pos=POS[who.length]||[50];var size=who.length>4?56:who.length>2?70:84;
+ who.forEach(function(ai,k){var a=cur.cast[ai];var d=el("div","actor",'<span class="am"></span><span class="mw"><span class="ae">'+a.e+'</span></span><span class="an">'+esc(a.n)+'</span>');
+  d.querySelector(".ae").style.fontSize=size+"px";d.style.left=pos[k]+"%";C.appendChild(d);P.actors[ai]=d;});
+}
+function nextStep(){
+ hush();P.st++;var sc=cur.scenes[P.sc];
+ if(P.st>=sc.steps.length){later(800,nextScene);return;}
+ var s=sc.steps[P.st];
+ if(s.k==="fx"){doFx(s.fx);later(s.fx==="wait"?2000:s.fx==="drum"?2300:1500,nextStep);return;}
+ var a=cur.cast[s.a];var d=P.actors[s.a];if(!a||!d){nextStep();return;}
+ for(var k in P.actors){P.actors[k].className="actor dim"+(P.actors[k]._m?" m-"+P.actors[k]._m:"")+(P.actors[k]._gone?" gone":"");}
+ d._gone=false;var mood=s.m||guessMood(s.t);d._m=mood;d.className="actor talk m-"+mood;
+ var ae=d.querySelector(".ae");
+ if(s.mv!=="sleep"){var z=d.querySelector(".zz");if(z)z.parentNode.removeChild(z);}
+ ae.className="ae";void ae.offsetWidth;
+ if(s.mv==="left")d.style.left=Math.max(10,(parseFloat(d.style.left)||50)-25)+"%";
+ else if(s.mv==="right")d.style.left=Math.min(90,(parseFloat(d.style.left)||50)+25)+"%";
+ else if(s.mv&&s.mv!=="leave")ae.className="ae "+s.mv;
+ if(s.mv==="sleep"&&!d.querySelector(".zz"))d.appendChild(el("span","zz","💤"));
+ d.querySelector(".am").textContent=findIn(MOODS,mood)[2];startFeel(d,mood);
+ var B=$("bubble");
+ if(s.t||s.v){B.innerHTML='<span class="who">'+a.e+" "+esc(a.n)+" ("+findIn(MOODS,mood)[1].toLowerCase()+")"+'</span>'+(s.t?esc(s.t):"🎤 ...");B.style.display="block";
+  B.style.fontStyle=mood==="whisper"?"italic":"normal";B.style.fontSize=(mood==="angry"||mood==="surprised")?"24px":(mood==="whisper"||mood==="shy")?"18px":"21px";B.style.borderColor=MCOL[mood]||"#fff";}
+ else{B.style.display="none";if(s.mv==="sleep")snd("snore");}
+ var tk=P.token,step=P.st,scn=P.sc;
+ function after(){stopFeel();if(!P||P.token!==tk||P.st!==step||P.sc!==scn)return;d.className="actor m-"+mood;
+  if(s.mv==="leave"){d.className="actor gone";d._gone=true;}
+  later(250,nextStep);}
+ if(s.t||s.v)sayLine(s,a,after);else setTimeout(after,1500);
+}
+$("skipBtn").onclick=function(){if(!P)return;hush();clearTimeout(P.timer);P.token={};
+ if(P.sc<0){$("big").className="";nextScene();}else if(P.sc<cur.scenes.length)nextStep();};
+var MCOL={happy:"#ffd84a",sad:"#5aa0ff",angry:"#ff3b3b",scared:"#9be7ff",sleepy:"#b39ddb",surprised:"#ff9f1a",silly:"#5dff9c",love:"#ff5fa8",shy:"#ffb3d1",cool:"#00e0c0",whisper:"#c0c0c0"};
+var FEEL={happy:[["✨","🎵","⭐"],-1],sad:[["💧"],1],angry:[["💢","💨","🔥"],-1],scared:[["💦","❕"],-1],sleepy:[["💤"],-1],surprised:[["❗","❓","❗"],-1],silly:[["🎉","🤪","🌀"],-1],love:[["💖","💕","💗"],-1],shy:[["🌸","💗"],-1],cool:[["⭐","✨"],-1],whisper:[["🤫","…"],-1]};
+function guessMood(t){t=(t||"").toLowerCase();
+ if(/love|best friend|cute|hug|kiss|❤/.test(t))return "love";
+ if(/yawn|sleep|zzz|tired|good night|bed/.test(t))return "sleepy";
+ if(/help|scared|monster|eek|ghost|what was that|afraid/.test(t))return "scared";
+ if(/stop|mine|mad|grr|angry|hate|go away|hey!/.test(t))return "angry";
+ if(/sad|sorry|lost|cry|miss|alone|oh no/.test(t))return "sad";
+ if(/shh|psst|secret|whisper|tiptoe/.test(t))return "whisper";
+ if(/ha ha|haha|hehe|silly|banana|boop|lol/.test(t))return "silly";
+ if(/wow|whoa|no way|\?!|!\?|really\?|look/.test(t))return "surprised";
+ if(/um+\.|hi\.\.\.|can i/.test(t))return "shy";
+ return "happy";}
+var feelT=null;
+function startFeel(d,mood){stopFeel();var f=FEEL[mood];if(!f)return;var L=$("fly");
+ function puff(){var r=d.getBoundingClientRect(),q=L.getBoundingClientRect();var e=el("span","fl",pick(f[0]));e.style.fontSize="28px";
+  var x=r.left-q.left+r.width*rnd(0.2,0.8),y=r.top-q.top+r.height*(f[1]>0?0.35:0.15);e.style.left=x+"px";e.style.top=y+"px";
+  e.style.setProperty("--dx",rnd(-40,40)+"px");e.style.setProperty("--dy",(f[1]>0?rnd(60,110):-rnd(60,120))+"px");e.style.setProperty("--r",rnd(-40,40)+"deg");
+  L.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},2100);}
+ puff();feelT=setInterval(puff,350);}
+function stopFeel(){if(feelT){clearInterval(feelT);feelT=null;}}
+function doFx(k){
+ if(k!=="wait"&&k!=="clear")snd(k);
+ var W=$("weather"),i,d;
+ if(k==="rain"){clearWeather();for(i=0;i<60;i++){d=el("div","drop");d.style.left=rnd(0,100)+"%";d.style.animationDuration=rnd(0.5,0.9)+"s";d.style.animationDelay=rnd(0,1)+"s";W.appendChild(d);}}
+ if(k==="snow"){clearWeather();for(i=0;i<40;i++){d=el("div","flake","❄");d.style.left=rnd(0,100)+"%";d.style.animationDuration=rnd(3,6)+"s";d.style.animationDelay=rnd(0,4)+"s";d.style.fontSize=rnd(10,22)+"px";W.appendChild(d);}}
+ if(k==="sparkle"){for(i=0;i<16;i++){d=el("div","spark",pick(["✨","⭐","🌟"]));d.style.left=rnd(3,95)+"%";d.style.top=rnd(5,80)+"%";d.style.animationDelay=rnd(0,1)+"s";W.appendChild(d);}}
+ if(k==="hearts")fly(["💖","💕","💗"],20);
+ if(k==="clear")clearWeather();
+ if(k==="night")$("night").style.opacity=0.55;
+ if(k==="day")$("night").style.opacity=0;
+ if(k==="thunder"){var f=$("flash");f.style.transition="none";f.style.opacity=0.9;setTimeout(function(){f.style.transition="opacity .6s";f.style.opacity=0;},120);}
+ if(k==="clap"){audHop(true);fly(["👏","🌹","⭐"],14);setTimeout(function(){audHop(false);},2500);}
+ if(k==="laugh"){audFace("😂");setTimeout(function(){audFace(null);},2200);}
+ if(k==="gasp"){audFace("😮");setTimeout(function(){audFace(null);},2000);}
+ if(k==="snore")fly(["💤"],8);
+}
+function clearWeather(){$("weather").innerHTML="";}
+function audHop(on){var s=$("aud").children;for(var i=0;i<s.length;i++){s[i].className=on?"hop":"";s[i].style.animationDelay=rnd(0,0.3)+"s";}}
+function audFace(f){var s=$("aud").children;for(var i=0;i<s.length;i++){if(!s[i]._f)s[i]._f=s[i].textContent;s[i].textContent=f&&Math.random()<0.8?f:s[i]._f;}}
+function fly(list,n){var L=$("fly"),W=L.clientWidth||300,H=L.clientHeight||300;for(var i=0;i<n;i++){(function(i){setTimeout(function(){var e=el("span","fl",pick(list));e.style.left=rnd(0.05,0.9)*W+"px";e.style.top=H+"px";e.style.setProperty("--dx",rnd(-60,60)+"px");e.style.setProperty("--dy",-rnd(0.4,0.95)*H+"px");e.style.setProperty("--r",rnd(-200,200)+"deg");L.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},2100);},i*70);})(i);}}
+function theEnd(){
+ $("bubble").style.display="none";$("skipBtn").style.display="none";
+ var C=$("cast");C.innerHTML="";clearWeather();$("night").style.opacity=0;$("stage").className="";
+ var n=cur.cast.length,pos=POS[n]||[50];
+ cur.cast.forEach(function(a,k){var d=el("div","actor",'<span class="am"></span><span class="mw"><span class="ae">'+a.e+'</span></span><span class="an">'+esc(a.n)+'</span>');d.querySelector(".ae").style.fontSize=(n>4?56:70)+"px";d.style.left=pos[k]+"%";C.appendChild(d);
+  setTimeout(function(){d.querySelector(".ae").className="ae bow";},400+k*250);});
+ big('THE END 🌟<br><span style="font-size:20px">Directed by '+esc(director())+'</span>');
+ snd("fanfare");setTimeout(function(){applause(1,4);},500);audHop(true);fly(["🌹","👏","⭐","💐","🌹"],36);
+ $("endBox").style.display="block";
+}
+$("bowAgain").onclick=function(){ac();applause(1,3);audHop(true);fly(["🌹","👏","⭐","💐"],30);var a=$("cast").querySelectorAll(".ae");for(var i=0;i<a.length;i++){a[i].className="ae";void a[i].offsetWidth;a[i].className="ae bow";}};
+$("replayBtn").onclick=function(){ac();play();};
+function leavePlay(){stopPlay();if(cur&&cur.example){renderHome();show("homeScr");}else{renderEdit();show("editScr");}}
+$("editBack").onclick=leavePlay;$("stopBtn").onclick=leavePlay;
+function stopPlay(){hush();if(P){clearTimeout(P.timer);P.token={};}P=null;audHop(false);}
+
+/* ================= START ================= */
+load();renderHome();
+/* came back? open the show she was working on */
+(function(){var w="";try{w=localStorage.getItem("studio_where")||"";}catch(e){}if(w.indexOf("edit:")!==0)return;var id=w.slice(5),d=getDraft(),f=null;
+ if(d&&d.id===id){f=d;changed=true;}else shows.forEach(function(x){if(x.id===id)f=x;});
+ if(f){cur=f;renderEdit();show("editScr");}})();
+if(synth&&synth.getVoices)synth.getVoices();
+})();
+</script>
+</body>
+</html>

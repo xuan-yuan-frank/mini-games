@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Chef Rush</title>
+<meta name="claude:search" content="Chef Rush is a cooking game like Overcooked. You pick a chef character, pick a shop (hot dog stand, sandwich shop or burger diner) and a level, then grab ingredients, grill and chop them, build the order on a plate and serve it before the customer runs out of patience. It has a tiled kitchen, cartoon animal chefs and order tickets across the top.">
+<style>
+:root{color-scheme:light;--red:#e8442f;--mus:#ffc93c;--ink:#2b1d14;--cream:#fff6e6;--wood:#c98a4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1d6fe0;outline-offset:2px}
+.screen{display:none;min-height:100vh;padding:16px;max-width:620px;margin:0 auto}
+.screen.on{display:block}
+h1{font-size:46px;line-height:1.05;margin:8px 0 4px;color:#fff;text-shadow:0 4px 0 #a92a19}
+h2{font-size:30px;line-height:1.05;margin:6px 0 14px;color:#fff}
+.sub{color:#ffe7d6;margin:0 0 18px}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--mus);font-size:22px;font-weight:700;box-shadow:0 5px 0 #c9921a;margin-top:16px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c9921a}
+.ghost{background:transparent;border:2px solid #ffd2c8;color:#fff;border-radius:12px;padding:8px 14px;min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.chefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ch{border:0;border-radius:18px;background:var(--cream);padding:12px 6px 10px;box-shadow:0 5px 0 #a92a19;position:relative}
+.ch .f{font-size:52px;display:block;line-height:1.1;margin-top:10px}
+.ch .hatm{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:22px;background:#fff;border-radius:14px 14px 4px 4px;box-shadow:0 0 0 2px #e9dccb}
+.ch b{display:block;font-size:17px}
+.ch.sel{background:var(--mus);outline:4px solid #fff}
+</style>
+<section class="screen on" id="s-chef">
+  <h1>Chef Rush</h1>
+  <p class="sub">Cook fast, serve faster. First, who's cooking today?</p>
+  <div class="chefs" id="chefs"></div>
+  <button class="big" id="toStore">Next: pick a shop</button>
+</section>
+
+<style>
+.cards{display:grid;gap:12px}
+.card{border:0;border-radius:18px;background:var(--cream);padding:14px 16px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;box-shadow:0 5px 0 #a92a19}
+.card .ic{font-size:50px;grid-row:span 2}
+.card b{font-size:22px}
+.card small{font-size:14px;color:#6b5444}
+.stars{color:#f2a900;font-size:18px;letter-spacing:2px}
+.how{background:#fff3;border-radius:14px;padding:10px 14px;color:#fff;margin-top:16px;font-size:15px}
+.how ol{margin:4px 0 0;padding-left:20px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<section class="screen" id="s-store">
+  <div class="row"><button class="ghost" data-go="s-chef">Back</button></div>
+  <h2>Where do you work?</h2>
+  <div class="cards" id="stores"></div>
+</section>
+
+<section class="screen" id="s-level">
+  <div class="row"><button class="ghost" data-go="s-store">Back</button></div>
+  <h2 id="lvTitle">Pick a level</h2>
+  <div class="cards" id="levels"></div>
+  <div class="how"><b>How to play</b>
+    <ol>
+      <li>Tap a crate to grab an ingredient. Your chef walks over.</li>
+      <li>Meat goes on the grill. Veggies go on the chopping board.</li>
+      <li>Tap a plate to add the ready food to it.</li>
+      <li>Carry the plate to the yellow window to serve it.</li>
+      <li>Don't let the grill burn things. Burnt food goes in the trash.</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+#s-game{padding:10px 10px 20px}
+.hud{display:flex;gap:8px;align-items:center;color:#fff;font-weight:700;font-size:20px;margin-bottom:8px}
+.hud .pill{background:#0003;border-radius:999px;padding:4px 14px}
+.hud .sp{flex:1}
+#timer.low{background:#fff;color:var(--red)}
+.orders{display:flex;gap:8px;overflow-x:auto;min-height:104px;padding-bottom:6px}
+.ord{flex:none;width:118px;background:#fff;border-radius:12px;padding:6px 8px;box-shadow:0 4px 0 #a92a19;animation:pop .25s}
+.ord .d{font-size:28px;line-height:1}
+.ord .nm{font-size:13px;font-weight:700;line-height:1.1}
+.ord .gs{font-size:17px;min-height:22px}
+.ord .pb{height:7px;border-radius:5px;background:#eee;overflow:hidden;margin-top:3px}
+.ord .pb i{display:block;height:100%;background:#3fb950;width:100%}
+.ord.hurry .pb i{background:var(--red)}
+.ord.hurry{animation:shake .4s infinite}
+@keyframes pop{from{transform:scale(.6)}}
+@keyframes shake{50%{transform:rotate(2deg)}}
+.kitchen{position:relative;width:min(100%,560px);aspect-ratio:4/5;margin:0 auto;border-radius:18px;padding:.4em;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:.35em;background:repeating-conic-gradient(#f6efe2 0 25%,#e4d9c6 0 50%) 0 0/2.6em 2.6em;border:6px solid #7a3b1d;overflow:hidden}
+.stn{position:relative;border:0;border-radius:.6em;background:#d8d2c6;box-shadow:inset 0 -.35em 0 #0002,0 .2em 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.2em}
+.stn .slot{font-size:2.1em;line-height:1;min-height:1.1em;display:flex;align-items:center;justify-content:center}
+.stn .lab{font-size:.62em;font-weight:600;position:absolute;bottom:.25em;left:0;right:0;text-align:center}
+.stn .bar{position:absolute;top:.35em;left:12%;right:12%;height:.4em;border-radius:1em;background:#0004;overflow:hidden;display:none}
+.stn .bar i{display:block;height:100%;width:0;background:#3fb950}
+.stn.showbar .bar{display:block}
+.k-crate{background:#d99a5b;box-shadow:inset 0 0 0 .2em #a8672f,inset 0 -.35em 0 #0002}
+.k-grill{background:repeating-linear-gradient(90deg,#3a3a3a 0 .3em,#555 .3em .45em);color:#fff}
+.k-grill.hot{box-shadow:inset 0 0 1em #ff5a1f,0 .2em 0 #0003}
+.k-grill.warn .bar i{background:#ff8a00!important;animation:blink .3s infinite}
+.k-board{background:#f0d29d;box-shadow:inset 0 0 0 .25em #c99a55}
+.k-serve{background:var(--mus);box-shadow:inset 0 0 0 .2em #c9921a}
+.k-trash{background:#7d9a83;color:#fff}
+@keyframes blink{50%{opacity:.3}}
+.floor{grid-row:2/5;grid-column:2/4}
+.ing{display:inline-block;line-height:1}
+.ing.cooked{filter:sepia(.6) saturate(1.6) brightness(.8)}
+.ing.burnt{filter:grayscale(1) brightness(.25)}
+.ing.chopped{transform:scale(.7) rotate(-15deg);text-shadow:.3em .2em 0 #0002}
+.sau{display:inline-block;width:1.25em;height:.45em;border-radius:1em;background:#f4a0a0;box-shadow:inset 0 -.1em 0 #0002;vertical-align:middle}
+.ing.cooked:has(.sau){filter:none}.ing.cooked .sau{background:#a3532b}
+.plate{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#fff;box-shadow:0 0 0 .08em #ccc,0 .08em 0 .08em #0002;font-size:.75em;gap:0}
+.plate .ing{font-size:.45em}
+.plate .dish{font-size:1em;font-weight:400}
+.chef{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center}
+.chef::before{content:"";position:absolute;bottom:-.1em;width:80%;height:22%;border-radius:50%;background:#0003}
+.chef .face{position:relative;font-size:2.5em;line-height:1}
+.chef .hat{position:absolute;top:-.25em;left:50%;transform:translateX(-50%);width:1.5em;height:.8em;background:#fff;border-radius:.6em .6em .15em .15em;box-shadow:0 0 0 .06em #ddd;z-index:1}
+.chef .held{position:absolute;right:-.7em;top:-.3em;font-size:1.5em;z-index:2}
+.chef.chop .face{animation:bob .18s infinite}
+@keyframes bob{50%{transform:translateY(-.15em) rotate(-6deg)}}
+#toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.8em;padding:.3em .8em;border-radius:1em;z-index:9;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.fx{position:absolute;z-index:9;font-weight:700;font-size:1.1em;color:#1a7f37;text-shadow:0 2px 0 #fff;pointer-events:none;animation:up 1s forwards}
+.fx.bad{color:var(--red)}
+@keyframes up{to{transform:translateY(-2.5em);opacity:0}}
+</style>
+<section class="screen" id="s-game">
+  <div class="hud">
+    <button class="ghost" id="quit">Quit</button>
+    <span class="sp"></span>
+    <span class="pill" id="score">0 coins</span>
+    <span class="pill" id="timer">2:00</span>
+  </div>
+  <div class="orders" id="orders"></div>
+  <div class="kitchen" id="kitchen"></div>
+</section>
+
+<style>
+.res{background:var(--cream);border-radius:20px;padding:20px;text-align:center;box-shadow:0 6px 0 #a92a19}
+.res .bigstars{font-size:54px;letter-spacing:6px;color:#f2a900}
+.res .bigstars .off{color:#e2d6c3}
+.res .n{font-size:44px;font-weight:700;line-height:1}
+.res p{margin:6px 0}
+</style>
+<section class="screen" id="s-end">
+  <h2 id="endTitle">Shift over!</h2>
+  <div class="res">
+    <div class="bigstars" id="endStars"></div>
+    <div class="n" id="endScore"></div>
+    <p>coins earned</p>
+    <p id="endInfo"></p>
+  </div>
+  <button class="big" id="again">Play again</button>
+  <button class="big" id="next">Next level</button>
+  <button class="big" id="menu" style="background:#fff;box-shadow:0 5px 0 #c9b9a5">Pick another shop</button>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let save={};try{save=JSON.parse(localStorage.getItem('chefrush')||'{}')}catch(e){}
+const keep=()=>{try{localStorage.setItem('chefrush',JSON.stringify(save))}catch(e){}};
+
+const CHEFS=[{id:'cat',n:'Mochi',e:'🐱'},{id:'panda',n:'Bao',e:'🐼'},{id:'fox',n:'Rusty',e:'🦊'},{id:'pen',n:'Pip',e:'🐧'},{id:'bun',n:'Clover',e:'🐰'},{id:'bear',n:'Waffles',e:'🐻'}];
+const ING={
+ bun:{n:'Bun',e:'🥖'},sausage:{n:'Sausage',e:'<i class="sau"></i>',cook:1},onion:{n:'Onion',e:'🧅',chop:1},ketchup:{n:'Ketchup',e:'🥫'},
+ bread:{n:'Bread',e:'🍞'},cheese:{n:'Cheese',e:'🧀'},bacon:{n:'Bacon',e:'🥓',cook:1},lettuce:{n:'Lettuce',e:'🥬',chop:1},tomato:{n:'Tomato',e:'🍅',chop:1},
+ bbun:{n:'Bun',e:'🥯'},patty:{n:'Patty',e:'🥩',cook:1}
+};
+const STORES=[
+ {id:'hotdog',n:'Hot Dog Stand',dish:'🌭',ings:['bun','sausage','onion','ketchup'],grills:2,rec:[
+  {n:'Hot dog',need:['bun','sausage'],pts:20},{n:'Ketchup dog',need:['bun','sausage','ketchup'],pts:28},
+  {n:'Onion dog',need:['bun','sausage','onion'],pts:35},{n:'The works',need:['bun','sausage','onion','ketchup'],pts:45}]},
+ {id:'sandwich',n:'Sandwich Shop',dish:'🥪',ings:['bread','cheese','bacon','lettuce','tomato'],grills:1,rec:[
+  {n:'Cheese sandwich',need:['bread','cheese'],pts:20},{n:'Bacon melt',need:['bread','bacon','cheese'],pts:32},
+  {n:'Veggie',need:['bread','lettuce','tomato'],pts:35},{n:'Club',need:['bread','bacon','lettuce','tomato'],pts:50}]},
+ {id:'burger',n:'Burger Diner',dish:'🍔',ings:['bbun','patty','cheese','lettuce','tomato'],grills:2,rec:[
+  {n:'Burger',need:['bbun','patty'],pts:22},{n:'Cheeseburger',need:['bbun','patty','cheese'],pts:30},
+  {n:'Garden burger',need:['bbun','patty','lettuce','tomato'],pts:45},{n:'Deluxe',need:['bbun','patty','cheese','lettuce','tomato'],pts:60}]}
+];
+const LEVELS=[
+ {n:'Level 1: Easy',d:'Slow customers, 2 recipes',time:120,every:17,max:3,rec:2,pat:65,stars:[50,110,170]},
+ {n:'Level 2: Busy',d:'More customers, 3 recipes',time:150,every:13,max:4,rec:3,pat:55,stars:[110,210,300]},
+ {n:'Level 3: Rush hour',d:'Fast and hungry, all 4 recipes',time:180,every:10,max:5,rec:4,pat:48,stars:[170,320,450]}
+];
+const COOK=6,WARN=10,BURN=14,CHOP=1.4;
+
+let chefId=save.chef||'cat',store=null,lvl=0,G=null;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+
+/* ---------- menus ---------- */
+function drawChefs(){
+ $('#chefs').innerHTML=CHEFS.map(c=>`<button class="ch ${c.id===chefId?'sel':''}" data-id="${c.id}"><span class="hatm"></span><span class="f">${c.e}</span><b>${c.n}</b></button>`).join('');
+ $('#chefs').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{chefId=b.dataset.id;save.chef=chefId;keep();beep(660,.08);drawChefs()});
+}
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function drawStores(){
+ $('#stores').innerHTML=STORES.map((s,i)=>{
+  const got=[0,1,2].reduce((a,l)=>a+((save[s.id+l])||0),0);
+  return `<button class="card" data-i="${i}"><span class="ic">${s.dish}</span><b>${s.n}</b><small>${s.rec.map(r=>r.n).join(' · ')}<br><span class="stars">${got} / 9 stars</span></small></button>`}).join('');
+ $('#stores').querySelectorAll('.card').forEach(b=>b.onclick=()=>{store=STORES[+b.dataset.i];beep(660,.08);drawLevels();show('s-level')});
+}
+function drawLevels(){
+ $('#lvTitle').textContent=store.dish+' '+store.n;
+ $('#levels').innerHTML=LEVELS.map((l,i)=>`<button class="card" data-i="${i}"><span class="ic" style="font-size:38px">${i+1}</span><b>${l.n.split(': ')[1]}</b><small>${l.d} · ${l.time/60|0}:${String(l.time%60).padStart(2,'0')} shift<br><span class="stars">${starStr(save[store.id+i]||0)}</span></small></button>`).join('');
+ $('#levels').querySelectorAll('.card').forEach(b=>b.onclick=()=>{lvl=+b.dataset.i;start()});
+}
+$('#toStore').onclick=()=>{drawStores();show('s-store')};
+
+/* ---------- sound ---------- */
+let AC;
+function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ---------- items ---------- */
+const newItem=k=>({k,s:(ING[k].cook||ING[k].chop)?'raw':'ok',t:0});
+const ready=it=>ING[it.k].cook?it.s==='cooked':ING[it.k].chop?it.s==='chopped':true;
+const icon=(k,s)=>`<span class="ing ${s||''}">${ING[k].e}</span>`;
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function match(items){return store.rec.find(r=>same(r.need,items))}
+function itemHTML(it){
+ if(it.plate){const r=it.items.length&&match(it.items);
+  return `<span class="plate">${r?`<span class="dish">${store.dish}</span>`:it.items.map(k=>icon(k,ING[k].cook?'cooked':ING[k].chop?'chopped':'')).join('')}</span>`}
+ return icon(it.k,it.s);
+}
+
+/* ---------- game ---------- */
+const PER=[[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[4,3],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0]];
+let walkT=0,chopT=0,raf=0,toastT=0;
+function start(){
+ const L=LEVELS[lvl];
+ const list=store.ings.map(k=>({kind:'crate',ing:k}));
+ for(let i=0;i<store.grills;i++)list.push({kind:'grill'});
+ list.push({kind:'board'},{kind:'counter',item:{plate:1,items:[]}},{kind:'counter',item:{plate:1,items:[]}},{kind:'serve'},{kind:'trash'});
+ while(list.length<14)list.push({kind:'counter'});
+ G={L,S:list,held:null,orders:[],score:0,time:L.time,next:1.5,served:0,missed:0,busy:0,run:true,last:0,oid:0};
+ const k=$('#kitchen');
+ k.innerHTML=list.map((s,i)=>{const [r,c]=PER[i];
+  const lab={crate:ING[s.ing]?.n,grill:'Grill',board:'Chop',counter:'Counter',serve:'Serve',trash:'Trash'}[s.kind];
+  return `<button class="stn k-${s.kind}" data-i="${i}" style="grid-area:${r+1}/${c+1}"><span class="bar"><i></i></span><span class="slot"></span><span class="lab">${lab}</span></button>`}).join('')
+  +`<div class="floor"></div><div class="chef" id="chef"><span class="face">${CHEFS.find(c=>c.id===chefId).e}<span class="hat"></span></span><span class="held"></span></div><div id="toast"></div>`;
+ list.forEach((s,i)=>{s.el=k.children[i];s.el.onclick=()=>tap(i)});
+ list.forEach(s=>{if(s.kind==='crate')s.el.querySelector('.slot').innerHTML=icon(s.ing);if(s.kind==='serve')s.el.querySelector('.slot').textContent='🛎️';if(s.kind==='trash')s.el.querySelector('.slot').textContent='🗑️'});
+ show('s-game');fit();renderAll();renderOrders();hud();
+ cancelAnimationFrame(raf);G.last=performance.now();raf=requestAnimationFrame(loop);
+}
+function fit(){const k=$('#kitchen');k.style.fontSize=(k.clientWidth/19)+'px'}
+addEventListener('resize',()=>G&&fit());
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300);beep(200,.12,'square')}
+function fx(i,t,bad){const s=G.S[i].el,e=document.createElement('span');e.className='fx'+(bad?' bad':'');e.textContent=t;e.style.left=s.offsetLeft+'px';e.style.top=s.offsetTop+'px';$('#kitchen').appendChild(e);setTimeout(()=>e.remove(),1000)}
+
+function tap(i){
+ if(!G||!G.run)return;
+ if(performance.now()<G.busy){toast('Chopping…');return}
+ const ch=$('#chef'),k=$('#kitchen'),kr=k.getBoundingClientRect(),cr=ch.getBoundingClientRect(),sr=G.S[i].el.getBoundingClientRect();
+ const cx=(cr.left+cr.width/2-kr.left)/kr.width*100,cy=(cr.top+cr.height/2-kr.top)/kr.height*100;
+ let tx=(sr.left+sr.width/2-kr.left)/kr.width*100,ty=(sr.top+sr.height/2-kr.top)/kr.height*100;
+ tx+=(50-tx)*.4;ty+=(50-ty)*.4;
+ const dur=Math.max(.1,Math.hypot(tx-cx,(ty-cy)*1.25)/150);
+ ch.style.transition='none';ch.style.left=cx+'%';ch.style.top=cy+'%';ch.offsetWidth;
+ ch.style.transition=`left ${dur}s linear,top ${dur}s linear`;ch.style.left=tx+'%';ch.style.top=ty+'%';
+ clearTimeout(walkT);walkT=setTimeout(()=>act(i),dur*1000);
+}
+function addTo(p,it){
+ if(!ready(it)){toast(it.s==='burnt'?'Burnt! Put it in the trash':ING[it.k].cook?'Cook it on the grill first!':'Chop it first!');return false}
+ if(p.items.includes(it.k)){toast('Already has '+ING[it.k].n.toLowerCase());return false}
+ p.items.push(it.k);beep(880,.08);return true;
+}
+function act(i){
+ if(!G.run)return;
+ const s=G.S[i];let h=G.held;
+ switch(s.kind){
+ case'crate':
+  if(!h){G.held=newItem(s.ing);beep(520,.07)}
+  else if(h.plate&&!(ING[s.ing].cook||ING[s.ing].chop))addTo(h,newItem(s.ing));
+  else toast('Your hands are full!');break;
+ case'grill':
+  if(h&&!h.plate){if(!ING[h.k].cook)toast("That doesn't go on the grill");else if(s.item)toast('Grill is busy');else if(h.s==='burnt')toast('Too burnt! Trash it');else{s.item=h;G.held=null;beep(300,.15,'sawtooth')}}
+  else if(!h&&s.item){G.held=s.item;s.item=null;beep(520,.07)}
+  else if(h&&h.plate&&s.item){if(addTo(h,s.item))s.item=null}
+  else toast(h?'Grill is empty':'Grill is empty');break;
+ case'board':
+  if(h&&!h.plate){if(!ING[h.k].chop)toast("You can't chop that");else if(h.s==='chopped')toast('Already chopped!');else if(s.item)toast('Board is busy');else{s.item=h;G.held=null;chop(i)}}
+  else if(!h&&s.item){if(s.item.s!=='chopped')chop(i);else{G.held=s.item;s.item=null;beep(520,.07)}}
+  else if(h&&h.plate&&s.item){if(addTo(h,s.item))s.item=null}
+  else toast('Bring a veggie to chop');break;
+ case'counter':
+  if(!h){if(s.item){G.held=s.item;s.item=null;beep(520,.07)}else toast('Nothing here')}
+  else if(!s.item){s.item=h;G.held=null;beep(420,.07)}
+  else if(s.item.plate&&!h.plate){if(addTo(s.item,h))G.held=null}
+  else if(h.plate&&!s.item.plate){if(addTo(h,s.item))s.item=null}
+  else toast('No room here');break;
+ case'serve':
+  if(h&&h.plate){if(!h.items.length)toast('The plate is empty!');else serve(i,h)}
+  else toast('Bring food on a plate');break;
+ case'trash':
+  if(!h)toast('Nothing to throw away');
+  else if(h.plate){if(h.items.length){h.items=[];beep(150,.15)}else toast('Plate is already clean')}
+  else{G.held=null;beep(150,.15)}break;
+ }
+ renderAll();
+}
+function chop(i){
+ const s=G.S[i];G.busy=performance.now()+CHOP*1000;s.chop=performance.now();$('#chef').classList.add('chop');
+ let n=0;const tick=setInterval(()=>{beep(700+n*40,.04,'square');if(++n>4)clearInterval(tick)},250);
+ clearTimeout(chopT);chopT=setTimeout(()=>{$('#chef').classList.remove('chop');s.chop=0;if(s.item){s.item.s='chopped'}renderAll()},CHOP*1000);
+}
+function serve(i,p){
+ let idx=-1,best=1e9;G.orders.forEach((o,j)=>{if(same(o.r.need,p.items)&&o.id<best){best=o.id;idx=j}});
+ if(idx>=0){const o=G.orders[idx],tip=Math.round(10*o.left/o.pat),pts=o.r.pts+tip;G.score+=pts;G.served++;G.orders.splice(idx,1);fx(i,'+'+pts);beep(988,.1);setTimeout(()=>beep(1318,.15),100);
+  if(!G.orders.length)G.next=Math.min(G.next,2)}
+ else{G.score=Math.max(0,G.score-5);fx(i,'-5',1);toast('Nobody ordered that!')}
+ G.held=null;renderOrders();hud();setTimeout(plateBack,2000);
+}
+function plateBack(){if(!G||!G.run)return;const c=G.S.find(s=>s.kind==='counter'&&!s.item);if(c){c.item={plate:1,items:[]};renderAll()}else setTimeout(plateBack,1000)}
+
+function addOrder(){const pool=store.rec.slice(0,G.L.rec),r=pool[Math.random()*pool.length|0];G.orders.push({r,pat:G.L.pat,left:G.L.pat,id:++G.oid});beep(780,.08);renderOrders()}
+function renderOrders(){
+ $('#orders').innerHTML=G.orders.map(o=>`<div class="ord"><div class="d">${store.dish}</div><div class="nm">${o.r.n}</div><div class="gs">${o.r.need.map(k=>icon(k,ING[k].cook?'cooked':'')).join('')}</div><div class="pb"><i></i></div></div>`).join('');
+}
+function renderAll(){
+ G.S.forEach(s=>{
+  if(s.kind==='crate'||s.kind==='serve'||s.kind==='trash')return;
+  s.el.querySelector('.slot').innerHTML=s.item?itemHTML(s.item):'';
+  s.el.classList.toggle('hot',s.kind==='grill'&&!!s.item);
+  s.el.classList.toggle('showbar',(s.kind==='grill'&&!!s.item&&s.item.s!=='burnt')||(s.kind==='board'&&!!s.chop));
+ });
+ $('#chef .held').innerHTML=G.held?itemHTML(G.held):'';
+}
+function hud(){
+ $('#score').textContent=G.score+' coins';
+ const t=Math.max(0,Math.ceil(G.time));$('#timer').textContent=(t/60|0)+':'+String(t%60).padStart(2,'0');$('#timer').classList.toggle('low',t<=15);
+}
+function loop(now){
+ if(!G.run)return;
+ const dt=Math.min(.1,(now-G.last)/1000);G.last=now;
+ G.time-=dt;if(G.time<=0){end();return}
+ G.next-=dt;if(G.next<=0){if(G.orders.length<G.L.max)addOrder();G.next=G.L.every}
+ let ch=false;
+ for(let j=G.orders.length-1;j>=0;j--){const o=G.orders[j];o.left-=dt;if(o.left<=0){G.orders.splice(j,1);G.missed++;G.score=Math.max(0,G.score-10);toast('A customer left hungry!');ch=true}}
+ if(ch)renderOrders();
+ const bars=$('#orders').children;G.orders.forEach((o,j)=>{const b=bars[j];if(!b)return;const f=o.left/o.pat;b.querySelector('i').style.width=f*100+'%';b.classList.toggle('hurry',f<.25)});
+ G.S.forEach(s=>{
+  if(s.kind==='grill'&&s.item){const it=s.item;it.t+=dt;
+   if(it.s==='raw'&&it.t>=COOK){it.s='cooked';beep(1046,.12);renderAll()}
+   else if(it.s==='cooked'&&it.t>=BURN){it.s='burnt';toast('Oh no, it burnt!');renderAll()}
+   const bi=s.el.querySelector('.bar i');bi.style.width=Math.min(100,it.t/COOK*100)+'%';
+   s.el.classList.toggle('warn',it.s==='cooked'&&it.t>=WARN)}
+  else if(s.kind==='grill')s.el.classList.remove('warn');
+  if(s.kind==='board'&&s.chop)s.el.querySelector('.bar i').style.width=Math.min(100,(now-s.chop)/(CHOP*10))+'%';
+ });
+ hud();raf=requestAnimationFrame(loop);
+}
+function end(){
+ G.run=false;clearTimeout(walkT);clearTimeout(chopT);
+ const st=G.L.stars.filter(x=>G.score>=x).length,key=store.id+lvl;
+ if(st>(save[key]||0)){save[key]=st;keep()}
+ $('#endTitle').textContent=st===3?'Amazing shift!':st?'Shift over!':'Keep practising!';
+ $('#endStars').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'':'off'}">★</span>`).join('');
+ $('#endScore').textContent=G.score;
+ $('#endInfo').textContent=`${G.served} served · ${G.missed} missed · next star at ${G.L.stars[st]??'—'} coins`;
+ $('#next').style.display=lvl<2?'block':'none';
+ show('s-end');beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.25),300);
+}
+$('#quit').onclick=()=>{if(G){G.run=false;clearTimeout(walkT);clearTimeout(chopT)}drawLevels();show('s-level')};
+$('#again').onclick=()=>start();
+$('#next').onclick=()=>{lvl++;start()};
+$('#menu').onclick=()=>{drawStores();show('s-store')};
+drawChefs();
+}
+</script>
+</body>
+</html>
