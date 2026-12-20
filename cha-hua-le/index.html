@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>插花乐 · 奶奶的插花游戏</title>
+<meta name="claude:search" content="Flower arranging game for Grandma: put flowers in a vase, drag them into place, and get a score for how pretty it looks. Chinese by default, with English, French, Spanish and Japanese.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6ead8;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans JP","Hiragino Sans",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;color:#3b2418}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;max-width:760px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer;border:0;touch-action:manipulation;color:inherit}
+/* home */
+#home{background:linear-gradient(#fde3ea,#f9d2b8);align-items:center;overflow-y:auto;touch-action:pan-y;padding:14px 14px 30px}
+#home .logo{font-size:72px;line-height:1;margin-top:6px}
+#home h1{font-size:48px;margin:4px 0 0;color:#a3264b;letter-spacing:3px;text-align:center}
+#home .sub{font-size:23px;color:#7a3b2a;margin:4px 0 12px;text-align:center}
+#langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+#langs button{font-size:19px;padding:8px 13px;border-radius:12px;background:#fff7f0;box-shadow:0 3px 0 #d9a98d;font-weight:bold}
+#langs button.on{background:#a3264b;color:#fff;box-shadow:0 3px 0 #5e1229}
+#lvList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.lv .num{font-size:34px;display:block;line-height:1.1}
+.lv .vs{font-size:15px;color:#8a5a3e;display:block}
+.lv.lock{opacity:.45}
+.lv.next{outline:4px solid #a3264b}
+.chap{grid-column:1/-1;font-size:21px;font-weight:bold;color:#7a3b2a;text-align:left;margin-top:6px}
+#bCont{margin:4px 0 12px}
+#task .g{display:inline-block;margin:0 6px;white-space:nowrap}
+#timer{color:#c8321e}
+.lv{background:#fffaf4;border-radius:18px;padding:8px 4px;font-size:22px;font-weight:bold;color:#5a2a14;box-shadow:0 4px 0 #d9a98d;text-align:center}
+.lv canvas{display:block;margin:0 auto;width:96px;height:96px}
+.lv .st{color:#e8a100;font-size:22px;display:block;min-height:26px}
+.lv.free{grid-column:1/-1}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.big{font-size:25px;font-weight:bold;padding:14px 26px;border-radius:18px;background:#a3264b;color:#fff;box-shadow:0 5px 0 #5e1229}
+.big.alt{background:#3d7a4f;box-shadow:0 5px 0 #1f4a2b}
+.big.grey{background:#8a7466;box-shadow:0 5px 0 #4f3f35}
+.big:active{transform:translateY(3px);box-shadow:none}
+/* play */
+#play{background:#f6ead8}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px 2px;font-size:24px;font-weight:bold}
+.sm{background:#fff;font-size:20px;padding:9px 12px;border-radius:12px;box-shadow:0 3px 0 #d9a98d;font-weight:bold}
+#lvName{flex:1;text-align:center;color:#a3264b}
+#task{font-size:19px;padding:2px 12px 4px;text-align:center;line-height:1.3;color:#6b3b22}
+#stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;position:relative}
+#cv{display:block;border-radius:14px;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#hint{position:absolute;top:16%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);padding:10px 16px;border-radius:14px;font-size:21px;font-weight:bold;color:#a3264b;pointer-events:none;text-align:center;max-width:80%}
+#tray{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;touch-action:pan-x;flex:0 0 auto}
+.fl{flex:0 0 auto;width:86px;background:#fff;border-radius:16px;padding:4px 2px 4px;box-shadow:0 4px 0 #d9a98d;text-align:center;font-size:16px;font-weight:bold;position:relative}
+.fl canvas{width:62px;height:62px;display:block;margin:0 auto}
+.fl .n{position:absolute;top:-4px;right:-2px;background:#a3264b;color:#fff;border-radius:12px;min-width:26px;height:26px;line-height:26px;font-size:17px;padding:0 6px}
+.fl.out{opacity:.35}
+#acts{display:flex;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
+#acts button{flex:1;font-size:22px;font-weight:bold;padding:13px 4px;border-radius:16px;background:#fff;box-shadow:0 4px 0 #d9a98d}
+#acts #bScore{background:#a3264b;color:#fff;box-shadow:0 4px 0 #5e1229;flex:1.3}
+#acts button:disabled{opacity:.35}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(40,20,10,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}
+.ov.on{display:flex}
+.card{background:#fffaf4;border-radius:22px;padding:18px;max-width:520px;width:100%;max-height:100%;overflow-y:auto;touch-action:pan-y;text-align:center}
+.card h2{margin:0 0 6px;font-size:32px;color:#a3264b}
+.help{font-size:22px;line-height:1.6;text-align:left}
+#rScore{font-size:80px;font-weight:bold;color:#a3264b;line-height:1}
+#rStars{font-size:46px;color:#e8a100;letter-spacing:6px;min-height:52px}
+#rList{text-align:left;font-size:19px;margin:8px 0}
+#rList div{display:flex;flex-wrap:wrap;gap:2px 8px;padding:6px 4px;border-bottom:1px dashed #e4cbb8;align-items:baseline}
+#rList b{min-width:96px}
+#rList .p{margin-left:auto;font-weight:bold;white-space:nowrap}
+#rList .tip{color:#a3264b;font-size:18px;flex-basis:100%;order:3;padding-left:34px}
+#rSaved{font-size:17px;color:#3d7a4f;margin:6px 0}
+#albumGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#albumGrid div{background:#fff;border-radius:14px;padding:4px;box-shadow:0 3px 0 #d9a98d;font-size:20px;font-weight:bold;color:#a3264b}
+#albumGrid canvas{width:100%;display:block;border-radius:10px}
+#recList .rr{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:6px 10px;margin:8px 0;box-shadow:0 3px 0 #d9a98d;font-size:22px;font-weight:bold;text-align:left}
+#recList canvas{width:72px;height:96px;border-radius:8px;flex:none}
+#recList .sc{margin-left:auto;font-size:30px;color:#a3264b;text-align:right}
+#recList .sc small{display:block;font-size:18px;color:#e8a100}
+#rNew{font-size:26px;font-weight:bold;color:#e8a100;min-height:4px}
+#bigCv{width:100%;max-width:380px;border-radius:14px}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .5s}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen on">
+  <div class="logo">💐</div>
+  <h1 id="hTitle"></h1>
+  <div class="sub" id="hSub"></div>
+  <div id="langs"></div>
+  <button class="big" id="bCont"></button>
+  <div id="lvList"></div>
+  <div class="row">
+    <button class="big" id="bRec" style="background:#e8a100;box-shadow:0 5px 0 #8f6200"></button>
+    <button class="big alt" id="bAlbum"></button>
+    <button class="big grey" id="bHelp"></button>
+  </div>
+</div>
+
+<div id="play" class="screen">
+  <div id="top">
+    <button class="sm" id="bBack"></button>
+    <div id="lvName"></div>
+    <button class="sm" id="bVase"></button>
+  </div>
+  <div id="task"></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
+  <div id="tray"></div>
+  <div id="acts">
+    <button id="bRemove"></button>
+    <button id="bClear"></button>
+    <button id="bScore"></button>
+  </div>
+</div>
+
+<div class="ov" id="helpOv"><div class="card">
+  <h2>💐</h2><div class="help" id="helpTxt"></div>
+  <div class="row"><button class="big" id="bHelpOk"></button></div>
+</div></div>
+
+<div class="ov" id="resOv"><div class="card">
+  <div id="rVerdict" style="font-size:30px;font-weight:bold;color:#3b2418"></div>
+  <div id="rScore"></div>
+  <div id="rStars"></div>
+  <div id="rNew"></div>
+  <div id="rList"></div>
+  <div id="rSaved"></div>
+  <div class="row">
+    <button class="big grey" id="bKeep"></button>
+    <button class="big" id="bNext"></button>
+  </div>
+</div></div>
+
+<div class="ov" id="albOv"><div class="card">
+  <h2 id="albTitle"></h2>
+  <div id="albEmpty" style="font-size:20px;margin:16px 0"></div>
+  <div id="albumGrid"></div>
+  <div class="row"><button class="big grey" id="bAlbClose"></button></div>
+</div></div>
+
+<div class="ov" id="recOv"><div class="card">
+  <h2 id="recTitle"></h2>
+  <div id="recEmpty" style="font-size:20px;margin:16px 0"></div>
+  <div id="recList"></div>
+  <div class="row"><button class="big grey" id="bRecClose"></button></div>
+</div></div>
+
+<div class="ov" id="viewOv"><div class="card">
+  <canvas id="bigCv" width="600" height="800"></canvas>
+  <div id="viewInfo" style="font-size:22px;font-weight:bold;margin:6px 0"></div>
+  <div class="row">
+    <button class="big grey" id="bDel"></button>
+    <button class="big" id="bViewClose"></button>
+  </div>
+</div></div>
+
+<script>
+// ---------- languages ----------
+const LANGS=[['zh','中文','zh-CN'],['en','English','en'],['fr','Français','fr'],['es','Español','es'],['ja','日本語','ja']];
+const T={
+zh:{title:'插花乐',sub:'奶奶的插花游戏',album:'🖼 我的作品',help:'❓ 怎么玩',ok:'好的',back:'← 返回',remove:'拿走',clear:'清空',clear2:'再点一下',score:'⭐ 打分',vase:'换花瓶',keep:'再改改',next:'下一关 →',home:'回首页',saved:'已经存进「我的作品」',empty:'还没有作品。插好花点「打分」就会存进来。',del:'删除',close:'关闭',pts:'分',tap:'点下面的花，开始插花',
+ help_t:'1. 点下面的花，花就插进花瓶。<br>2. 用手指按住花朵，拖到喜欢的位置。<br>3. 点「打分」，看看插得美不美！<br>💾 你插的花会自动保存。',
+ lv:['第一瓶花','国色天香','矮碗插花','阳光满屋','自由插花'],
+ task:['把玫瑰和雏菊插进青花瓷瓶。','大牡丹是主角，放在中间偏下。','矮碗要插得宽一点、低一点。','向日葵配百合，插进玻璃罐。','随便插！可以换花瓶。'],
+ fl:{rose:'玫瑰',peony:'牡丹',tulip:'郁金香',lily:'百合',daisy:'雏菊',sun:'向日葵',lav:'薰衣草',baby:'满天星',leaf:'绿叶'},
+ vases:{blue:'青花瓷瓶',red:'红釉瓶',bowl:'陶碗',jar:'玻璃罐'},
+ verdict:['再试试！','不错哦！','真好看！','太美了！'],
+ cr:{count:'数量',height:'高度',balance:'平衡',spread:'宽度',space:'不挤',focal:'主花',green:'绿叶',variety:'搭配'},
+ tips:{count:'放5到11朵花，单数更好看',low:'花再插高一点',high:'花太高了，往下放一点',balance:'一边太重了，往另一边挪一挪',narrow:'往两边散开一点',wide:'太散了，往中间收一收',space:'有的花挤在一起了，分开一点',focal:'最大的花放在中间偏下',green:'加点绿叶或满天星',variety:'多用几种不同的花'}},
+en:{title:'Flower Vase!',sub:"Grandma's flower game",album:'🖼 My bouquets',help:'❓ How to play',ok:'OK',back:'← Back',remove:'Take out',clear:'Clear',clear2:'Tap again',score:'⭐ Score',vase:'Vase',keep:'Keep fixing',next:'Next →',home:'Home',saved:'Saved to My bouquets',empty:'No bouquets yet. Tap "Score" and it is saved here.',del:'Delete',close:'Close',pts:'pts',tap:'Tap a flower below to start',
+ help_t:'1. Tap a flower below to put it in the vase.<br>2. Hold a flower with your finger and drag it where you like.<br>3. Tap "Score" to see how pretty it is!<br>💾 Your bouquet saves by itself.',
+ lv:['First Vase','Peony Queen','Low Bowl','Sunny Room','Free Play'],
+ task:['Put roses and daisies in the blue-and-white vase.','The big peony is the star: put it low, in the middle.','A low bowl likes flowers wide and low.','Sunflowers and lilies in a glass jar.','Anything goes! You can change the vase.'],
+ fl:{rose:'Rose',peony:'Peony',tulip:'Tulip',lily:'Lily',daisy:'Daisy',sun:'Sunflower',lav:'Lavender',baby:"Baby's breath",leaf:'Leaves'},
+ vases:{blue:'Blue vase',red:'Red vase',bowl:'Clay bowl',jar:'Glass jar'},
+ verdict:['Try again!','Nice!','Very pretty!','Beautiful!'],
+ cr:{count:'Number',height:'Height',balance:'Balance',spread:'Width',space:'Room',focal:'Star flower',green:'Greenery',variety:'Mix'},
+ tips:{count:'Use 5 to 11 flowers; an odd number looks best',low:'Make it a bit taller',high:'Too tall, bring it down',balance:'One side is heavier, move some across',narrow:'Spread out to the sides',wide:'Too spread out, bring them in',space:'Some flowers are squashed, move them apart',focal:'Put the biggest flower low in the middle',green:"Add leaves or baby's breath",variety:'Use a few different flowers'}},
+fr:{title:'Le Joli Bouquet',sub:'Le jeu de fleurs de Mamie',album:'🖼 Mes bouquets',help:'❓ Comment jouer',ok:"D'accord",back:'← Retour',remove:'Enlever',clear:'Vider',clear2:'Encore',score:'⭐ Note',vase:'Vase',keep:'Modifier',next:'Suivant →',home:'Accueil',saved:'Enregistré dans Mes bouquets',empty:'Pas encore de bouquet. Touche « Note » et il sera ici.',del:'Supprimer',close:'Fermer',pts:'pts',tap:'Touche une fleur en bas pour commencer',
+ help_t:"1. Touche une fleur en bas pour la mettre dans le vase.<br>2. Garde le doigt sur une fleur et fais-la glisser où tu veux.<br>3. Touche « Note » pour voir si c'est joli !<br>💾 Ton bouquet s'enregistre tout seul.",
+ lv:['Premier vase','Reine pivoine','Bol bas','Plein soleil','Libre'],
+ task:['Mets les roses et les marguerites dans le vase bleu et blanc.','La grande pivoine est la vedette : au milieu, un peu en bas.','Un bol bas aime les fleurs larges et basses.','Tournesols et lys dans un bocal en verre.','Fais ce que tu veux ! Tu peux changer de vase.'],
+ fl:{rose:'Rose',peony:'Pivoine',tulip:'Tulipe',lily:'Lys',daisy:'Marguerite',sun:'Tournesol',lav:'Lavande',baby:'Gypsophile',leaf:'Feuilles'},
+ vases:{blue:'Vase bleu',red:'Vase rouge',bowl:'Bol en terre',jar:'Bocal'},
+ verdict:['Réessaie !','Pas mal !','Très joli !','Magnifique !'],
+ cr:{count:'Nombre',height:'Hauteur',balance:'Équilibre',spread:'Largeur',space:'Espace',focal:'Vedette',green:'Verdure',variety:'Mélange'},
+ tips:{count:"Mets 5 à 11 fleurs ; un nombre impair, c'est plus joli",low:'Un peu plus haut',high:'Trop haut, descends un peu',balance:'Un côté est trop lourd, déplace des fleurs',narrow:'Écarte vers les côtés',wide:'Trop écarté, resserre',space:'Des fleurs se cachent, sépare-les',focal:'Mets la plus grande fleur au milieu, en bas',green:'Ajoute des feuilles ou du gypsophile',variety:'Prends des fleurs différentes'}},
+es:{title:'¡Flores al Jarrón!',sub:'El juego de flores de la abuela',album:'🖼 Mis ramos',help:'❓ Cómo jugar',ok:'Vale',back:'← Atrás',remove:'Quitar',clear:'Vaciar',clear2:'Otra vez',score:'⭐ Puntuar',vase:'Jarrón',keep:'Seguir',next:'Siguiente →',home:'Inicio',saved:'Guardado en Mis ramos',empty:'Aún no hay ramos. Toca «Puntuar» y se guarda aquí.',del:'Borrar',close:'Cerrar',pts:'ptos',tap:'Toca una flor de abajo para empezar',
+ help_t:'1. Toca una flor de abajo para ponerla en el jarrón.<br>2. Mantén el dedo en una flor y arrástrala donde quieras.<br>3. Toca «Puntuar» para ver lo bonito que queda.<br>💾 Tu ramo se guarda solo.',
+ lv:['Primer jarrón','Reina peonía','Cuenco bajo','Sol en casa','Libre'],
+ task:['Pon las rosas y las margaritas en el jarrón azul y blanco.','La peonía grande es la estrella: en el centro, un poco abajo.','Un cuenco bajo quiere flores anchas y bajas.','Girasoles y lirios en un tarro de cristal.','¡Lo que quieras! Puedes cambiar el jarrón.'],
+ fl:{rose:'Rosa',peony:'Peonía',tulip:'Tulipán',lily:'Lirio',daisy:'Margarita',sun:'Girasol',lav:'Lavanda',baby:'Paniculata',leaf:'Hojas'},
+ vases:{blue:'Jarrón azul',red:'Jarrón rojo',bowl:'Cuenco',jar:'Tarro'},
+ verdict:['¡Otra vez!','¡Bien!','¡Muy bonito!','¡Precioso!'],
+ cr:{count:'Cantidad',height:'Altura',balance:'Equilibrio',spread:'Anchura',space:'Espacio',focal:'Flor estrella',green:'Verde',variety:'Mezcla'},
+ tips:{count:'Usa de 5 a 11 flores; un número impar queda mejor',low:'Un poco más alto',high:'Demasiado alto, bájalo',balance:'Un lado pesa más, mueve algunas flores',narrow:'Ábrelas hacia los lados',wide:'Muy separadas, júntalas',space:'Algunas flores se tapan, sepáralas',focal:'Pon la flor más grande en el centro, abajo',green:'Añade hojas o paniculata',variety:'Usa flores diferentes'}},
+ja:{title:'お花いけ',sub:'おばあちゃんの生け花ゲーム',album:'🖼 わたしの作品',help:'❓ あそびかた',ok:'OK',back:'← もどる',remove:'取る',clear:'全部取る',clear2:'もう一度',score:'⭐ 採点',vase:'花瓶',keep:'直す',next:'次へ →',home:'ホーム',saved:'「わたしの作品」に保存しました',empty:'まだ作品がありません。「採点」すると保存されます。',del:'消す',close:'閉じる',pts:'点',tap:'下の花をタップしてはじめよう',
+ help_t:'1. 下の花をタップすると花瓶に入ります。<br>2. 花を指で押さえて、好きな所へ動かします。<br>3. 「採点」を押して、きれいか見てみよう！<br>💾 作品は自動で保存されます。',
+ lv:['はじめての花','牡丹の女王','低い鉢','ひだまり','自由に'],
+ task:['バラとデイジーを染付の花瓶に。','大きな牡丹が主役。真ん中の少し下に。','低い鉢は、横に広く低めに。','ひまわりとユリをガラスの瓶に。','自由に生けよう！花瓶も変えられます。'],
+ fl:{rose:'バラ',peony:'牡丹',tulip:'チューリップ',lily:'ユリ',daisy:'デイジー',sun:'ひまわり',lav:'ラベンダー',baby:'かすみ草',leaf:'葉っぱ'},
+ vases:{blue:'染付の花瓶',red:'赤い花瓶',bowl:'土の鉢',jar:'ガラス瓶'},
+ verdict:['もう一度！','いいね！','とてもきれい！','すばらしい！'],
+ cr:{count:'本数',height:'高さ',balance:'バランス',spread:'広がり',space:'すき間',focal:'主役',green:'緑',variety:'組み合わせ'},
+ tips:{count:'花は5〜11本、奇数がきれい',low:'もう少し高く',high:'高すぎ、少し下げて',balance:'片側が重い、反対へ少し動かして',narrow:'左右に広げて',wide:'広がりすぎ、中へ寄せて',space:'花が重なっている、離して',focal:'一番大きな花を真ん中の下に',green:'葉っぱやかすみ草を足して',variety:'違う花をまぜて'}}
+};
+
+const X={
+zh:{lvT:n=>'第'+n+'关',free:'自由插花',freeTask:'随便插！可以换花瓶。',need:t=>'要'+t+'分才过关',gCount:n=>'正好插'+n+'朵花（叶子和满天星不算）',gAt:(k,f)=>'至少'+k+'朵'+f,gTall:f=>'最高的要是'+f,gTime:s=>'限时'+s+'秒',pass:'过关了！',fail:'还差一点，再改改！',timeup:'时间到！',cont:n=>'▶ 继续：第'+n+'关',chap:['🌱 入门','🌷 进步','🌸 熟练','🌺 高手','🏆 大师','🎨 自由']},
+en:{lvT:n=>'Level '+n,free:'Free Play',freeTask:'Anything goes! You can change the vase.',need:t=>'Need '+t+' to pass',gCount:n=>'Exactly '+n+" flowers (leaves and baby's breath don't count)",gAt:(k,f)=>'At least '+k+' × '+f,gTall:f=>'The tallest must be: '+f,gTime:s=>s+' seconds',pass:'Level passed!',fail:'Not yet, keep fixing!',timeup:"Time's up!",cont:n=>'▶ Continue: Level '+n,chap:['🌱 Beginner','🌷 Getting better','🌸 Skilled','🌺 Expert','🏆 Master','🎨 Free']},
+fr:{lvT:n=>'Niveau '+n,free:'Libre',freeTask:'Fais ce que tu veux ! Tu peux changer de vase.',need:t=>'Il faut '+t+' points',gCount:n=>'Exactement '+n+' fleurs (sans feuilles ni gypsophile)',gAt:(k,f)=>'Au moins '+k+' × '+f,gTall:f=>'La plus haute : '+f,gTime:s=>s+' secondes',pass:'Niveau réussi !',fail:'Pas encore, continue !',timeup:'Temps écoulé !',cont:n=>'▶ Continuer : niveau '+n,chap:['🌱 Débutant','🌷 Progrès','🌸 Habile','🌺 Expert','🏆 Maître','🎨 Libre']},
+es:{lvT:n=>'Nivel '+n,free:'Libre',freeTask:'¡Lo que quieras! Puedes cambiar el jarrón.',need:t=>'Necesitas '+t+' puntos',gCount:n=>'Exactamente '+n+' flores (sin hojas ni paniculata)',gAt:(k,f)=>'Al menos '+k+' × '+f,gTall:f=>'La más alta: '+f,gTime:s=>s+' segundos',pass:'¡Nivel superado!',fail:'Todavía no, ¡sigue!',timeup:'¡Se acabó el tiempo!',cont:n=>'▶ Seguir: nivel '+n,chap:['🌱 Principiante','🌷 Mejorando','🌸 Hábil','🌺 Experta','🏆 Maestra','🎨 Libre']},
+ja:{lvT:n=>'第'+n+'ステージ',free:'自由に',freeTask:'自由に生けよう！花瓶も変えられます。',need:t=>t+'点で合格',gCount:n=>'花をちょうど'+n+'本（葉とかすみ草は数えない）',gAt:(k,f)=>f+'を'+k+'本以上',gTall:f=>'一番高いのは'+f,gTime:s=>'制限'+s+'秒',pass:'クリア！',fail:'あと少し、直してみよう！',timeup:'時間切れ！',cont:n=>'▶ つづき：第'+n+'ステージ',chap:['🌱 入門','🌷 上達','🌸 じょうず','🌺 名人','🏆 達人','🎨 自由']}
+};
+const Y={zh:{rec:'🏆 最高分',bestN:n=>'🏆 最高 '+n+' 分',newBest:'🏆 新纪录！',recEmpty:'还没有分数。插好花点「打分」，最高分会存在这里。'},
+en:{rec:'🏆 Best scores',bestN:n=>'🏆 Best '+n,newBest:'🏆 New record!',recEmpty:'No scores yet. Tap "Score" and your best ones are kept here.'},
+fr:{rec:'🏆 Records',bestN:n=>'🏆 Record '+n,newBest:'🏆 Nouveau record !',recEmpty:'Pas encore de score. Touche « Note » et tes records seront ici.'},
+es:{rec:'🏆 Récords',bestN:n=>'🏆 Récord '+n,newBest:'🏆 ¡Nuevo récord!',recEmpty:'Aún no hay puntos. Toca «Puntuar» y tus récords se guardan aquí.'},
+ja:{rec:'🏆 ベストスコア',bestN:n=>'🏆 ベスト '+n+'点',newBest:'🏆 新記録！',recEmpty:'まだ点数がありません。「採点」すると最高点がここに残ります。'}};
+for(const k in X)Object.assign(T[k],X[k],Y[k]);
+
+// ---------- data ----------
+const W=600,H=800,FLOOR=770;
+const FL={ // r = size, g = greenery
+ rose:{r:27,c:['#d8233a','#f58fb0']}, peony:{r:42,c:['#f07aa0','#d93a6e']}, tulip:{r:24,c:['#e8352c','#f7c531','#f28cc0']},
+ lily:{r:31,c:['#ffffff']}, daisy:{r:21,c:['#ffffff']}, sun:{r:33,c:['#f9c80e']}, lav:{r:18,c:['#8a6cd1']},
+ baby:{r:28,c:['#ffffff'],g:1}, leaf:{r:30,c:['#4f9a4a'],g:1}
+};
+const VASES={
+ blue:{H:270,mouthW:84,bodyW:210,hr:[1.0,1.6],sr:[1.3,2.4]},
+ red:{H:250,mouthW:96,bodyW:190,hr:[1.0,1.7],sr:[1.3,2.5]},
+ bowl:{H:120,mouthW:300,bodyW:330,hr:[1.5,3.0],sr:[1.1,1.65]},
+ jar:{H:230,mouthW:150,bodyW:176,hr:[0.9,1.6],sr:[1.4,2.6]}
+};
+const VORDER=['blue','red','bowl','jar'];
+const ALLSTOCK=[['rose',0],['rose',1],['peony',0],['peony',1],['tulip',0],['tulip',1],['tulip',2],['lily',0],['daisy',0],['sun',0],['lav',0],['baby',0],['leaf',0]].map(a=>[a[0],a[1],99]);
+// vase | stock | pass score | goals (c=exact count, a=at least type:k, h=tallest type) | seconds
+const LV_TXT=`blue|rose0:3 rose1:2 daisy0:4 leaf0:3|60||
+red|peony0:2 rose1:3 lily0:2 baby0:2 leaf0:3|65||
+bowl|tulip0:3 tulip1:3 daisy0:3 lav0:3 leaf0:3|65||
+jar|sun0:3 lily0:2 lav0:4 baby0:2 leaf0:3|70||
+blue|tulip2:3 daisy0:4 rose0:2 baby0:2 leaf0:2|70|c7|
+red|rose0:4 peony1:1 daisy0:3 leaf0:3 baby0:2|75|a:peony:1|
+bowl|tulip0:4 rose1:3 lav0:4 leaf0:3|75|c9|
+jar|daisy0:5 sun0:2 lav0:3 leaf0:3|76|h:lav|
+blue|peony0:2 lily0:3 rose0:3 leaf0:3 baby0:2|78|c7 a:peony:2|
+red|sun0:3 tulip1:3 daisy0:3 leaf0:3|78|h:sun|
+bowl|lily0:2 peony1:2 daisy0:4 baby0:3 leaf0:2|80|c7|
+jar|rose0:2 rose1:2 tulip2:3 lav0:3 leaf0:2 baby0:2|80|c9 h:lav|180
+blue|rose0:3 tulip0:3 lily0:2 lav0:3 leaf0:3|82|c9|
+red|peony0:1 peony1:1 rose1:4 daisy0:3 baby0:2 leaf0:2|83|c7 a:peony:2|150
+bowl|sun0:2 daisy0:5 tulip1:3 lav0:3 leaf0:2|84|c9 h:lav|
+jar|lily0:3 rose1:3 tulip2:2 baby0:3 leaf0:3|84|c7 h:lily|150
+blue|sun0:3 lav0:4 daisy0:4 leaf0:3|85|c11|140
+red|rose0:5 rose1:5 daisy0:2 leaf0:3 baby0:2|86|c9 h:daisy|
+bowl|peony0:2 tulip0:3 lav0:3 daisy0:3 leaf0:3|87|c9 a:peony:2|120
+jar|sun0:2 lily0:2 tulip1:3 lav0:3 baby0:2 leaf0:2|87|c7 h:tulip|120
+blue|rose0:3 lily0:2 daisy0:3 lav0:3 baby0:2 leaf0:3|88|c11 h:lily|120
+red|tulip0:3 tulip1:3 tulip2:3 leaf0:3|88|c9|110
+bowl|lily0:3 sun0:2 rose1:3 lav0:3 leaf0:2 baby0:2|89|c7 h:rose|110
+jar|peony1:2 daisy0:4 lav0:4 leaf0:3|90|c9 a:peony:2 h:lav|100
+blue|peony0:1 rose0:4 daisy0:4 lav0:2 leaf0:3 baby0:1|91|c9 h:lav|100
+red|sun0:3 lily0:3 tulip1:3 leaf0:3 baby0:2|92|c7 h:lily|95
+bowl|tulip0:3 rose1:3 daisy0:3 lav0:3 baby0:2 leaf0:3|92|c11 h:tulip|90
+jar|peony0:2 lily0:2 rose0:3 lav0:3 leaf0:3|93|c9 a:peony:2 h:lav|85
+blue|sun0:2 tulip2:3 daisy0:4 lav0:3 leaf0:3 baby0:2|94|c11 h:sun|80
+red|peony0:1 peony1:1 rose0:3 lily0:2 lav0:2 leaf0:3 baby0:2|95|c9 a:peony:2 h:lily|75
+blue|rose0:3 peony0:1 daisy0:4 lav0:3 leaf0:3 baby0:2|93|c9 a:peony:1 h:lav|75
+red|tulip0:3 tulip1:3 lily0:2 lav0:3 leaf0:3|93|c7 h:lily|72
+bowl|sun0:3 daisy0:5 rose1:3 leaf0:3 baby0:2|93|c11 h:sun|72
+jar|peony0:2 peony1:2 lav0:4 leaf0:3|94|c7 a:peony:3 h:lav|70
+blue|lily0:3 rose0:3 tulip2:3 lav0:2 leaf0:3 baby0:2|94|c9 h:tulip|70
+red|rose0:4 rose1:4 daisy0:3 leaf0:3|94|c11 a:rose:6|68
+bowl|tulip0:3 tulip1:3 tulip2:3 lav0:3 leaf0:3 baby0:2|94|c9 h:lav a:tulip:6|66
+jar|sun0:2 lily0:2 peony1:1 daisy0:4 leaf0:3|95|c7 a:peony:1 h:sun|65
+blue|peony0:2 rose1:3 lav0:4 baby0:2 leaf0:3|95|c9 a:peony:2 h:lav|62
+red|lily0:3 sun0:3 daisy0:3 lav0:3 leaf0:3|95|c11 h:lily|60
+bowl|rose0:3 peony0:2 tulip1:3 daisy0:3 leaf0:3 baby0:2|95|c9 a:peony:2 h:tulip|60
+jar|tulip2:4 lav0:4 daisy0:3 leaf0:3|95|c7 a:tulip:4 h:lav|58
+blue|sun0:3 rose0:3 lily0:2 baby0:2 leaf0:3|96|c7 h:sun|56
+red|peony1:2 rose1:4 lav0:3 daisy0:3 leaf0:3|96|c11 a:peony:2 h:lav|55
+bowl|lily0:3 tulip0:3 daisy0:4 leaf0:3 baby0:2|96|c9 h:lily a:daisy:3|54
+jar|rose0:3 sun0:2 lav0:4 leaf0:3 baby0:1|96|c9 h:lav a:rose:3|52
+blue|peony0:2 peony1:1 lily0:2 daisy0:4 lav0:2 leaf0:3|97|c11 a:peony:3 h:lily|52
+red|tulip0:3 tulip1:2 sun0:2 lav0:3 leaf0:3 baby0:2|97|c9 h:sun|50
+bowl|rose0:3 rose1:3 lily0:3 lav0:3 leaf0:3|97|c9 a:rose:5 h:lily|48
+jar|peony0:2 sun0:2 tulip2:2 daisy0:3 lav0:3 leaf0:3 baby0:2|98|c11 a:peony:2 h:lav|45`;
+const LEVELS=LV_TXT.split('\n').map((ln,i,a)=>{const [vase,st,tg,gs,tm]=ln.trim().split('|');
+  const goals=gs?gs.split(' ').map(g=>g[0]==='c'?{c:+g.slice(1)}:g[0]==='a'?{a:g.split(':')[1],k:+g.split(':')[2]}:{h:g.split(':')[1]}):[];
+  return {vase,stock:st.split(' ').map(x=>{const m=x.match(/^([a-z]+)(\d):(\d+)$/);return [m[1],+m[2],+m[3]]}),target:+tg,goals,time:+tm||0,f:i<30?1-0.58*i/29:0.42-0.08*(i-29)/(a.length-30)}});
+LEVELS.push({vase:'blue',stock:ALLSTOCK,free:1,goals:[],target:0,time:0,f:1});
+const FREE=LEVELS.length-1;
+function lvTitle(i){const l=L();return LEVELS[i].free?l.free:l.lvT(i+1)}
+function tallestType(items){let b=null,bt=Infinity;items.forEach(i=>{const t=i.y-rOf(i)*(i.t==='lav'?1.5:1);if(t<bt){bt=t;b=i}});return b&&b.t}
+function checkGoals(items,lv){const l=L();const real=items.filter(i=>!FL[i.t].g);
+  return lv.goals.map(g=>g.c?{t:l.gCount(g.c),ok:real.length===g.c}:g.a?{t:l.gAt(g.k,l.fl[g.a]),ok:real.filter(i=>i.t===g.a).length>=g.k}:{t:l.gTall(l.fl[g.h]),ok:tallestType(items)===g.h})}
+
+// ---------- save (autosave everything) ----------
+const KEY='chaHuaLe1';
+let S={lang:'zh',best:{},bestIt:{},draft:{},pass:{},freeVase:'blue',album:[],seenHelp:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!S.ver){ // v1 had 5 levels, #4 was free play: keep her bouquets
+  if(S.draft[4]){S.draft[FREE]=S.draft[4];delete S.draft[4]} if(S.best[4]!=null){S.best[FREE]=S.best[4];delete S.best[4]}
+  (S.album||[]).forEach(a=>{if(a.lv===4)a.lv=FREE});
+  for(let i=0;i<4;i++)if(S.best[i]>=LEVELS[i].target)S.pass[i]=1;
+  S.ver=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(S.ver===2){ // v2 had 30 levels, #30 was free play: free play moved to the end (levels 31-50 are new and harder)
+  ['draft','best','bestIt'].forEach(k=>{const o=S[k]||{};if(o[30]!=null){o[FREE]=o[30];delete o[30]}});
+  (S.album||[]).forEach(a=>{if(a.lv===30)a.lv=FREE});
+  S.ver=3;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const L=()=>T[S.lang]||T.zh;
+
+// ---------- geometry ----------
+function vaseOf(id){const v=VASES[id];return Object.assign({id,cx:W/2,mouthY:FLOOR-v.H,bottom:FLOOR},v)}
+function rOf(it){return FL[it.t].r}
+function stemPts(it,v){
+  const mx=v.cx+Math.max(-v.mouthW*0.38,Math.min(v.mouthW*0.38,(it.x-v.cx)*0.35));
+  const my=v.mouthY+4;
+  const bx=v.cx+(mx-v.cx)*0.4, by=v.bottom-18;
+  return {bx,by,mx,my};
+}
+function clampItem(it,v){
+  it.x=Math.max(22,Math.min(W-22,it.x));
+  it.y=Math.max(26,Math.min(v.mouthY-14,it.y));
+}
+
+//SCORE-START
+function narrow([a,b],f){const m=(a+b)/2,h=(b-a)/2*Math.max(f,0.55);return[m-h,m+h]}
+function scoreIt(items,v,f=1){
+  const real=items.filter(i=>!FL[i.t].g), n=real.length, R={};
+  const greens=items.length-n;
+  // count
+  R.count=n<1?0:n<3?3:n<5?8:n<=11?(n%2?15:11):n<=13?10:7;
+  R.count_t='count';
+  if(!items.length){return {total:0,parts:{count:0,height:0,balance:0,spread:0,space:0,focal:0,green:0,variety:0},tips:{count:'count',height:'low',balance:null,spread:'narrow',space:null,focal:'focal',green:'green',variety:'variety'}}}
+  const P={},Tp={};
+  P.count=R.count;Tp.count=R.count<15?'count':null;
+  const fill=Math.min(1,n/5);
+  // height
+  let top=Infinity;items.forEach(i=>{const r=rOf(i)*(i.t==='lav'?1.5:1);top=Math.min(top,i.y-r)});
+  const hr=(v.mouthY-top)/v.H,[hlo,hhi]=narrow(v.hr,f);
+  if(hr<hlo){P.height=Math.max(0,15*(1-(hlo-hr)/(0.7*hlo*f)));Tp.height='low'}
+  else if(hr>hhi){P.height=Math.max(0,15*(1-(hr-hhi)/(0.7*hhi*f)));Tp.height='high'}
+  else {P.height=15;Tp.height=null}
+  // balance (weighted by area)
+  let sw=0,sx=0;items.forEach(i=>{const w=rOf(i)**2*(FL[i.t].g?0.5:1);sw+=w;sx+=w*i.x});
+  const off=Math.abs(sx/sw-v.cx)/(v.bodyW*0.5);
+  P.balance=(off<0.1*f?15:Math.max(0,15*(1-(off-0.1*f)/(0.4*f))))*fill;Tp.balance=P.balance<15?'balance':null;
+  // spread
+  let mn=Infinity,mx=-Infinity;items.forEach(i=>{mn=Math.min(mn,i.x-rOf(i));mx=Math.max(mx,i.x+rOf(i))});
+  const sr=(mx-mn)/v.bodyW,[slo,shi]=narrow(v.sr,f);
+  if(sr<slo){P.spread=Math.max(0,15*(1-(slo-sr)/(0.6*slo*f)));Tp.spread='narrow'}
+  else if(sr>shi){P.spread=Math.max(0,15*(1-(sr-shi)/(0.6*shi*f)));Tp.spread='wide'}
+  else {P.spread=15;Tp.spread=null}
+  P.spread*=fill;if(P.spread<15&&!Tp.spread)Tp.spread='narrow';
+  // space (real flowers squashed together)
+  let pen=0;
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const A=real[a],B=real[b];const d=Math.hypot(A.x-B.x,A.y-B.y),lim=(0.8+0.25*(1-f))*(rOf(A)+rOf(B));if(d<lim)pen+=1-d/lim}
+  P.space=Math.max(0,15-pen*14/f)*fill;Tp.space=P.space<15?'space':null;
+  // focal: biggest flower low and central
+  P.focal=0;
+  if(n>=3){
+    const maxR=Math.max(...real.map(rOf));
+    const ys=real.map(i=>i.y).sort((a,b)=>a-b),med=ys[Math.floor(n/2)];
+    let best=0;
+    real.filter(i=>rOf(i)===maxR).forEach(i=>{
+      const central=Math.abs(i.x-v.cx)<v.bodyW*0.25*Math.max(f,0.6), low=i.y>=med-2;
+      best=Math.max(best,(central?5:0)+(low?5:0));
+    });
+    P.focal=best;
+  }
+  Tp.focal=P.focal<10?'focal':null;
+  // greenery
+  P.green=greens>=2?8:greens===1?5:0;Tp.green=P.green<8?'green':null;
+  // variety
+  const kinds=new Set(real.map(i=>i.t+i.c)).size;
+  P.variety=kinds>=3?7:kinds===2?5:kinds===1?2:0;Tp.variety=P.variety<7?'variety':null;
+  let total=0;for(const k in P){P[k]=Math.round(P[k]);total+=P[k]}
+  return {total,parts:P,tips:Tp};
+}
+//SCORE-END
+
+// ---------- drawing ----------
+function rnd(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function shade(hex,f){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  const m=f<0?0:255,k=Math.abs(f);r=Math.round(r+(m-r)*k);g=Math.round(g+(m-g)*k);b=Math.round(b+(m-b)*k);return`rgb(${r},${g},${b})`}
+function ell(c,x,y,rx,ry,rot,fill,stroke){c.beginPath();c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.2;c.stroke()}}
+function drawHead(c,t,ci,x,y,r,ang,seed){
+  const col=FL[t].c[ci]||FL[t].c[0];const R=rnd(seed||1);
+  c.save();c.translate(x,y);
+  if(t==='rose'){
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.3;ell(c,Math.cos(a)*r*0.45,Math.sin(a)*r*0.45,r*0.58,r*0.5,a,shade(col,0.08),shade(col,-0.25))}
+    ell(c,0,0,r*0.7,r*0.66,0,col);
+    c.strokeStyle=shade(col,-0.35);c.lineWidth=2.2;c.lineCap='round';
+    for(let i=0;i<4;i++){c.beginPath();c.arc(0,0,r*(0.62-i*0.14),i*1.7,i*1.7+3.6);c.stroke()}
+  }else if(t==='peony'){
+    for(let L=0;L<3;L++){const k=1-L*0.27,cnt=10-L*2;
+      for(let i=0;i<cnt;i++){const a=i/cnt*Math.PI*2+L*0.5+R()*0.3;ell(c,Math.cos(a)*r*0.5*k,Math.sin(a)*r*0.5*k,r*0.5*k,r*0.4*k,a,shade(col,L*0.12+R()*0.08),shade(col,-0.2))}}
+    ell(c,0,0,r*0.16,r*0.16,0,'#f5d142');
+  }else if(t==='tulip'){
+    c.rotate(ang);
+    ell(c,-r*0.42,0,r*0.5,r*0.95,-0.25,shade(col,-0.12),shade(col,-0.35));
+    ell(c,r*0.42,0,r*0.5,r*0.95,0.25,shade(col,-0.12),shade(col,-0.35));
+    ell(c,0,r*0.05,r*0.52,r*0.98,0,col,shade(col,-0.3));
+  }else if(t==='lily'){
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.save();c.rotate(a);
+      c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(r*0.45,-r*0.35,r*1.05,0);c.quadraticCurveTo(r*0.45,r*0.35,0,0);
+      const g=c.createLinearGradient(0,0,r,0);g.addColorStop(0,'#f6a3c0');g.addColorStop(0.55,'#fff');c.fillStyle=g;c.fill();c.strokeStyle='#e7c9d3';c.lineWidth=1;c.stroke();c.restore()}
+    c.strokeStyle='#6b8a3a';c.lineWidth=1.5;for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.5;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*0.5,Math.sin(a)*r*0.5);c.stroke();ell(c,Math.cos(a)*r*0.52,Math.sin(a)*r*0.52,3,2,a,'#b8521f')}
+  }else if(t==='daisy'||t==='sun'){
+    const cnt=t==='daisy'?14:18,pc=t==='daisy'?'#ffffff':col,cc=t==='daisy'?'#f2b705':'#5b3414';
+    for(let i=0;i<cnt;i++){const a=i/cnt*Math.PI*2;ell(c,Math.cos(a)*r*0.62,Math.sin(a)*r*0.62,r*0.42,r*0.14,a,pc,t==='daisy'?'#ddd':'#d99a00')}
+    ell(c,0,0,r*0.36,r*0.36,0,cc);
+    if(t==='sun'){c.fillStyle='#3a200b';for(let i=0;i<14;i++){const a=R()*6.28,d=R()*r*0.3;c.fillRect(Math.cos(a)*d-1.5,Math.sin(a)*d-1.5,3,3)}}
+  }else if(t==='lav'){
+    c.rotate(ang);
+    for(let i=0;i<9;i++){const yy=r*1.3-i*r*0.32,s=1-i*0.06;ell(c,-r*0.22,yy,r*0.26*s,r*0.2*s,-0.4,shade(col,i*0.04));ell(c,r*0.22,yy,r*0.26*s,r*0.2*s,0.4,shade(col,i*0.04-0.08))}
+  }else if(t==='baby'){
+    c.strokeStyle='#7aa35a';c.lineWidth=1.3;const pts=[];
+    for(let i=0;i<16;i++){const a=R()*Math.PI*2,d=Math.sqrt(R())*r;pts.push([Math.cos(a)*d,Math.sin(a)*d*0.8])}
+    pts.forEach(p=>{c.beginPath();c.moveTo(0,r*0.6);c.lineTo(p[0],p[1]);c.stroke()});
+    pts.forEach(p=>{ell(c,p[0],p[1],4.2,4.2,0,'#fff','#ddd')});
+  }else if(t==='leaf'){
+    c.rotate(ang);
+    [[-0.55,1],[0,1.15],[0.55,1]].forEach(([a,k])=>{c.save();c.rotate(a);
+      c.beginPath();c.moveTo(0,r*0.5);c.quadraticCurveTo(r*0.55,-r*0.3,0,-r*1.2*k);c.quadraticCurveTo(-r*0.55,-r*0.3,0,r*0.5);
+      c.fillStyle=a===0?'#4f9a4a':'#3f8a3c';c.fill();c.strokeStyle='#2c6b2a';c.lineWidth=1.3;c.stroke();
+      c.beginPath();c.moveTo(0,r*0.4);c.lineTo(0,-r*1.1*k);c.strokeStyle='#8cc77f';c.stroke();c.restore()});
+  }
+  c.restore();
+}
+function drawStem(c,it,v){
+  const {bx,by,mx,my}=stemPts(it,v);const t=it.t;
+  c.strokeStyle=t==='baby'?'#7aa35a':'#3f7d34';c.lineWidth=t==='lav'||t==='baby'?3:5;c.lineCap='round';
+  const dx=mx-bx,dy=my-by,cxp=mx+dx*0.5,cyp=my+dy*0.5;
+  c.beginPath();c.moveTo(bx,by);c.lineTo(mx,my);c.quadraticCurveTo(cxp,cyp,it.x,it.y);c.stroke();
+  // a little leaf on real flower stems
+  if(!FL[t].g&&t!=='lav'){
+    const u=0.55,qx=(1-u)*(1-u)*mx+2*(1-u)*u*cxp+u*u*it.x,qy=(1-u)*(1-u)*my+2*(1-u)*u*cyp+u*u*it.y;
+    const side=(it.s%2?1:-1);c.save();c.translate(qx,qy);c.rotate(side*0.9+headAng(it,v));
+    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(7,-12,0,-24);c.quadraticCurveTo(-7,-12,0,0);c.fillStyle='#4f9a4a';c.fill();c.restore();
+  }
+}
+function headAng(it,v){const {mx,my}=stemPts(it,v);return Math.atan2(it.x-mx,-(it.y-my))}
+function drawVase(c,v){
+  const cx=v.cx,top=v.mouthY,bot=v.bottom,mw=v.mouthW/2,bw=v.bodyW/2;
+  c.save();
+  if(v.id==='blue'||v.id==='red'){
+    c.beginPath();c.moveTo(cx-mw-8,top);c.lineTo(cx+mw+8,top);c.lineTo(cx+mw,top+12);
+    c.bezierCurveTo(cx+mw,top+60,cx+bw*0.5,top+80,cx+bw,top+v.H*0.5);
+    c.bezierCurveTo(cx+bw*1.1,top+v.H*0.78,cx+bw*0.7,bot-20,cx+bw*0.5,bot-8);
+    c.lineTo(cx+bw*0.55,bot);c.lineTo(cx-bw*0.55,bot);c.lineTo(cx-bw*0.5,bot-8);
+    c.bezierCurveTo(cx-bw*0.7,bot-20,cx-bw*1.1,top+v.H*0.78,cx-bw,top+v.H*0.5);
+    c.bezierCurveTo(cx-bw*0.5,top+80,cx-mw,top+60,cx-mw,top+12);c.closePath();
+    const g=c.createLinearGradient(cx-bw,0,cx+bw,0);
+    if(v.id==='blue'){g.addColorStop(0,'#dfe6ee');g.addColorStop(0.35,'#ffffff');g.addColorStop(1,'#c9d3df')}
+    else{g.addColorStop(0,'#7d0f12');g.addColorStop(0.35,'#d2262a');g.addColorStop(1,'#6a0b0e')}
+    c.fillStyle=g;c.fill();c.strokeStyle=v.id==='blue'?'#9fb0c4':'#4d0809';c.lineWidth=2;c.stroke();
+    c.clip();
+    if(v.id==='blue'){ // blue-and-white pattern
+      c.strokeStyle='#2350a0';c.fillStyle='#2350a0';c.lineWidth=3;
+      [top+40,bot-40].forEach(yy=>{c.beginPath();for(let x=cx-bw-10;x<cx+bw+10;x+=16){c.moveTo(x,yy);c.quadraticCurveTo(x+8,yy-10,x+16,yy)}c.stroke()});
+      const my=top+v.H*0.55;
+      for(let k=-1;k<=1;k++){const px=cx+k*bw*0.6;c.beginPath();
+        for(let i=0;i<5;i++){const a=i/5*Math.PI*2;c.moveTo(px,my);c.ellipse(px+Math.cos(a)*13,my+Math.sin(a)*13,11,7,a,0,Math.PI*2)}c.fill();
+        c.beginPath();c.arc(px,my,6,0,7);c.fillStyle='#fff';c.fill();c.fillStyle='#2350a0';
+        c.beginPath();c.moveTo(px-22,my+28);c.bezierCurveTo(px-6,my+14,px+10,my+40,px+26,my+24);c.stroke()}
+    }else{ c.fillStyle='rgba(255,215,120,.85)';c.font='bold 46px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('福',cx,top+v.H*0.56);
+      c.strokeStyle='rgba(255,215,120,.8)';c.lineWidth=3;[top+30,bot-30].forEach(yy=>{c.beginPath();c.moveTo(cx-bw,yy);c.lineTo(cx+bw,yy);c.stroke()})}
+    // shine
+    c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.ellipse(cx-bw*0.45,top+v.H*0.55,10,v.H*0.22,0,0,7);c.fill();
+  }else if(v.id==='bowl'){
+    c.beginPath();c.moveTo(cx-mw-10,top);c.lineTo(cx+mw+10,top);
+    c.bezierCurveTo(cx+bw,top+v.H*0.7,cx+bw*0.5,bot-6,cx+bw*0.35,bot-4);c.lineTo(cx+bw*0.38,bot);c.lineTo(cx-bw*0.38,bot);c.lineTo(cx-bw*0.35,bot-4);
+    c.bezierCurveTo(cx-bw*0.5,bot-6,cx-bw,top+v.H*0.7,cx-mw-10,top);c.closePath();
+    const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,'#c77a45');g.addColorStop(1,'#8a4a22');c.fillStyle=g;c.fill();
+    c.strokeStyle='#5f3014';c.lineWidth=2;c.stroke();c.clip();
+    c.strokeStyle='#e8c39a';c.lineWidth=4;c.beginPath();c.moveTo(cx-bw,top+24);c.lineTo(cx+bw,top+24);c.stroke();
+    c.lineWidth=2;for(let x=cx-bw;x<cx+bw;x+=34){c.beginPath();c.arc(x,top+60,12,Math.PI,0);c.stroke()}
+  }else{ // glass jar
+    c.beginPath();c.roundRect(cx-bw,top+16,bw*2,v.H-16,[26,26,22,22]);c.fillStyle='rgba(200,230,245,.38)';c.fill();
+    c.strokeStyle='rgba(120,170,195,.9)';c.lineWidth=3;c.stroke();
+    c.beginPath();c.roundRect(cx-mw-6,top,mw*2+12,22,6);c.fillStyle='rgba(185,220,238,.75)';c.fill();c.stroke();
+    c.fillStyle='rgba(120,180,220,.35)';c.fillRect(cx-bw+3,bot-70,bw*2-6,64);
+    c.fillStyle='rgba(255,255,255,.55)';c.fillRect(cx-bw*0.7,top+40,9,v.H-70);
+  }
+  c.restore();
+}
+function drawScene(c,items,v,sel,scale){
+  c.save();if(scale)c.scale(scale,scale);
+  // wall + window light
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbf1e2');g.addColorStop(1,'#f1dcc2');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,255,255,.45)';c.fillRect(40,40,150,190);c.strokeStyle='#d9bfa2';c.lineWidth=6;c.strokeRect(40,40,150,190);
+  c.beginPath();c.moveTo(115,40);c.lineTo(115,230);c.moveTo(40,135);c.lineTo(190,135);c.stroke();
+  // table
+  c.fillStyle='#9a5b34';c.fillRect(0,FLOOR,W,H-FLOOR);c.fillStyle='#b8744a';c.fillRect(0,FLOOR,W,8);
+  // shadow
+  c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(v.cx,FLOOR+3,v.bodyW*0.55,9,0,0,7);c.fill();
+  const glass=v.id==='jar';
+  if(!glass)items.forEach(it=>drawStem(c,it,v));
+  if(glass){items.forEach(it=>drawStem(c,it,v));}
+  drawVase(c,v);
+  items.forEach(it=>{
+    if(it===sel){c.save();c.strokeStyle='rgba(255,200,0,.95)';c.lineWidth=5;c.setLineDash([10,7]);c.beginPath();c.arc(it.x,it.y,rOf(it)*1.35+6,0,7);c.stroke();c.restore()}
+    drawHead(c,it.t,it.c,it.x,it.y,rOf(it),headAng(it,v),it.s);
+  });
+  c.restore();
+}
+
+// ---------- state ----------
+let lvI=0,items=[],sel=null,stockLeft=[],curVase=null;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');let sc=1,dpr=1;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function vaseId(){const lv=LEVELS[lvI];return lv.free?S.freeVase:lv.vase}
+
+function applyLang(){
+  const l=L();document.documentElement.lang=LANGS.find(x=>x[0]===S.lang)[2];document.title=l.title+' · '+l.sub;
+  $('hTitle').textContent=l.title;$('hSub').textContent=l.sub;$('bAlbum').textContent=l.album;$('bHelp').textContent=l.help;
+  $('helpTxt').innerHTML=l.help_t;$('bHelpOk').textContent=l.ok;$('bBack').textContent=l.back;$('bVase').textContent='🏺 '+l.vase;
+  $('bRemove').textContent=l.remove;$('bClear').textContent=l.clear;$('bScore').textContent=l.score;$('bKeep').textContent=l.keep;
+  $('bRec').textContent=l.rec;$('recTitle').textContent=l.rec;$('recEmpty').textContent=l.recEmpty;$('bRecClose').textContent=l.close;$('albTitle').textContent=l.album;$('albEmpty').textContent=l.empty;$('bAlbClose').textContent=l.close;$('bDel').textContent=l.del;$('bViewClose').textContent=l.close;
+  $('langs').innerHTML='';LANGS.forEach(([k,name])=>{const b=document.createElement('button');b.textContent=name;b.className=k===S.lang?'on':'';b.onclick=()=>{S.lang=k;save();applyLang()};$('langs').appendChild(b)});
+  buildHome();
+  if($('play').classList.contains('on')){renderTask();buildTray();updHint()}
+}
+function stars(s){return s>=90?3:s>=75?2:s>=60?1:0}
+function unlocked(i){return i===0||i===FREE||!!S.pass[i-1]}
+function nextLevel(){for(let i=0;i<FREE;i++)if(!S.pass[i])return i;return FREE}
+function buildHome(){
+  const l=L(),box=$('lvList');box.innerHTML='';
+  const nx=nextLevel();$('bCont').textContent=nx<FREE?l.cont(nx+1):'🎨 '+l.free;$('bCont').onclick=()=>startLevel(nx);
+  LEVELS.forEach((lv,i)=>{
+    if(i%10===0||lv.free)box.insertAdjacentHTML('beforeend',`<div class="chap">${l.chap[lv.free?5:Math.min(4,Math.floor(i/10))]}</div>`);
+    const b=document.createElement('button');const ok=unlocked(i);
+    b.className='lv'+(lv.free?' free':'')+(ok?'':' lock')+(i===nx&&!lv.free?' next':'');
+    const bs=S.best[i];const stx=bs!=null?'★'.repeat(stars(bs))+'☆'.repeat(3-stars(bs)):'';
+    if(lv.free){
+      const c=document.createElement('canvas');c.width=192;c.height=192;
+      const cc=c.getContext('2d');cc.translate(24,0);drawScene(cc,S.draft[i]||[],vaseOf(S.freeVase),null,0.24);
+      b.appendChild(c);b.insertAdjacentHTML('beforeend',`<span>${l.free}</span>`+(bs!=null?`<span class="st">${stx} ${bs}</span>`:''));
+    }else b.innerHTML=`<span class="num">${ok?i+1:'🔒'}</span><span class="vs">${l.vases[lv.vase]}${lv.time?' ⏱':''}</span><span class="st">${S.pass[i]?stx||'✓':''}${bs!=null?' '+bs:''}</span>`;
+    b.onclick=()=>{if(ok)startLevel(i)};box.appendChild(b);
+  });
+}
+let timer=0,tLeft=0;
+function stopTimer(){clearInterval(timer);timer=0}
+function startTimer(){stopTimer();const lv=LEVELS[lvI];if(!lv.time)return;tLeft=lv.time;
+  timer=setInterval(()=>{tLeft--;renderTask();if(tLeft<=0){stopTimer();doScore(true)}},1000)}
+function renderTask(){
+  const l=L(),lv=LEVELS[lvI];
+  $('lvName').innerHTML='';$('lvName').textContent=lvTitle(lvI);
+  if(lv.time){const sp=document.createElement('span');sp.id='timer';sp.textContent=' ⏱'+Math.max(0,tLeft);$('lvName').appendChild(sp)}
+  const bb=S.best[lvI]!=null?`<span class="g" style="color:#b07a00;font-weight:bold">${l.bestN(S.best[lvI])}</span>`:'';
+  if(lv.free){$('task').innerHTML=l.freeTask+' '+bb;return}
+  const g=checkGoals(items,lv);
+  $('task').innerHTML=[`<span class="g">🎯 ${l.need(lv.target)}</span>`].concat(g.map(x=>`<span class="g">${x.ok?'✅':'⬜'} ${x.t}</span>`)).concat(lv.time?[`<span class="g">⏱ ${l.gTime(lv.time)}</span>`]:[]).join(' ')+' '+bb;
+}
+function startLevel(i){
+  lvI=i;const lv=LEVELS[i];
+  items=(S.draft[i]||[]).map(o=>Object.assign({},o));sel=null;
+  curVase=vaseOf(vaseId());
+  $('bVase').style.visibility=lv.free?'visible':'hidden';
+  tLeft=lv.time;show('play');applyLang();resize();startTimer();
+}
+function used(t,c){return items.filter(i=>i.t===t&&i.c===c).length}
+function buildTray(){
+  const tr=$('tray');const keepX=tr.scrollLeft;tr.innerHTML='';const l=L();
+  LEVELS[lvI].stock.forEach(([t,c,n])=>{
+    const left=n-used(t,c);const b=document.createElement('button');b.className='fl'+(left<=0?' out':'');
+    const cvs=document.createElement('canvas');cvs.width=124;cvs.height=124;const g=cvs.getContext('2d');
+    g.scale(2,2);g.strokeStyle='#3f7d34';g.lineWidth=3;
+    if(!FL[t].g){g.beginPath();g.moveTo(31,62);g.lineTo(31,30);g.stroke()}
+    const r=FL[t].r,k=Math.min(1,22/r);g.translate(31,28);g.scale(k,k);drawHead(g,t,c,0,0,r,0,7);
+    b.appendChild(cvs);b.insertAdjacentHTML('beforeend',`<div>${l.fl[t]}</div>`+(n<99?`<span class="n">${left}</span>`:''));
+    b.onclick=()=>addFlower(t,c,left);tr.appendChild(b);
+  });
+  tr.scrollLeft=keepX;
+}
+function addFlower(t,c,left){
+  if(left<=0)return;const v=curVase;
+  const k=items.length;
+  const it={t,c,s:Math.floor(Math.random()*9999)+1,
+    x:v.cx+(k%2?1:-1)*(20+(k*37)%110),
+    y:v.mouthY-v.H*(v.id==='bowl'?0.9:0.45)-((k*53)%(v.id==='bowl'?110:170))};
+  clampItem(it,v);items.push(it);sel=it;changed();
+}
+function changed(){S.draft[lvI]=items.map(({t,c,s,x,y})=>({t,c,s,x:Math.round(x),y:Math.round(y)}));save();buildTray();updHint();renderTask();draw()}
+function updHint(){const h=$('hint');h.textContent=L().tap;h.style.display=items.length?'none':'block';
+  $('bRemove').disabled=!sel;$('bClear').disabled=!items.length;$('bScore').disabled=!items.length}
+function draw(){ctx.setTransform(sc*dpr,0,0,sc*dpr,0,0);drawScene(ctx,items,curVase,sel)}
+function resize(){
+  if(!$('play').classList.contains('on'))return;
+  const st=$('stage'),bw=st.clientWidth-12,bh=st.clientHeight-6;
+  sc=Math.min(bw/W,bh/H);dpr=window.devicePixelRatio||1;
+  cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';cv.width=Math.round(W*sc*dpr);cv.height=Math.round(H*sc*dpr);draw();
+}
+addEventListener('resize',resize);
+
+// ---------- drag ----------
+let drag=null;
+function pos(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/sc,y:(e.clientY-b.top)/sc}}
+cv.addEventListener('pointerdown',e=>{
+  const p=pos(e);let hit=null;
+  for(let i=items.length-1;i>=0;i--){const it=items[i];if(Math.hypot(p.x-it.x,p.y-it.y)<Math.max(36,rOf(it)*1.25)){hit=it;break}}
+  if(hit){sel=hit;items.splice(items.indexOf(hit),1);items.push(hit);drag={it:hit,dx:hit.x-p.x,dy:hit.y-p.y,moved:0};cv.setPointerCapture(e.pointerId)}
+  else sel=null;
+  updHint();draw();
+});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);drag.it.x=p.x+drag.dx;drag.it.y=p.y+drag.dy;clampItem(drag.it,curVase);drag.moved=1;draw()});
+const endDrag=()=>{if(drag){drag=null;changed()}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+// ---------- buttons ----------
+$('bBack').onclick=()=>{stopTimer();show('home');buildHome()};
+$('bRemove').onclick=()=>{if(!sel)return;items.splice(items.indexOf(sel),1);sel=null;changed()};
+let clearArm=0;
+$('bClear').onclick=()=>{
+  if(!clearArm){clearArm=1;$('bClear').textContent=L().clear2;setTimeout(()=>{clearArm=0;$('bClear').textContent=L().clear},2500);return}
+  clearArm=0;$('bClear').textContent=L().clear;items=[];sel=null;changed();
+};
+$('bVase').onclick=()=>{S.freeVase=VORDER[(VORDER.indexOf(S.freeVase)+1)%VORDER.length];curVase=vaseOf(S.freeVase);items.forEach(it=>clampItem(it,curVase));changed()};
+let lastPass=0;
+function doScore(timeUp){
+  const l=L(),lv=LEVELS[lvI];stopTimer();const r=scoreIt(items,curVase,lv.f);sel=null;draw();
+  const s=r.total,st=stars(s),g=checkGoals(items,lv);
+  const pass=lv.free||(s>=lv.target&&g.every(x=>x.ok));lastPass=pass;
+  $('rVerdict').textContent=(timeUp?'⏱ '+l.timeup+' ':'')+(lv.free?l.verdict[st]:pass?'🎉 '+l.pass:l.fail);
+  $('rScore').textContent=s;$('rStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+  const MAX={count:15,height:15,balance:15,spread:15,space:15,focal:10,green:8,variety:7};
+  const goalRows=lv.free?'':[{t:l.need(lv.target),ok:s>=lv.target}].concat(g).map(x=>`<div><b>${x.ok?'✅':'❌'} ${x.t}</b></div>`).join('');
+  $('rList').innerHTML=goalRows+Object.keys(MAX).map(k=>`<div><b>${r.parts[k]>=MAX[k]?'✅':'🌱'} ${l.cr[k]}</b><span class="p">${r.parts[k]}/${MAX[k]}</span>${r.parts[k]<MAX[k]&&r.tips[k]?`<span class="tip">${l.tips[r.tips[k]]}</span>`:''}</div>`).join('');
+  if(items.length){
+    const isNew=S.best[lvI]==null||s>S.best[lvI];
+    if(isNew){S.best[lvI]=s;S.bestIt[lvI]={v:curVase.id,it:S.draft[lvI],s,d:Date.now()}}
+    $('rNew').textContent=isNew?l.newBest:l.bestN(S.best[lvI]);
+    if(pass&&!lv.free)S.pass[lvI]=1;
+    S.album.unshift({lv:lvI,v:curVase.id,it:S.draft[lvI],s,d:Date.now()});S.album=S.album.slice(0,60);save();
+    $('rSaved').textContent='💾 '+l.saved;
+  }else{$('rSaved').textContent='';$('rNew').textContent=''}
+  $('bNext').style.display=pass?'':'none';
+  $('bNext').textContent=lvI<FREE-1?l.next:l.home;
+  $('rScore').classList.remove('pop');void $('rScore').offsetWidth;$('rScore').classList.add('pop');
+  $('resOv').classList.add('on');
+}
+$('bScore').onclick=()=>{if(items.length)doScore(false)};
+$('bKeep').onclick=()=>{$('resOv').classList.remove('on');startTimer();if(LEVELS[lvI].time)tLeft=LEVELS[lvI].time;renderTask()};
+$('bNext').onclick=()=>{$('resOv').classList.remove('on');if(lvI<FREE-1)startLevel(lvI+1);else{show('home');buildHome()}};
+$('bHelp').onclick=()=>$('helpOv').classList.add('on');
+$('bHelpOk').onclick=()=>{$('helpOv').classList.remove('on');S.seenHelp=1;save()};
+// album
+let viewI=-1;
+function openAlbum(){
+  const g=$('albumGrid');g.innerHTML='';$('albEmpty').style.display=S.album.length?'none':'block';
+  S.album.forEach((a,i)=>{const d=document.createElement('div');const c=document.createElement('canvas');c.width=240;c.height=320;
+    drawScene(c.getContext('2d'),a.it||[],vaseOf(a.v),null,0.4);d.appendChild(c);d.insertAdjacentHTML('beforeend',`${'★'.repeat(stars(a.s))} ${a.s}`);
+    d.onclick=()=>{viewI=i;$('bDel').style.display='';drawScene($('bigCv').getContext('2d'),a.it||[],vaseOf(a.v),null,1);
+      $('viewInfo').textContent=lvTitle(LEVELS[a.lv]?a.lv:FREE)+' · '+a.s+' '+L().pts+' · '+new Date(a.d).toLocaleDateString(LANGS.find(x=>x[0]===S.lang)[2]);$('viewOv').classList.add('on')};
+    g.appendChild(d)});
+  $('albOv').classList.add('on');
+}
+function bestOf(i){if(S.bestIt[i])return S.bestIt[i];let b=null;(S.album||[]).forEach(a=>{if(a.lv===i&&(!b||a.s>b.s))b=a});return b}
+function openRec(){
+  const box=$('recList');box.innerHTML='';const l=L();let any=0;
+  LEVELS.forEach((lv,i)=>{const bs=S.best[i];if(bs==null)return;any=1;const b=bestOf(i);
+    const d=document.createElement('div');d.className='rr';const c=document.createElement('canvas');c.width=144;c.height=192;
+    drawScene(c.getContext('2d'),b?b.it||[]:[],vaseOf(b?b.v:(lv.free?S.freeVase:lv.vase)),null,0.24);d.appendChild(c);
+    d.insertAdjacentHTML('beforeend',`<span>${lvTitle(i)}${S.pass[i]&&!lv.free?' ✅':''}</span><span class="sc">${bs}<small>${'★'.repeat(stars(bs))+'☆'.repeat(3-stars(bs))}</small></span>`);
+    d.onclick=()=>{if(!b)return;viewI=-1;$('bDel').style.display='none';drawScene($('bigCv').getContext('2d'),b.it||[],vaseOf(b.v),null,1);
+      $('viewInfo').textContent=lvTitle(i)+' · '+l.bestN(bs);$('viewOv').classList.add('on')};
+    box.appendChild(d)});
+  $('recEmpty').style.display=any?'none':'block';$('recOv').classList.add('on');
+}
+$('bRec').onclick=openRec;$('bRecClose').onclick=()=>$('recOv').classList.remove('on');
+$('bAlbum').onclick=openAlbum;$('bAlbClose').onclick=()=>$('albOv').classList.remove('on');
+$('bViewClose').onclick=()=>$('viewOv').classList.remove('on');
+$('bDel').onclick=()=>{if(viewI>=0){S.album.splice(viewI,1);save()}$('viewOv').classList.remove('on');openAlbum()};
+$('bViewClose').onclick=()=>$('viewOv').classList.remove('on');
+
+applyLang();
+if(!S.seenHelp)setTimeout(()=>$('helpOv').classList.add('on'),300);
+</script>
+</body>
+</html>
