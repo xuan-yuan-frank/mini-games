@@ -135,7 +135,7 @@ D:{
 "30 pieces, no faint picture":["30块，没有底图","30 pièces, sans image en fond"],
 "New: pieces are turned! Tap a piece to spin it 🔄":["新玩法：拼图块是转过的！点一下把它转过来 🔄","Nouveau : les pièces sont tournées ! Touche une pièce pour la faire pivoter 🔄"],
 "42 turning pieces":["42块旋转拼图","42 pièces qui tournent"],"49 turning pieces":["49块旋转拼图","49 pièces qui tournent"],
-"Only 2 hints now":["现在只有2次提示","Plus que 2 indices"],"56 pieces, 2 hints":["56块，2次提示","56 pièces, 2 indices"],"64 pieces!":["64块！","64 pièces !"],
+"Pieces are turned, like a real puzzle! Tap a piece to spin it 🔄":["拼图块是转过的，跟真的拼图一样！点一下就能转 🔄","Les pièces sont tournées, comme un vrai puzzle ! Touche une pièce pour la tourner 🔄"],"56 pieces, 1 hint":["56块，1次提示","56 pièces, 1 indice"],"No hints now!":["现在没有提示了！","Plus d’indices maintenant !"],"Only 2 hints now":["现在只有2次提示","Plus que 2 indices"],"56 pieces, 2 hints":["56块，2次提示","56 pièces, 2 indices"],"64 pieces!":["64块！","64 pièces !"],
 "Only 1 hint now":["现在只有1次提示","Plus qu'un indice"],"No peeking now! 🙈":["现在不能偷看了！🙈","Plus le droit de regarder ! 🙈"],
 "72 pieces, no peeking":["72块，不能偷看","72 pièces, sans coup d'œil"],
 "Final level: 81 pieces, no hints, no peeking! 🏆":["最后一关：81块，没有提示，不能偷看！🏆","Dernier niveau : 81 pièces, sans indice, sans coup d'œil ! 🏆"],
@@ -358,8 +358,8 @@ if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
     <button data-v="6">Hard<br>6 × 6</button>
   </div>
   <div class="choice" id="chRot">
-    <button data-v="0" class="sel">No turning</button>
-    <button data-v="1">🔄 Turning pieces</button>
+    <button data-v="0">No turning</button>
+    <button data-v="1" class="sel">🔄 Turning pieces</button>
   </div>
   <button class="btn pink" id="szGo">Solve it! 🧩</button>
   <button class="btn gray" id="szCancel">Cancel</button></div></div>
@@ -608,10 +608,10 @@ function drawExample(g,W,H){const r=mk(7),U=Math.min(W,H);
 /* ---------- levels ---------- */
 // [cols,rows,turning,guide,hints,peek,"what's new"] : every level is harder than the one before
 const LVDEF=[
- [2,2,0,1,3,1,''],[3,2,0,1,3,1,'6 pieces'],[3,3,0,1,3,1,'9 pieces'],[4,3,0,1,3,1,'12 pieces'],[4,4,0,1,3,1,'16 pieces'],
- [5,4,0,1,3,1,'20 pieces'],[5,5,0,1,3,1,'25 pieces'],[5,5,0,0,3,1,'No faint picture on the board now!'],[6,5,0,0,3,1,'30 pieces, no faint picture'],[6,6,0,0,3,1,'36 pieces'],
- [6,6,1,0,3,1,'New: pieces are turned! Tap a piece to spin it 🔄'],[7,6,1,0,3,1,'42 turning pieces'],[7,7,1,0,3,1,'49 turning pieces'],[7,7,1,0,2,1,'Only 2 hints now'],[8,7,1,0,2,1,'56 pieces, 2 hints'],
- [8,8,1,0,2,1,'64 pieces!'],[8,8,1,0,1,1,'Only 1 hint now'],[8,8,1,0,1,0,'No peeking now! 🙈'],[9,8,1,0,1,0,'72 pieces, no peeking'],[9,9,1,0,0,0,'81 pieces, no hints, no peeking!'],
+ [2,2,1,1,3,1,'Pieces are turned, like a real puzzle! Tap a piece to spin it 🔄'],[3,2,1,1,3,1,'6 pieces'],[3,3,1,1,3,1,'9 pieces'],[4,3,1,1,3,1,'12 pieces'],[4,4,1,1,3,1,'16 pieces'],
+ [5,4,1,1,3,1,'20 pieces'],[5,5,1,1,3,1,'25 pieces'],[5,5,1,0,3,1,'No faint picture on the board now!'],[6,5,1,0,3,1,'30 pieces, no faint picture'],[6,6,1,0,3,1,'36 pieces'],
+ [6,6,1,0,2,1,'Only 2 hints now'],[7,6,1,0,2,1,'42 turning pieces'],[7,7,1,0,2,1,'49 turning pieces'],[7,7,1,0,1,1,'Only 1 hint now'],[8,7,1,0,1,1,'56 pieces, 1 hint'],
+ [8,8,1,0,1,1,'64 pieces!'],[8,8,1,0,0,1,'No hints now!'],[8,8,1,0,0,0,'No peeking now! 🙈'],[9,8,1,0,0,0,'72 pieces, no peeking'],[9,9,1,0,0,0,'81 pieces, no hints, no peeking!'],
  // levels 21-40: longer and harder. Beat the clock for 3 stars, then black-and-white and night pictures
  [9,9,1,0,0,0,'New: beat the clock for 3 stars! ⏱',0,900],[10,9,1,0,0,0,'90 pieces ⏱',0,1000],[10,9,1,0,0,0,'90 pieces, faster clock ⏱',0,900],[10,10,1,0,0,0,'100 pieces! ⏱',0,1100],[10,10,1,0,0,0,'100 pieces, faster clock ⏱',0,950],
  [8,8,1,0,0,0,'New: black-and-white picture! ⚫⚪','bw',700],[9,8,1,0,0,0,'72 black-and-white pieces','bw',800],[9,9,1,0,0,0,'81 black-and-white pieces','bw',900],[10,9,1,0,0,0,'90 black-and-white pieces','bw',1050],[10,10,1,0,0,0,'100 black-and-white pieces','bw',1200],
@@ -665,7 +665,7 @@ function startPuzzle(o){
   const r=mk(o.seed),E=makeEdges(o.cols,o.rows,r);const pieces=[];
   for(let y=0;y<o.rows;y++)for(let x=0;x<o.cols;x++){pieces.push({c:x,r:y,
     t:y===0?0:-E.h[y-1][x],b:y===o.rows-1?0:E.h[y][x],rt:x===o.cols-1?0:E.v[y][x],l:x===0?0:-E.v[y][x-1],
-    placed:false,rot:o.rot?Math.floor(r()*4):0,x:0,y:0,sc:1,dx:0,dy:0,dsc:1,da:0,flash:0})}
+    placed:false,rot:o.rot?(r()<.1?0:1+Math.floor(r()*3)):0,x:0,y:0,sc:1,dx:0,dy:0,dsc:1,da:0,flash:0})}
   pieces.forEach(p=>p.da=p.rot*Math.PI/2);
   P={...o,pieces,z:pieces.slice(),hints:o.level>=0?o.hints:99,canPeek:o.canPeek!==false,used:0,time:0,running:true,done:false,peek:0,drag:null,confetti:[],winT:0,fresh:true};
   // shuffle z
@@ -705,7 +705,7 @@ function layoutPlay(first){
     g.lineWidth=1;g.strokeStyle='rgba(0,0,0,.3)';g.stroke(p.path);p.cv=c;
     p.tx=bx+(p.c+.5)*s;p.ty=by+(p.r+.5)*s}
   computeTraySc();
-  if(P.fresh){P.fresh=false;tidy(true)}
+  if(P.fresh){P.fresh=false;pile()}
   else{for(const p of P.pieces){if(p.placed){p.x=p.dx=p.tx;p.y=p.dy=p.ty;p.sc=p.dsc=1}else{p.x=p.x/oldW*W;p.y=p.y/oldH*H;p.dx=p.x;p.dy=p.y;p.sc=inTray(p.x,p.y)?P.traySc:1;p.dsc=p.sc}}}
 }
 function computeTraySc(){const T=P.tray,n=Math.max(1,P.pieces.length);let best=0,bk=1;
@@ -719,6 +719,13 @@ function tidy(instant){const loose=P.z.filter(p=>!p.placed);if(!loose.length)ret
   order.forEach((p,i)=>{const cx=i%bk,cy=Math.floor(i/bk);p.x=T.x+(cx+.5)*cw+(Math.random()-.5)*cw*.12;p.y=T.y+(cy+.5)*ch+(Math.random()-.5)*ch*.12;p.sc=sc;
     if(instant){p.dx=p.x;p.dy=p.y;p.dsc=sc}});
 }
+// pieces dumped out of the box: a random, overlapping heap (🔀 spreads them out neatly)
+function pile(){const loose=P.z.filter(p=>!p.placed);if(!loose.length)return;const T=P.tray;
+  const sc=Math.min(1,P.traySc*1.25);P.traySc=sc;const half=P.s*sc*.55,cx=T.x+T.w/2,cy=T.y+T.h/2,rx=Math.max(0,T.w/2-half),ry=Math.max(0,T.h/2-half);
+  const g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
+  for(const p of loose){p.x=cx+Math.max(-1,Math.min(1,g()*1.1))*rx;p.y=cy+Math.max(-1,Math.min(1,g()*1.1))*ry;p.sc=sc;p.dx=p.x;p.dy=p.y;p.dsc=sc}
+  for(let i=P.z.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P.z[i],P.z[j]]=[P.z[j],P.z[i]]}
+  P.z.sort((a,b)=>(b.placed?1:0)-(a.placed?1:0))}
 function hitPiece(x,y){for(let i=P.z.length-1;i>=0;i--){const p=P.z[i];if(p.placed)continue;
   const ddx=(x-p.dx)/p.dsc,ddy=(y-p.dy)/p.dsc,a=p.da,lx=ddx*Math.cos(a)+ddy*Math.sin(a)+P.full/2,ly=-ddx*Math.sin(a)+ddy*Math.cos(a)+P.full/2;
   const core=Math.abs(lx-P.full/2)<P.s*.5&&Math.abs(ly-P.full/2)<P.s*.5;
@@ -741,7 +748,7 @@ function endDrag(e){const d=P&&P.drag;if(!d||e.pointerId!==d.id)return;P.drag=nu
 pc.addEventListener('pointerup',endDrag);pc.addEventListener('pointercancel',endDrag);
 
 function place(p){p.placed=true;p.x=p.tx;p.y=p.ty;p.sc=1;p.rot=Math.round(p.rot/4)*4;p.flash=1;P.z.splice(P.z.indexOf(p),1);P.z.unshift(p);sfx.snap();
-  if(P.pieces.every(q=>q.placed))setTimeout(win,450)}
+  if(P.pieces.every(q=>q.placed)){const Q=P;setTimeout(()=>{if(P===Q)win()},450)}}
 
 $('#pHint').onclick=()=>{if(!P||P.done)return;if(P.hints<=0){toast(P.used?'No hints left. You can do it! 💪':'No hints on this level! 💪');return}
   const loose=P.pieces.filter(p=>!p.placed&&(!P.drag||P.drag.p!==p));if(!loose.length)return;
@@ -764,7 +771,7 @@ function fmt(t){t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStar
 function win(){if(!P||P.done)return;P.done=true;P.winT=performance.now();sfx.win();
   for(let i=0;i<140;i++)P.confetti.push({x:P.W/2+(Math.random()-.5)*P.W*.3,y:P.H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-3,c:['#ff6f91','#ffc75f','#845ec2','#00b894','#4d8af0','#ff9671'][i%6],r:Math.random()*6,s:4+Math.random()*5});
   const stars=P.par?(P.time<=P.par?3:P.time<=P.par*1.6?2:1):P.used===0?3:P.used<=2?2:1;
-  setTimeout(()=>{if(!P)return;
+  const Q=P;setTimeout(()=>{if(P!==Q)return;
     $('#winStars').innerHTML=P.level>=0?[1,2,3].map(k=>`<span class="${k<=stars?'':'off'}">⭐</span>`).join(''):'🎉';
     $('#winT').textContent=['Puzzle solved!','Beautiful!','Amazing!','You did it!'][Math.floor(Math.random()*4)];
     const c=document.createElement('canvas');c.width=P.img.width;c.height=P.img.height;c.getContext('2d').drawImage(P.img,0,0);$('#winImg').src=c.toDataURL('image/jpeg',.85);
