@@ -16,6 +16,7 @@ Web games the kids designed, shared with family. Each game is one self-contained
 | `bracket-quest/` | Bracket Quest |
 | `cha-hua-le/` | 插花乐 |
 | `brain-island/` | Brain Island! |
+| `waipo-kitchen/` | 外婆的厨房 |
 | `tree-math-forest/` | Tree's Math Forest |
 
 Notes:

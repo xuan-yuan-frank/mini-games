@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>外婆的厨房 · Grandma's Kitchen</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fdf1e3;color:#5b3a24;font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif}
+#app{max-width:540px;margin:0 auto;min-height:100vh;padding:12px 12px 60px}
+button{font-family:inherit}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-size:17px;font-weight:800;background:#e8743b;color:#fff;box-shadow:0 3px 0 #b8521f;cursor:pointer}
+.btn.alt{background:#fff;color:#7a4a2a;box-shadow:0 3px 0 #e2c9ae}
+.btn.green{background:#3aa65a;box-shadow:0 3px 0 #23753c}
+.btn.small{padding:8px 12px;font-size:15px;border-radius:12px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn[disabled]{opacity:.45}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:42px}
+.top .sp{flex:1;font-weight:800;font-size:18px;text-align:center}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 8px rgba(120,70,30,.12);margin-bottom:12px}
+.title{font-size:36px;font-weight:900;text-align:center;margin:20px 0 4px;color:#c2531f;letter-spacing:1px}
+.sub{text-align:center;margin:0 0 14px;font-size:16px;opacity:.85}
+.menu .btn{display:block;width:100%;margin:12px 0;font-size:21px;padding:17px}
+.waipo{display:flex;gap:10px;align-items:flex-start;margin:8px 0 12px}
+.waipo .face{font-size:48px;line-height:1}
+.bubble{background:#fff;border-radius:16px;padding:10px 12px;flex:1;box-shadow:0 2px 6px rgba(120,70,30,.12);font-size:16px;line-height:1.4}
+.chap{font-weight:900;margin:14px 2px 8px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv{border:0;border-radius:14px;background:#fff;box-shadow:0 2px 0 #e2c9ae;padding:8px 2px;text-align:center;font-weight:800;font-size:18px;color:#7a4a2a;cursor:pointer;min-height:70px}
+.lv small{display:block;font-size:13px;font-weight:600;margin-top:2px}
+.lv.lock{opacity:.4}
+.lv.cur{background:#ffe3c9;box-shadow:0 0 0 3px #e8743b}
+.row{display:flex;gap:8px;align-items:center}
+input.big{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:14px;border:2px solid #e8c9a8;background:#fffdf9;color:#5b3a24;outline:none}
+input.big:focus{border-color:#e8743b}
+.sugg{min-height:38px;margin-top:6px}
+.sugg button{border:1px dashed #e0b48a;background:#fff8ef;border-radius:999px;padding:6px 10px;margin:3px;font-size:15px;color:#7a4a2a;cursor:pointer}
+.ing{display:inline-flex;align-items:center;gap:4px;background:#fff6ea;border:2px solid #f0d2b0;border-radius:999px;padding:6px 10px;margin:3px;font-size:16px;cursor:pointer;color:#5b3a24}
+.ing.weird{border-color:#c0392b;background:#ffecec}
+.ing.unk{border-style:dashed}
+.ing b{font-size:13px;color:#c2531f}
+.meth{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.meth button{border:0;border-radius:12px;background:#fff6ea;padding:8px 0 6px;font-size:24px;cursor:pointer;color:#7a4a2a;box-shadow:0 2px 0 #ecd3b6}
+.meth button span{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.meth button.on{background:#e8743b;color:#fff;box-shadow:0 2px 0 #b8521f}
+.meth button.lockm{opacity:.3}
+.goals{font-size:15px;line-height:1.7}
+.goals .ok{color:#23853f}.goals .no{color:#c0392b}.goals .wait{color:#9b7a60}
+.lbl{font-weight:800;margin:0 0 6px;font-size:15px;color:#9b5a2e}
+.tip{background:#fff8d9;border-radius:12px;padding:8px 10px;font-size:15px;margin-top:8px}
+.gauge{position:relative;height:50px;border-radius:25px;background:linear-gradient(90deg,#fffaf0,#f6d27a 40%,#d58a3a 65%,#6b3a1a 85%,#1d120b);overflow:hidden;box-shadow:inset 0 0 0 3px rgba(0,0,0,.08)}
+.gauge.cool{background:linear-gradient(90deg,#f3f3f3,#cfe8ff 40%,#8fc3ff 65%,#6a7fb0 85%,#555)}
+.zone{position:absolute;top:0;bottom:0;border:4px solid #1f9d4a;background:rgba(80,220,120,.30);border-radius:10px}
+.mark{position:absolute;top:0;bottom:0;width:8px;background:#c0392b;border-radius:4px;margin-left:-4px;box-shadow:0 0 0 2px #fff}
+canvas.dish{display:block;margin:0 auto;width:100%;max-width:360px;height:auto;border-radius:18px;background:radial-gradient(circle at 50% 40%,#fffaf2,#f7e2c8)}
+.score{font-size:44px;font-weight:900;text-align:center;color:#c2531f}
+.stars{font-size:34px;text-align:center;letter-spacing:4px}
+.parts{display:flex;justify-content:space-around;text-align:center;font-size:14px;margin:6px 0}
+.parts b{display:block;font-size:20px}
+.notes{font-size:15px;line-height:1.6;margin:6px 0 0;padding-left:18px}
+.dname{font-size:24px;font-weight:900;text-align:center;margin:6px 0 2px}
+.new{display:inline-block;background:#ffd54f;border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns .btn{flex:1}
+.rec{display:flex;gap:10px;align-items:center}
+.rec canvas{width:96px;height:72px;border-radius:12px;background:#fbefe0;flex:none}
+.rec .info{flex:1;min-width:0}
+.rec .nm{font-weight:800;font-size:17px;word-break:break-word}
+.rec .em{font-size:15px;word-break:break-all}
+.coll{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.coll .c{background:#fff;border-radius:14px;padding:8px;text-align:center;font-size:13px;box-shadow:0 2px 0 #e2c9ae}
+.coll .c .e{font-size:34px}
+.coll .c.no{opacity:.45}
+.coll .c .nd{font-size:11px;opacity:.8;margin-top:3px;line-height:1.3}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#5b3a24;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:700;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.langbox{position:relative}
+.langmenu{position:absolute;right:0;top:46px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px;z-index:50;min-width:140px}
+.langmenu button{display:block;width:100%;border:0;background:none;text-align:left;padding:10px 12px;font-size:17px;font-weight:700;border-radius:10px;color:#5b3a24;cursor:pointer}
+.langmenu button.on{background:#ffe08a}
+.appl{text-align:center;font-size:56px;margin:4px 0;animation:wob .6s infinite alternate}
+@keyframes wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.fridge{background:#eaf6ff;border-radius:12px;padding:6px;margin-top:6px}
+.cust{font-size:15px;opacity:.85}
+.cnt{text-align:center;font-size:14px;opacity:.75;margin-top:4px}
+/* room for the Netlify badge at the bottom */
+#app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+/* ============ TEXT ============ */
+var TX={
+title:["Grandma's Kitchen","外婆的厨房","La Cuisine de Mamie"],
+sub:["Type any ingredients, cook them, and see what you made!","想放什么食材就打什么字，做一做，看看做出了什么！","Écris tes ingrédients, cuisine, et découvre ton plat !"],
+gm:["Grandma","外婆","Mamie"],
+hello:["Hello, dear! What shall we cook today?","乖孙，今天想做点什么好吃的？","Coucou mon trésor ! On cuisine quoi aujourd'hui ?"],
+orders:["🧾 Orders (56 levels)","🧾 订单关卡（56关）","🧾 Commandes (56 niveaux)"],
+free:["🍳 Free Kitchen","🍳 自由厨房","🍳 Cuisine libre"],
+endless:["🔥 Endless Restaurant","🔥 无尽餐厅","🔥 Restaurant sans fin"],
+book:["📒 My Recipes","📒 我的菜谱","📒 Mes recettes"],
+coll:["📖 Dish Collection","📖 菜品图鉴","📖 Collection de plats"],
+back:["← Back","← 返回","← Retour"],
+level:["Order {0}","第{0}单","Commande {0}"],
+done:["{0} / 56 orders done","已完成 {0} / 56 单","{0} / 56 commandes réussies"],
+ch1:["Breakfast","早餐","Petit-déjeuner"],ch2:["Bakery","烘焙坊","Boulangerie"],ch3:["Dim Sum","点心铺","Dim sum"],ch4:["Dinner Party","家宴","Dîner de fête"],ch5:["Master Chef","大厨挑战","Grand Chef"],ch6:["Night Market","夜市","Marché de nuit"],ch7:["Grandma's Legend","外婆传奇","La légende de Mamie"],
+typeHere:["Type an ingredient… (flour, egg…)","输入食材……（面粉、鸡蛋……）","Écris un ingrédient… (farine, œuf…)"],
+add:["Add","加","Ajouter"],
+bowl:["Your bowl","你的碗","Ton bol"],
+empty:["Empty! Type ingredients above. You can type several: flour, egg, sugar","空的！在上面输入食材，可以一次打好几个：面粉，鸡蛋，糖","Vide ! Écris des ingrédients au-dessus, plusieurs à la fois : farine, œuf, sucre"],
+tapRemove:["(tap an ingredient to take one out)","（点一下食材可以拿掉一个）","(touche un ingrédient pour l'enlever)"],
+how:["How to cook it?","怎么做？","Comment cuisiner ?"],
+m_bake:["Bake","烤","Four"],m_steam:["Steam","蒸","Vapeur"],m_fry:["Fry","炒","Poêle"],m_boil:["Boil","煮","Bouillir"],m_mix:["Mix","拌","Mélanger"],m_blend:["Blend","打","Mixer"],
+cook:["Cook it! 👩‍🍳","开始做！👩‍🍳","On cuisine ! 👩‍🍳"],
+needIng:["Add at least one ingredient!","先放点食材吧！","Ajoute au moins un ingrédient !"],
+needM:["Pick how to cook it!","选一个做法！","Choisis comment cuisiner !"],
+clear:["Empty bowl","清空","Vider"],
+s_bake:["Take it out!","出炉！","Sors-le du four !"],s_steam:["Lift the lid!","开盖！","Ouvre le couvercle !"],s_fry:["Off the heat!","出锅！","Retire du feu !"],s_boil:["Turn it off!","关火！","Éteins le feu !"],s_mix:["Stop mixing!","停！拌好了！","Stop, c'est mélangé !"],s_blend:["Stop blending!","停！打好了！","Stop, c'est mixé !"],
+cookHint:["Tap the button when the red line is in the green zone!","红线走到绿色区域时点按钮！","Appuie quand le trait rouge est dans la zone verte !"],
+p_recipe:["Dish","菜式","Plat"],p_cook:["Cooking","火候","Cuisson"],p_taste:["Taste","味道","Goût"],
+again:["🔁 Try again","🔁 再做一次","🔁 Réessayer"],
+next:["Next order ➜","下一单 ➜","Commande suivante ➜"],
+keep:["🍳 Keep cooking","🍳 继续做","🍳 Continuer"],
+saved:["📒 Saved to My Recipes automatically","📒 已自动存进我的菜谱","📒 Enregistré automatiquement dans Mes recettes"],
+rename:["Give it a name…","给它起个名字……","Donne-lui un nom…"],
+passed:["Order complete! 🎉","订单完成！🎉","Commande réussie ! 🎉"],
+failed:["Not quite… try again!","还差一点……再试试！","Pas tout à fait… réessaie !"],
+g_dish:["Make: {0}","做：{0}","Prépare : {0}"],
+g_any:["Any real dish (not a mystery!)","任何一道正经菜（不能是神秘料理！）","Un vrai plat (pas un mystère !)"],
+g_sweet:["Something sweet (a dessert or sweet treat)","一道甜品或甜点","Quelque chose de sucré"],
+g_must:["Use: {0}","要放：{0}","Avec : {0}"],
+g_ban:["No {0}","不要放{0}","Sans {0}"],
+g_tag:["At least {0} different: {1}","至少{0}种：{1}","Au moins {0} sortes : {1}"],
+g_max:["At most {0} ingredients","最多{0}种食材","{0} ingrédients maximum"],
+g_exact:["Exactly {0} ingredients","正好{0}种食材","Exactement {0} ingrédients"],
+g_method:["Cook by: {0}","做法：{0}","Cuisson : {0}"],
+g_only:["Only what's in the fridge","只能用冰箱里的东西","Seulement ce qu'il y a dans le frigo"],
+g_score:["Score {0} or more","得分{0}分以上","Score de {0} ou plus"],
+goalsT:["Order","订单要求","Commande"],
+fridge:["🧊 Fridge:","🧊 冰箱里有：","🧊 Frigo :"],
+notFridge:["That's not in the fridge!","冰箱里没有这个！","Ce n'est pas dans le frigo !"],
+tip:["💡 Recipe: {0} — {1}","💡 做法：{0} — {1}","💡 Recette : {0} — {1}"],
+tipSecret:["🤫 Secret recipe! Guess it, or make it once in Free Kitchen to unlock the tip.","🤫 秘方！自己猜，或者先在自由厨房做出来一次就能看提示。","🤫 Recette secrète ! Devine-la, ou réussis-la une fois en cuisine libre."],
+v0:["Let's try again, dear.","再试一次吧，乖。","On réessaie, mon trésor."],v1:["Not bad!","还不错！","Pas mal !"],v2:["Delicious!","好吃！","Délicieux !"],v3:["Perfect! Just like Grandma makes!","完美！跟外婆做的一模一样！","Parfait ! Comme chez Mamie !"],
+c_perfect:["Cooked just right!","火候刚刚好！","Cuisson parfaite !"],
+c_ok:["Cooked nicely.","火候不错。","Bien cuit."],
+c_raw:["A bit raw inside…","有点没熟……","Un peu pas assez cuit…"],
+c_vraw:["Still raw! Grandma won't eat that.","还是生的！外婆可不吃。","C'est encore cru !"],
+c_over:["A little too dark.","有点过火了。","Un peu trop cuit."],
+c_burnt:["Burnt to charcoal! 🔥","烧成炭啦！🔥","Carbonisé ! 🔥"],
+c_mushy:["Overcooked and mushy.","煮过头，烂糊糊的。","Trop cuit, tout mou."],
+c_lumpy:["Still lumpy — mix more!","还有疙瘩——多拌拌！","Encore des grumeaux !"],
+c_overmix:["Mixed into mush!","拌成一摊泥了！","Mélangé en bouillie !"],
+c_weird:["{0} in food?! Take that out!","菜里放{0}？！快拿出来！","{0} dans un plat ?! Enlève ça !"],
+c_unk:["Grandma has never cooked with “{0}”.","外婆从来没用过「{0}」做菜。","Mamie n'a jamais cuisiné avec « {0} »."],
+c_salty:["Too salty!","太咸了！","Trop salé !"],
+c_sweet:["So sweet my teeth hurt!","甜得牙疼！","Trop sucré, j'ai mal aux dents !"],
+c_clash:["{0} and {1} don't go together…","{0}和{1}不太搭……","{0} et {1}, ça ne va pas ensemble…"],
+c_many:["Too many things in one dish.","一道菜放太多东西了。","Trop d'ingrédients dans un seul plat."],
+c_extra:["Hmm, {0} doesn't really belong here.","嗯，{0}放在这里有点多余。","Hmm, {0} n'a pas trop sa place ici."],
+c_good:["Nice touch: {0}!","{0}放得好！","Bonne idée : {0} !"],
+c_almost:["Almost {0}! Missing: {1}","差一点就是{0}了！还缺：{1}","Presque : {0} ! Il manque : {1}"],
+c_avoid:["It would be {0}, but {1} doesn't belong in it.","本来是{0}，可是{1}不该放进去。","Ce serait {0}, mais {1} n'y va pas."],
+c_myst:["Grandma isn't sure what this is…","外婆也说不出这是啥……","Mamie ne sait pas trop ce que c'est…"],
+newDish:["✨ New dish discovered!","✨ 发现新菜！","✨ Nouveau plat découvert !"],
+found:["Discovered {0} / {1}","已发现 {0} / {1}","Découverts : {0} / {1}"],
+collHelp:["Cook new things to fill your collection! Found dishes show their recipe.","多做新菜来收集图鉴！发现的菜会显示做法。","Cuisine des choses nouvelles pour remplir ta collection !"],
+emptyBook:["Nothing yet! Everything you cook is saved here automatically.","还没有！你做的每道菜都会自动存在这里。","Rien pour l'instant ! Tout ce que tu cuisines est enregistré ici automatiquement."],
+cookAgain:["🍳 Cook again","🍳 再做一次","🍳 Refaire"],
+delQ:["Tap 🗑 again to delete","再点一次🗑删除","Touche encore 🗑 pour supprimer"],
+favOnly:["⭐ Favorites","⭐ 收藏","⭐ Favoris"],all:["All","全部","Tout"],
+cust:["Customer {0}","第{0}位客人","Client n°{0}"],
+best:["Best: {0} customers","最高纪录：{0}位客人","Record : {0} clients"],
+endOver:["The restaurant closes! You served {0} customers.","餐厅打烊啦！你一共接待了{0}位客人。","Le restaurant ferme ! Tu as servi {0} clients."],
+endHelp:["Customers keep coming, each one pickier and faster. One miss and the restaurant closes!","客人一个接一个，越来越挑剔、越来越快。失手一次餐厅就打烊！","Les clients arrivent sans fin, de plus en plus exigeants. Une erreur et c'est fermé !"],
+start:["Start","开始","Commencer"],cont:["Continue","继续","Continuer"],
+unkAdd:["Grandma doesn't know “{0}”, but in it goes!","外婆不认识「{0}」，不过先放进去吧！","Mamie ne connaît pas « {0} », mais on le met !"],
+freeHelp:["Cook anything you like! Every dish is saved in My Recipes.","想做什么就做什么！每道菜都会存进我的菜谱。","Cuisine tout ce que tu veux ! Chaque plat est enregistré."],
+any:["anything","随便","n'importe quoi"],
+stars:["Stars: {0}","星星：{0}","Étoiles : {0}"],
+lockedLv:["Finish the order before to unlock this one!","先完成前一单才能解锁！","Réussis la commande d'avant pour débloquer !"],
+ings:["ingredients","种食材","ingrédients"],
+by:["by","做法","cuisson"],
+endLine:["I'd like {0}, please!","我想要{0}，谢谢！","Je voudrais : {0}, s'il vous plaît !"]
+};
+var MYS={bake:["Mystery Bake","神秘烤物","Fournée mystère"],steam:["Mystery Steam","神秘蒸物","Vapeur mystère"],fry:["Mystery Fry-up","神秘炒物","Poêlée mystère"],boil:["Mystery Stew","神秘乱炖","Ragoût mystère"],mix:["Mystery Mix","神秘拌菜","Mélange mystère"],blend:["Mystery Drink","神秘饮料","Boisson mystère"]};
+var METHODS=[["bake","🍞"],["steam","♨️"],["fry","🍳"],["boil","🍲"],["mix","🥣"],["blend","🌀"]];
+var MICON={};METHODS.forEach(function(m){MICON[m[0]]=m[1];});
+var TAGL={
+flour:["flour","面粉","farine"],sweet:["something sweet (sugar, honey…)","甜的东西（糖、蜂蜜……）","du sucré (sucre, miel…)"],
+fat:["butter or oil","黄油或油","beurre ou huile"],rise:["yeast or baking powder","酵母或泡打粉","levure"],
+water:["water","水","eau"],milk:["milk","牛奶","lait"],dairy:["milk, cream, butter or cheese","奶制品","produit laitier"],
+cheese:["cheese","奶酪","fromage"],fruit:["fruit","水果","fruit"],veg:["vegetables","蔬菜","légumes"],
+meat:["meat","肉","viande"],seafood:["seafood","海鲜","fruits de mer"],filling:["sweet filling (red bean, lotus, sesame…)","甜馅（豆沙、莲蓉、芝麻……）","farce sucrée (haricot rouge, lotus, sésame…)"],
+salt:["salt","盐","sel"],spice:["spices","香料","épices"],herb:["herbs, garlic or ginger","香草、蒜或姜","herbes, ail ou gingembre"],
+sauce:["sauce (soy, vinegar)","酱汁（酱油、醋）","sauce (soja, vinaigre)"],choc:["chocolate","巧克力","chocolat"],
+sticky:["sticky rice","糯米","riz gluant"],rice:["rice","米","riz"],noodle:["noodles","面条","nouilles"],bread:["bread","面包","pain"],
+bean:["tofu or beans","豆腐或豆子","tofu ou haricots"],nut:["nuts or seeds","坚果或芝麻","noix ou graines"],
+spicy:["something spicy","辣的东西","du piquant"],sour:["something sour","酸的东西","de l'acide"],green:["something green","绿色的东西","du vert"],
+weird:["non-food things","不能吃的东西","des choses non comestibles"],grain:["grains","谷物","céréales"],salty:["salty things","咸的东西","du salé"],
+leafy:["leafy greens","叶子菜","légumes-feuilles"],cold:["ice","冰","glace"],warm:["warm spices","暖香料","épices douces"],flavor:["flavor","调味","arôme"]
+};
+/* ============ INGREDIENTS ============ */
+var ING_RAW=[
+"flour|🌾|#f3ead8|grain|flour,wheat flour,plain flour,all purpose flour,all-purpose flour,cake flour|面粉,面,白面,中筋面粉,低筋面粉,高筋面粉|farine,farine de blé",
+"egg|🥚|#f6d365|egg|egg,eggs,egg yolk,egg white|鸡蛋,蛋,蛋黄,蛋清,鸭蛋|œuf,oeuf,œufs,oeufs,jaune d'œuf",
+"sugar|🍬|#ffffff|sweet|sugar,white sugar,caster sugar,icing sugar|糖,白糖,砂糖,白砂糖,糖粉,冰糖|sucre,sucre en poudre,sucre glace",
+"brownsugar|🟫|#a0522d|sweet|brown sugar|红糖,黄糖|sucre roux,cassonade,vergeoise",
+"honey|🍯|#e8a317|sweet|honey,syrup,maple syrup|蜂蜜,糖浆,枫糖浆|miel,sirop,sirop d'érable",
+"butter|🧈|#ffe07a|fat,dairy|butter|黄油,牛油|beurre",
+"oil|🫒|#d9c24a|fat|oil,cooking oil,olive oil,vegetable oil,sesame oil|油,食用油,橄榄油,花生油,菜籽油,香油,麻油|huile,huile d'olive,huile de tournesol",
+"milk|🥛|#fbfbf5|dairy,milk|milk,soy milk|牛奶,奶,鲜奶,豆浆|lait,lait de soja",
+"cream|🍦|#fff6e0|dairy|cream,whipped cream,heavy cream,ice cream|奶油,淡奶油,鲜奶油,冰淇淋,雪糕|crème,creme,chantilly,crème fraîche,glace",
+"cheese|🧀|#ffcc33|dairy,cheese|cheese,mozzarella,cheddar,parmesan|奶酪,芝士,起司,乳酪|fromage,mozzarella,gruyère,emmental,parmesan",
+"yogurt|🍨|#f7f3ea|dairy,sour|yogurt,yoghurt|酸奶|yaourt",
+"water|💧|#cfe9ff|water|water|水,清水,开水|eau",
+"ice|🧊|#e0f7fa|water,cold|ice,ice cubes|冰,冰块|glaçons,glaçon,glace pilée",
+"yeast|🫧|#e0c89a|rise|yeast,dry yeast|酵母,酵母粉|levure,levure de boulanger",
+"bakingpowder|✨|#f0f0f0|rise|baking powder,baking soda|泡打粉,小苏打|levure chimique,bicarbonate",
+"salt|🧂|#ffffff|salt,salty|salt,sea salt|盐,食盐,海盐|sel",
+"pepper|⚫|#333333|spice|pepper,black pepper,white pepper|胡椒,黑胡椒,胡椒粉,白胡椒|poivre",
+"chili|🌶️|#e53935|spicy,spice|chili,chilli,chili pepper,hot pepper,chili oil,hot sauce,sichuan pepper|辣椒,辣椒面,辣椒油,辣酱,小米辣,花椒|piment,sauce piquante",
+"soy|🍶|#4a2c14|sauce,salty|soy sauce,soy,oyster sauce|酱油,生抽,老抽,蚝油|sauce soja,soja,sauce d'huître",
+"vinegar|🫗|#8b4a2b|sour,sauce|vinegar|醋,陈醋,香醋,白醋|vinaigre",
+"garlic|🧄|#f5f0e6|herb|garlic|蒜,大蒜,蒜头,蒜末|ail",
+"ginger|🫚|#d9b26a|herb,spice|ginger|姜,生姜,姜丝,姜末|gingembre",
+"scallion|🌱|#6ab04c|herb,green|scallion,scallions,green onion,spring onion,chives|葱,小葱,大葱,葱花,香葱|ciboule,oignon vert,cébette,ciboulette",
+"herbs|🌿|#4caf50|herb,green|herbs,basil,parsley,coriander,cilantro,mint|香菜,薄荷,罗勒,香草叶,欧芹|herbes,basilic,persil,coriandre,menthe",
+"onion|🧅|#e7c3a0|veg|onion|洋葱|oignon",
+"tomato|🍅|#e53935|veg|tomato,tomatoes,tomato sauce,ketchup|西红柿,番茄,番茄酱|tomate,sauce tomate,ketchup",
+"potato|🥔|#c9a26b|veg|potato,potatoes,sweet potato|土豆,马铃薯,红薯,地瓜|pomme de terre,pommes de terre,patate,patate douce",
+"carrot|🥕|#f57c00|veg|carrot|胡萝卜,萝卜|carotte",
+"cabbage|🥬|#8bc34a|veg,leafy,green|cabbage,bok choy,lettuce,spinach,kale,greens|白菜,青菜,卷心菜,生菜,菠菜,小白菜,油菜,大白菜|chou,salade,laitue,épinard,épinards",
+"mushroom|🍄|#a1887f|veg|mushroom,mushrooms|蘑菇,香菇,木耳,金针菇|champignon,champignons",
+"corn|🌽|#fdd835|veg|corn,sweetcorn|玉米|maïs",
+"pea|🫛|#7cb342|veg,bean,green|peas,pea,green beans,edamame|豌豆,青豆,毛豆,四季豆|petits pois,pois,haricots verts",
+"eggplant|🍆|#6a1b9a|veg|eggplant,aubergine|茄子|aubergine",
+"pumpkin|🎃|#ff9800|veg|pumpkin,squash|南瓜|citrouille,potiron,courge",
+"cucumber|🥒|#4caf50|veg,green|cucumber,zucchini|黄瓜,西葫芦|concombre,courgette",
+"pepperveg|🫑|#43a047|veg,green|bell pepper,green pepper,red pepper,capsicum|青椒,甜椒,彩椒|poivron",
+"vegmix|🥗|#7cb342|veg,green|vegetables,veggies,veg|蔬菜,菜|légumes",
+"rice|🍚|#fafafa|rice,grain|rice,white rice,cooked rice|米,大米,米饭,饭,白米|riz",
+"glutinous|🍙|#ffffff|sticky,grain|sticky rice,glutinous rice,rice flour,mochi|糯米,糯米粉,汤圆粉|riz gluant,farine de riz,mochi",
+"noodle|🍜|#f3d27a|noodle,grain|noodles,noodle,pasta,spaghetti,ramen,udon|面条,挂面,意面,拉面,乌冬|nouilles,pâtes,spaghetti,ramen",
+"bread|🍞|#d9a066|bread,grain|bread,toast,bun|面包,吐司|pain,pain de mie,brioche",
+"oats|🥣|#d7c19a|grain|oats,oatmeal,granola,cereal|燕麦,麦片|avoine,flocons d'avoine,céréales",
+"pork|🐖|#f48fb1|meat|pork,minced pork,meat,ground meat,mince,ribs|猪肉,肉,肉馅,五花肉,排骨|porc,viande,viande hachée,côtes",
+"beef|🐄|#b23a3a|meat|beef,steak,ground beef|牛肉,牛排|bœuf,boeuf,steak",
+"chicken|🐔|#f0b27a|meat|chicken,chicken wings,turkey,duck|鸡肉,鸡,鸡腿,鸡翅,鸡胸肉,鸭,鸭肉|poulet,dinde,canard",
+"lamb|🐑|#c98b7b|meat|lamb,mutton|羊肉|agneau,mouton",
+"bacon|🥓|#d35454|meat,salty|bacon,ham,sausage|培根,火腿,香肠,腊肠|bacon,jambon,saucisse,lardons",
+"shrimp|🦐|#ff8a65|seafood|shrimp,prawn,prawns,crab,lobster,seafood|虾,虾仁,大虾,螃蟹,蟹,海鲜|crevette,crevettes,crabe,homard,fruits de mer",
+"fish|🐟|#90a4ae|seafood,fish|fish,salmon,tuna,cod|鱼,三文鱼,鱼肉,金枪鱼,鲈鱼|poisson,saumon,thon,cabillaud",
+"tofu|⬜|#f5f1e1|bean|tofu,bean curd|豆腐,豆干|tofu",
+"redbean|🫘|#8d2b2b|bean,filling|red bean,red bean paste,adzuki,beans|红豆,豆沙,红豆沙,绿豆,黑豆|haricot rouge,haricots rouges,pâte de haricot rouge,haricots",
+"lotus|🪷|#e8c9a0|filling|lotus paste,lotus seed,lotus|莲蓉,莲子,莲藕|pâte de lotus,lotus",
+"sesame|⚪|#3b3b3b|nut,filling|sesame,sesame seeds,black sesame,tahini|芝麻,黑芝麻,芝麻酱,白芝麻|sésame,graines de sésame",
+"peanut|🥜|#c68642|nut,filling|peanut,peanuts,peanut butter|花生,花生酱|cacahuète,cacahuètes,arachide,beurre de cacahuète",
+"walnut|🌰|#8d6e63|nut|walnut,walnuts,nuts,almond,almonds,chestnut|核桃,坚果,杏仁,栗子|noix,amande,amandes,châtaigne",
+"chocolate|🍫|#5d4037|sweet,choc|chocolate,cocoa,chocolate chips,nutella|巧克力,可可,可可粉|chocolat,cacao,pépites de chocolat,nutella",
+"vanilla|🌼|#f3e5ab|flavor|vanilla|香草,香草精|vanille",
+"cinnamon|🟤|#8b5a2b|spice,warm|cinnamon,nutmeg|肉桂,桂皮|cannelle,muscade",
+"matcha|🍵|#7cb342|flavor,green|matcha,green tea,tea|抹茶,绿茶,茶,红茶|matcha,thé vert,thé",
+"apple|🍎|#e53935|fruit|apple,apples|苹果|pomme,pommes",
+"banana|🍌|#ffe135|fruit|banana|香蕉|banane",
+"strawberry|🍓|#e91e63|fruit|strawberry,strawberries|草莓|fraise,fraises",
+"blueberry|🫐|#3f51b5|fruit|blueberry,blueberries,berries,raspberry,raspberries|蓝莓,树莓,覆盆子|myrtille,myrtilles,framboise,framboises,fruits rouges",
+"lemon|🍋|#fff176|fruit,sour|lemon,lime,lemon juice|柠檬,青柠,柠檬汁|citron,citron vert,jus de citron",
+"orange|🍊|#ff9800|fruit|orange,mandarin,tangerine,orange juice|橙子,橘子,桔子,橙,橙汁|orange,mandarine,clémentine,jus d'orange",
+"mango|🥭|#ffb300|fruit|mango|芒果|mangue",
+"cherry|🍒|#c62828|fruit|cherry,cherries|樱桃|cerise,cerises",
+"peach|🍑|#ffab91|fruit|peach,apricot,plum|桃,桃子,杏,李子|pêche,abricot,prune",
+"pear|🍐|#d4e157|fruit|pear|梨|poire",
+"watermelon|🍉|#ef5350|fruit|watermelon,melon|西瓜,哈密瓜|pastèque,melon",
+"grape|🍇|#7b1fa2|fruit|grape,grapes,raisins|葡萄,葡萄干|raisin,raisins,raisins secs",
+"pineapple|🍍|#fdd835|fruit|pineapple|菠萝,凤梨|ananas",
+"coconut|🥥|#fafafa|fruit|coconut,coconut milk|椰子,椰奶,椰浆,椰丝|noix de coco,coco,lait de coco",
+"jujube|🔴|#b71c1c|fruit,filling|jujube,red date,red dates,dates,dried fruit|红枣,枣,大枣,蜜枣|jujube,datte,dattes",
+"fruitmix|🍱|#ef9a9a|fruit|fruit,fruits,mixed fruit|水果,什锦水果|fruits,fruit,salade de fruits",
+"jam|🫙|#c2185b|sweet,fruit|jam,jelly,marmalade|果酱|confiture,gelée",
+"shoe|👟|#3949ab|weird|shoe,shoes,sneaker,boot|鞋,鞋子,球鞋,靴子|chaussure,chaussures,basket,botte",
+"sock|🧦|#8e24aa|weird|sock,socks|袜子|chaussette,chaussettes",
+"rock|🪨|#9e9e9e|weird|rock,stone,pebble|石头,石子|pierre,caillou,cailloux",
+"soap|🧼|#80deea|weird|soap,shampoo|肥皂,香皂,洗发水|savon,shampoing",
+"paper|📄|#eeeeee|weird|paper,homework,book|纸,作业,书|papier,devoirs,livre",
+"phone|📱|#424242|weird|phone,iphone,tablet|手机,平板|téléphone,portable",
+"toy|🧸|#a1887f|weird|toy,teddy,lego|玩具,积木,娃娃|jouet,nounours,lego",
+"sand|🏖️|#e6c88b|weird|sand,dirt,mud|沙子,泥巴,土|sable,boue,terre",
+"pencil|✏️|#ffca28|weird|pencil,pen,crayon|铅笔,笔,蜡笔|crayon,stylo",
+"bug|🐛|#8bc34a|weird|bug,worm,insect|虫子,虫,毛毛虫|insecte,ver,chenille"
+];
+var ING={},AMAP={},ALIST=[],CJKMAX=1;
+function norm(s){s=String(s).toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae");if(s.normalize)s=s.normalize("NFD").replace(/[̀-ͯ]/g,"");return s.replace(/[’‘`]/g,"'").replace(/\s+/g," ").trim();}
+ING_RAW.forEach(function(line){var p=line.split("|");var id=p[0];
+  var o={id:p[0],e:p[1],c:p[2],tags:[p[0]].concat(p[3].split(",")),n:[p[4].split(",")[0],p[5].split(",")[0],p[6].split(",")[0]]};ING[id]=o;
+  [4,5,6].forEach(function(k,li){p[k].split(",").forEach(function(a){var n=norm(a);if(!n)return;if(!AMAP[n])AMAP[n]=id;ALIST.push([n,id,li,a]);if(/[一-鿿]/.test(n)&&n.length>CJKMAX)CJKMAX=n.length;});});
+});
+function isCJK(s){return /[　-鿿＀-￯]/.test(s);}
+var STOP={"some":1,"a":1,"an":1,"the":1,"and":1,"with":1,"of":1,"de":1,"du":1,"la":1,"le":1,"les":1,"des":1,"un":1,"une":1,"avec":1,"et":1,"d'":1,"fresh":1,"frais":1};
+function lookOne(s){var n=norm(s);if(!n)return null;if(AMAP[n])return AMAP[n];
+  var v=[n.replace(/ies$/,"y"),n.replace(/es$/,""),n.replace(/s$/,""),n.replace(/x$/,"")];
+  for(var i=0;i<v.length;i++)if(AMAP[v[i]])return AMAP[v[i]];return null;}
+function lookPhrase(s){var id=lookOne(s);if(id)return id;
+  var w=norm(s).replace(/^[\d.,\/\s]+/,"").split(" ").filter(function(x){return x&&!STOP[x];});
+  for(var len=w.length;len>=1;len--)for(var st=0;st+len<=w.length;st++){id=lookOne(w.slice(st,st+len).join(" "));if(id)return id;}
+  return null;}
+var CJKJUNK=/[0-9一二两三四五六七八九十几半些点个只颗勺克杯片块根适量少许的加放和跟要再用还有把]/g;
+function wordsGreedy(piece){var w=norm(piece).replace(/^[\d.,\/\s]+/,"").split(" ").filter(function(x){return x;}),out=[],i=0;
+  while(i<w.length){var hit=null,hl=0;for(var L=Math.min(5,w.length-i);L>=1;L--){var id=lookOne(w.slice(i,i+L).join(" "));if(id){hit=id;hl=L;break;}}
+    if(hit){out.push({k:hit});i+=hl;}else i++;}return out;}
+function cjkGreedy(s){var out=[],i=0;s=s.replace(/\s+/g,"");
+  while(i<s.length){var hit=null,hl=0;for(var L=Math.min(CJKMAX,s.length-i);L>=1;L--){var sub=s.substr(i,L);if(AMAP[sub]){hit=AMAP[sub];hl=L;break;}}
+    if(hit){out.push({k:hit});i+=hl;}else i++;}return out;}
+function parseInput(text){var out=[];
+  String(text).split(/[,，、;；。\n]+|\s+and\s+|\s+et\s+|\s+with\s+|\s+avec\s+|\+|和|跟|还有/).forEach(function(piece){piece=piece.trim();if(!piece||STOP[norm(piece)])return;
+    var id=lookOne(piece);if(id){out.push({k:id});return;}
+    var got=isCJK(piece)?cjkGreedy(piece):wordsGreedy(piece);
+    if(!got.length&&isCJK(piece)){var b=piece.replace(CJKJUNK,"").replace(/\s+/g,"");if(b)out.push({k:"?",t:b.slice(0,12)});return;}
+    if(!got.length){var clean=piece.replace(/^[\d.,\/\s]+/,"").trim();if(clean)out.push({k:"?",t:clean.slice(0,18)});return;}
+    got.forEach(function(g){out.push(g);});
+  });return out;}
+/* ============ DISHES ============ */
+// id|emoji|methods|needs (groups by ; options by ,)|good|avoid|shape|color|zone center|sweet|en|zh|fr
+var DISH_RAW=[
+"cake|🍰|bake|flour;egg;sweet|butter,milk,fruit,vanilla,rise,nut|meat,seafood|cake|#f2c97d|60|1|Cake|蛋糕|Gâteau",
+"cookies|🍪|bake|flour;sweet;fat|choc,nut,oats,egg,vanilla,cinnamon|meat,seafood|cookies|#d9a35b|62|1|Cookies|曲奇饼干|Biscuits",
+"brownies|🟫|bake|flour;chocolate;sweet;egg|butter,nut,vanilla,cream|meat,seafood|brownies|#6b4226|58|1|Brownies|布朗尼|Brownies",
+"cupcake|🧁|bake|flour;egg;sweet;cream|fruit,matcha,choc,vanilla,butter|meat,seafood|cupcake|#f2c97d|58|1|Cupcakes|纸杯蛋糕|Cupcakes",
+"pie|🥧|bake|flour;fat;fruit|sweet,cinnamon,egg,cream|meat,seafood|pie|#d8a45a|62|1|Fruit Pie|水果派|Tarte aux fruits",
+"bread|🥖|bake|flour;rise;water,milk|salt,butter,sugar,egg,herb,nut|tomato,meat,seafood|bread|#d9a066|64|0|Bread|面包|Pain",
+"pizza|🍕|bake|flour;tomato;cheese|meat,mushroom,pepperveg,rise,oil,onion,pineapple,herbs|sweet,choc|pizza|#e8b860|64|0|Pizza|披萨|Pizza",
+"mooncake|🥮|bake|flour;filling;egg|oil,nut,sesame,sweet|meat,seafood|mooncake|#c98a3e|62|1|Mooncake|月饼|Gâteau de lune",
+"roast|🍖|bake|meat;salt,spice,herb,sauce|oil,garlic,potato,honey,herbs,pepper|sweet,flour|roast|#b5651d|66|0|Roast|烤肉|Rôti",
+"roastveg|🥔|bake|veg;fat|salt,herb,cheese,pepper,potato|meat,flour,sweet|tray|#e0a040|64|0|Roast Veggies|烤蔬菜|Légumes rôtis",
+"baozi|🥟|steam|flour;rise;meat,veg,filling,seafood|scallion,ginger,soy,cabbage,mushroom,salt|choc|baozi|#faf4e8|55|0|Baozi Buns|包子|Baozi",
+"mantou|🍥|steam|flour;rise;water,milk|sugar,milk|meat,veg,seafood,filling|mantou|#fbf8f0|55|0|Mantou|馒头|Mantou",
+"dumplings|🥟|steam,boil|flour;water;meat,veg,seafood|scallion,ginger,cabbage,soy,egg,salt,mushroom|rise,sweet|dumplings|#f6f0e2|55|0|Dumplings|饺子|Raviolis chinois",
+"steamedegg|🍮|steam|egg;water,milk|soy,scallion,salt,sesame|flour,rice,meat|custard|#f7dc6f|52|0|Steamed Egg|蒸蛋羹|Flan d'œuf vapeur",
+"steamedfish|🐟|steam|fish;ginger,scallion,soy|ginger,scallion,soy,oil,chili|sweet,flour|fish|#dfe6e9|54|0|Steamed Fish|清蒸鱼|Poisson vapeur",
+"ricecake|🍙|steam|sticky;sweet,filling|jujube,redbean,coconut,nut,sugar|meat,seafood|ricecake|#fff8e7|56|1|Sticky Rice Cake|糯米糕|Gâteau de riz gluant",
+"friedegg|🍳|fry|egg|salt,oil,pepper,soy|flour,rice,tomato,milk,cheese,bread,noodle,sweet|friedegg|#ffffff|58|0|Fried Egg|煎蛋|Œuf au plat",
+"omelette|🥚|fry|egg;milk,cheese|veg,bacon,salt,herb,mushroom,butter|flour,bread,rice,sweet|omelette|#f7d046|58|0|Omelette|煎蛋卷|Omelette",
+"pancakes|🥞|fry|flour;egg;milk|sweet,butter,fruit|meat,seafood|pancakes|#e8b86d|60|1|Pancakes|松饼|Pancakes",
+"frenchtoast|🍞|fry|bread;egg;milk|sweet,cinnamon,butter,fruit|meat,seafood|frenchtoast|#d99a4e|60|1|French Toast|法式吐司|Pain perdu",
+"friedrice|🍛|fry|rice;egg|scallion,veg,meat,soy,seafood,oil|choc,sweet|pile|#f5e2a8|60|0|Fried Rice|炒饭|Riz sauté",
+"tomatoegg|🍅|fry|tomato;egg|sugar,scallion,oil,salt|rice,flour,noodle,bread|pile|#e8743b|58|0|Tomato & Egg|番茄炒蛋|Tomates sautées aux œufs",
+"stirfry|🥘|fry|veg,bean;oil|garlic,soy,meat,ginger,chili,mushroom|egg,noodle,rice,flour,sweet|pile|#6ab04c|60|0|Stir-fry|炒菜|Sauté de légumes",
+"chowmein|🍝|fry|noodle;fat|veg,meat,soy,egg,seafood,scallion|sweet,choc|chowmein|#e0b050|60|0|Fried Noodles|炒面|Nouilles sautées",
+"scallionpancake|🫓|fry|flour;scallion;fat|salt,sesame,egg,water|sweet,meat|flatbread|#e8c27a|62|0|Scallion Pancake|葱油饼|Galette à la ciboule",
+"friedchicken|🍗|fry|chicken;flour;oil|egg,spice,salt,chili,garlic,pepper|sweet|friedchicken|#c8782c|64|0|Fried Chicken|炸鸡|Poulet frit",
+"noodlesoup|🍜|boil|noodle;water|egg,veg,meat,scallion,soy,chili,seafood|sweet,choc|noodlesoup|#f0d9a0|54|0|Noodle Soup|汤面|Soupe de nouilles",
+"soup|🥣|boil|water;veg,meat,seafood,bean|salt,ginger,scallion,herb,pepper|noodle,rice,sticky,flour,sweet|soup|#e9c27a|55|0|Soup|汤|Soupe",
+"congee|🍚|boil|rice;water,milk|jujube,meat,egg,scallion,sweet,pumpkin|choc|congee|#f8f1e0|55|0|Congee|粥|Congee",
+"tangyuan|🍡|boil|sticky;filling,nut,sweet;water|sesame,peanut,redbean,sugar,ginger|meat,seafood,veg|tangyuan|#fdf9f0|54|1|Tangyuan|汤圆|Tangyuan",
+"tomatoeggsoup|🍲|boil|tomato;egg;water|scallion,salt,oil|sweet,rice,noodle|tesoup|#ea7b45|54|0|Tomato Egg Soup|番茄蛋汤|Soupe tomate-œuf",
+"hotcocoa|☕|boil|milk;chocolate|sweet,cream,cinnamon,vanilla|meat,veg,seafood|mug|#7b4a2e|52|1|Hot Cocoa|热可可|Chocolat chaud",
+"salad|🥗|mix|veg;oil,vinegar,lemon|tomato,cucumber,cabbage,cheese,egg,nut,herbs|flour,rice,meat,seafood,sweet|salad|#7cb342|55|0|Salad|沙拉|Salade",
+"fruitsalad|🍇|mix|fruit;yogurt,honey,cream,sweet|fruit,yogurt,nut,cream|veg,meat,seafood|fruitsalad|#ef9a9a|55|1|Fruit Salad|水果沙拉|Salade de fruits",
+"cucumbersalad|🥒|mix|cucumber;garlic;vinegar|chili,oil,soy,sesame,salt|sweet,meat|cucumbersalad|#4caf50|55|0|Smashed Cucumber|拍黄瓜|Concombre écrasé",
+"smoothie|🥤|blend|fruit;milk,yogurt|honey,banana,ice,fruit,oats|meat,seafood,veg|glass|#f48fb1|55|1|Smoothie|果昔|Smoothie",
+"juice|🧃|blend|fruit|ice,water,sugar,honey,lemon|dairy,meat,seafood,veg|glass|#ffb74d|55|1|Juice|果汁|Jus",
+"milkshake|🥛|blend|milk;cream|choc,sweet,vanilla,ice,fruit|meat,seafood,veg|shake|#f8e1c8|55|1|Milkshake|奶昔|Milkshake"
+];
+var DISHES=[],DISH={};
+DISH_RAW.forEach(function(l){var p=l.split("|");var d={id:p[0],e:p[1],m:p[2].split(","),needs:p[3].split(";").map(function(g){return g.split(",");}),good:p[4]?p[4].split(","):[],avoid:p[5]?p[5].split(","):[],shape:p[6],col:p[7],z:+p[8],sw:p[9]==="1",n:[p[10],p[11],p[12]]};DISHES.push(d);DISH[d.id]=d;});
+/* ============ STATE ============ */
+var KEY="waipoKitchen1",S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){S=null;}
+  if(!S||typeof S!=="object")S={};if(S.lang==null)S.lang=1;S.lv=S.lv||{};S.unl=S.unl||0;S.book=S.book||[];S.found=S.found||{};S.draft=S.draft||{};S.endBest=S.endBest||0;S.nid=S.nid||1;if(S.lv[39]&&S.lv[39].pass&&S.unl<40)S.unl=40;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+load();
+function t(k){var a=TX[k],s=a?a[S.lang]:k;for(var i=1;i<arguments.length;i++)s=s.split("{"+(i-1)+"}").join(arguments[i]);return s;}
+function L3(a){return a[S.lang];}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function ingName(it){return it.k==="?"?it.t:L3(ING[it.k].n);}
+function ingLabel(id){return ING[id].e+" "+L3(ING[id].n);}
+function tokLabel(tk){if(ING[tk])return ingLabel(tk);return TAGL[tk]?L3(TAGL[tk]):tk;}
+function dishName(id){return DISH[id]?L3(DISH[id].n):id;}
+function mName(m){return MICON[m]+" "+t("m_"+m);}
+/* ============ LEVELS ============ */
+var CUST=[["👧","Little Mei","小美","Petite Mei"],["👴","Grandpa","外公","Papi"],["👩","Mom","妈妈","Maman"],["🧑‍🍳","Chef Li next door","隔壁李师傅","Chef Li, le voisin"],["👦","Cousin Tao","表弟小涛","Cousin Tao"],["🐱","The cat","小猫咪","Le chat"],["👨","Mr. Wang","王叔叔","M. Wang"],["👩‍🦳","Auntie Lin","林阿姨","Tata Lin"],["👵","Grandma's best friend","外婆的老姐妹","La meilleure amie de Mamie"]];
+var CH=[{k:"ch1",w:36,sp:.8,wob:0,sh:0},{k:"ch2",w:28,sp:1,wob:0,sh:3},{k:"ch3",w:22,sp:1.2,wob:.15,sh:6},{k:"ch4",w:16,sp:1.45,wob:.3,sh:10},{k:"ch5",w:12,sp:1.65,wob:.5,sh:14},{k:"ch6",w:9,sp:2,wob:.85,sh:16},{k:"ch7",w:8.6,sp:2.05,wob:.95,sh:18}];
+var NCH=CH.length,NLV=NCH*8;
+var LV=[
+{d:["friedegg"],p:50,u:0,x:["Can I have a fried egg?","我想吃煎蛋！","Je voudrais un œuf au plat !"]},
+{d:["pancakes"],p:52,u:4,x:["Pancakes, please!","我要吃松饼！","Des pancakes, s'il te plaît !"]},
+{d:["congee"],p:54,u:1,x:["Something soft and warm for my tummy.","来碗热乎乎的粥。","Quelque chose de chaud et doux."]},
+{d:["frenchtoast"],p:55,u:2,x:["French toast before work!","上班前来份法式吐司！","Du pain perdu avant le travail !"]},
+{d:["steamedegg"],p:56,u:0,x:["Wobbly steamed egg!","要嫩嫩的蒸蛋！","Un flan d'œuf tout tremblotant !"]},
+{d:["omelette"],must:["cheese"],p:58,u:6,x:["Cheese omelette, please.","芝士煎蛋卷，谢谢。","Une omelette au fromage, merci."]},
+{d:["smoothie"],must:["banana"],p:60,u:4,x:["Banana smoothie!","香蕉果昔！","Un smoothie à la banane !"]},
+{d:["pancakes"],tag:{fruit:2},p:62,u:0,x:["Pancakes with lots of fruit!","松饼上要好多水果！","Des pancakes avec plein de fruits !"]},
+{d:["cookies"],p:62,u:4,x:["Cookies! Cookies! Cookies!","饼干！饼干！饼干！","Des biscuits ! Des biscuits !"]},
+{d:["cake"],must:["strawberry"],p:64,u:2,x:["A strawberry cake for a birthday!","生日要草莓蛋糕！","Un gâteau aux fraises pour un anniversaire !"]},
+{d:["bread"],p:64,u:1,x:["Fresh bread smells so good.","新鲜面包真香。","Le pain frais sent si bon."]},
+{d:["pizza"],must:["mushroom"],p:66,u:4,x:["Pizza with mushrooms!","我要蘑菇披萨！","Une pizza aux champignons !"]},
+{d:["pie"],must:["apple"],p:66,u:7,x:["Apple pie, like the old days.","苹果派，老味道。","Une tarte aux pommes, comme avant."]},
+{d:["brownies"],p:68,u:0,x:["Something VERY chocolatey!","要超级巧克力的！","Quelque chose de TRÈS chocolaté !"]},
+{d:["cake"],must:["lemon"],max:5,p:68,u:7,x:["A light lemon cake. Keep it simple!","清爽的柠檬蛋糕，简单点！","Un gâteau au citron léger, tout simple !"]},
+{d:["roast"],must:["garlic"],ban:["salt"],p:70,u:6,x:["Garlic roast… but the doctor says no salt!","蒜香烤肉……可是医生说不能放盐！","Un rôti à l'ail… mais sans sel, dit le docteur !"]},
+{d:["baozi"],must:["pork"],p:70,u:1,x:["Pork buns, like when I was young!","肉包子！跟我小时候吃的一样！","Des brioches au porc, comme dans ma jeunesse !"]},
+{d:["dumplings"],m:"boil",must:["cabbage"],p:72,u:2,x:["Cabbage dumplings, boiled please.","白菜饺子，要煮的。","Des raviolis au chou, bouillis."]},
+{d:["mantou"],p:72,u:1,x:["Plain mantou, nice and fluffy.","白馒头，要松松软软的。","Des mantou nature, bien moelleux."]},
+{d:["steamedfish"],must:["ginger"],p:73,u:5,x:["Meow! (Fish. Steamed. With ginger.)","喵！（要清蒸鱼，放姜。）","Miaou ! (Du poisson vapeur au gingembre.)"]},
+{d:["tangyuan"],must:["sesame"],p:74,u:0,x:["Sesame tangyuan, please!","我要芝麻汤圆！","Des tangyuan au sésame !"]},
+{d:["mooncake"],must:["lotus"],p:74,u:8,x:["Lotus mooncakes for Mid-Autumn!","中秋节要莲蓉月饼！","Des gâteaux de lune au lotus pour la fête !"]},
+{d:["scallionpancake"],max:4,p:75,u:6,x:["Scallion pancake. Simple is best!","葱油饼，简单最好！","Une galette à la ciboule. Simple, c'est mieux !"]},
+{d:["tomatoegg"],ban:["sugar"],p:76,u:2,x:["Tomato and egg — no sugar in mine!","番茄炒蛋——我的不要放糖！","Tomates-œufs — sans sucre pour moi !"]},
+{d:["friedrice"],must:["shrimp"],ban:["scallion"],p:78,u:4,x:["Shrimp fried rice, NO green onion!","虾仁炒饭，不要葱！","Riz sauté aux crevettes, SANS ciboule !"]},
+{d:["noodlesoup"],must:["beef"],tag:{spicy:1},p:78,u:6,x:["Spicy beef noodles!","麻辣牛肉面！","Des nouilles au bœuf bien épicées !"]},
+{d:["stirfry"],must:["tofu"],ban:["meat","seafood"],p:79,u:7,x:["I'm eating vegetarian today.","我今天吃素。","Aujourd'hui je mange végétarien."]},
+{d:["soup"],max:4,p:80,u:1,x:["A clear, simple soup.","来碗清汤，简单点。","Une soupe claire et simple."]},
+{d:["friedchicken"],tag:{spicy:1},p:80,u:4,x:["Spicy fried chicken!!","香辣炸鸡！！","Du poulet frit épicé !!"]},
+{d:["salad"],ban:["nut"],tag:{veg:3},p:81,u:2,x:["A big salad — I'm allergic to nuts!","大份沙拉——我对坚果过敏！","Une grande salade — je suis allergique aux noix !"]},
+{d:["cupcake"],must:["matcha"],p:82,u:0,x:["Matcha cupcakes for my class!","给我们班做抹茶纸杯蛋糕！","Des cupcakes au matcha pour ma classe !"]},
+{d:["hotcocoa"],ban:["sugar"],p:83,u:8,x:["Hot cocoa, but no sugar please.","热可可，不要放糖。","Un chocolat chaud, sans sucre s'il te plaît."]},
+{only:["egg","rice","onion","carrot","cheese","tomato","oil","salt","water"],p:85,u:2,x:["The fridge is almost empty… make something!","冰箱快空了……随便做点什么！","Le frigo est presque vide… improvise !"]},
+{only:["flour","banana","milk","honey","butter","egg","yeast"],sweet:1,p:86,u:4,x:["Make something sweet out of this!","用这些做点甜的！","Fais quelque chose de sucré avec ça !"]},
+{exact:3,p:86,u:1,x:["Only three ingredients, little chef!","只准用三样东西，小厨师！","Trois ingrédients seulement, petit chef !"]},
+{d:["cake"],tag:{fruit:2},max:7,p:87,u:7,x:["A cake with two kinds of fruit!","要有两种水果的蛋糕！","Un gâteau avec deux sortes de fruits !"]},
+{d:["dumplings"],m:"steam",must:["shrimp"],ban:["pork"],p:88,u:8,x:["Steamed shrimp dumplings. No pork!","蒸虾饺，不要猪肉！","Des raviolis vapeur aux crevettes. Sans porc !"]},
+{only:["glutinous","redbean","walnut","water","sugar","jujube","coconut"],d:["tangyuan","ricecake"],p:89,u:1,x:["An old-fashioned sticky rice treat.","来个老式糯米点心。","Une douceur au riz gluant à l'ancienne."]},
+{d:["pizza"],must:["pineapple"],max:5,p:90,u:4,x:["Pineapple pizza! Don't judge me.","菠萝披萨！别笑我。","Pizza à l'ananas ! Ne me juge pas."]},
+{p:92,u:8,x:["Grandma's birthday! Make one PERFECT dish!","外婆过生日！做一道完美的菜！","L'anniversaire de Mamie ! Un plat PARFAIT !"]},
+{d:["chowmein"],must:["beef"],ban:["salt"],p:88,u:3,x:["Beef chow mein, and no salt!","牛肉炒面，不放盐！","Nouilles sautées au bœuf, sans sel !"]},
+{d:["cucumbersalad"],tag:{spicy:1},max:5,p:88,u:6,x:["Spicy cucumber salad, five things at most!","凉拌黄瓜要辣的，最多五样！","Salade de concombre épicée, cinq ingrédients max !"]},
+{d:["baozi"],must:["mushroom","cabbage"],ban:["meat"],p:89,u:1,x:["Veggie buns with mushroom and cabbage. No meat!","香菇白菜素包子，不要肉！","Des brioches au champignon et au chou. Sans viande !"]},
+{d:["milkshake"],tag:{fruit:2},ban:["sugar","chocolate"],p:89,u:0,x:["A milkshake with two fruits, no sugar!","两种水果的奶昔，不要放糖！","Un milkshake à deux fruits, sans sucre !"]},
+{only:["noodle","egg","scallion","soy","oil","chili","water","pork"],p:90,u:4,x:["Night market noodles from what's in the cart!","用小推车里的东西做夜市面！","Des nouilles du marché de nuit avec ce qu'il y a !"]},
+{d:["friedchicken"],must:["garlic"],exact:5,p:90,u:6,x:["Garlic fried chicken. Exactly five things!","蒜香炸鸡，正好五样！","Du poulet frit à l'ail. Exactement cinq ingrédients !"]},
+{d:["tangyuan"],must:["peanut"],ban:["sugar"],p:90,u:8,x:["Peanut tangyuan, but no sugar!","花生汤圆，不要放糖！","Des tangyuan aux cacahuètes, sans sucre !"]},
+{d:["steamedfish"],must:["chili","ginger"],max:5,p:91,u:5,x:["Meow! Spicy steamed fish, five things max!","喵！辣辣的蒸鱼，最多五样！","Miaou ! Du poisson vapeur épicé, cinq max !"]},
+{d:["roast"],must:["lamb","garlic"],tag:{herb:2},p:91,u:3,x:["Roast lamb with lots of herbs.","烤羊肉，要多放香料。","Un rôti d'agneau avec plein d'herbes."]},
+{d:["ricecake"],must:["jujube","coconut"],p:91,u:1,x:["Sticky rice cake with dates and coconut.","红枣椰子糯米糕。","Un gâteau de riz gluant aux dattes et à la noix de coco."]},
+{exact:4,sweet:1,p:91,u:0,x:["Something sweet with exactly four things!","正好四样东西，做个甜的！","Quelque chose de sucré avec exactement quatre ingrédients !"]},
+{d:["pie"],tag:{fruit:3},max:7,p:92,u:7,x:["A pie with three kinds of fruit!","三种水果的派！","Une tarte avec trois sortes de fruits !"]},
+{only:["flour","water","pork","cabbage","ginger","scallion","soy","salt","shrimp","yeast"],d:["dumplings","baozi"],p:92,u:2,x:["Only what's here: dumplings or buns!","只用这些：饺子或包子！","Seulement ça : des raviolis ou des brioches !"]},
+{d:["soup"],must:["tofu"],ban:["meat","salt"],max:5,p:92,u:1,x:["Tofu soup. No meat, no salt, five things max.","豆腐汤，不要肉不要盐，最多五样。","Soupe au tofu. Sans viande, sans sel, cinq max."]},
+{d:["cupcake"],must:["matcha"],tag:{fruit:2},max:7,p:93,u:8,x:["Matcha cupcakes with two fruits!","两种水果的抹茶纸杯蛋糕！","Des cupcakes au matcha avec deux fruits !"]},
+{max:6,p:93,u:8,x:["The whole family is here! One PERFECT dish, six things max!","全家都来了！做一道完美的菜，最多六样！","Toute la famille est là ! Un plat PARFAIT, six ingrédients max !"]}
+];
+LV.forEach(function(o,i){var c=CH[Math.min(NCH-1,Math.floor(i/8))];o.w=c.w;o.sp=c.sp;o.wob=c.wob;o.sh=c.sh;o.ch=Math.floor(i/8);
+  if(i>=32&&i<40){var k=i-32;o.w=12-k*0.45;o.sp=1.65+k*0.05;o.wob=.5+k*.04;}});
+/* ============ MATCH + SCORE ============ */
+function has(ings,tk){for(var i=0;i<ings.length;i++){var it=ings[i];if(it.k!=="?"&&ING[it.k].tags.indexOf(tk)>=0)return it;}return null;}
+function countTag(ings,tk){var n=0;ings.forEach(function(it){if(it.k!=="?"&&ING[it.k].tags.indexOf(tk)>=0)n++;});return n;}
+function hasId(ings,id){return ings.some(function(it){return it.k===id;});}
+function usedBy(d,it){if(it.k==="?")return false;var tg=ING[it.k].tags;function m(tk){return tg.indexOf(tk)>=0;}
+  for(var i=0;i<d.needs.length;i++)if(d.needs[i].some(m))return true;return d.good.some(m);}
+var BASIC={salt:1,oil:1,water:1,pepper:1};
+function matchDish(ings,m){var best=null;
+  DISHES.forEach(function(d,di){if(d.m.indexOf(m)<0)return;var sat=0,miss=[];
+    d.needs.forEach(function(g){if(g.some(function(tk){return has(ings,tk);}))sat++;else miss.push(g);});
+    var av=null;d.avoid.forEach(function(tk){if(!av){var h=has(ings,tk);if(h)av=h;}});
+    var gc=0;d.good.forEach(function(tk){if(has(ings,tk))gc++;});
+    var ex=0;ings.forEach(function(it){if(!usedBy(d,it)&&!(it.k!=="?"&&BASIC[it.k]))ex++;});
+    var full=sat===d.needs.length&&!av;var frac=sat/d.needs.length-(av?0.3:0);
+    var rank=frac*100+(full?d.needs.length*4:0)+gc-ex*0.6-di*0.001;
+    if(!best||rank>best.rank)best={d:d,full:full,frac:frac,miss:miss,av:av,gc:gc,ex:ex,rank:rank};});
+  return best;}
+var SAVORY=["meat","seafood","garlic","onion","scallion","soy","vinegar","pepper"];
+var SWEETONLY=["chocolate","jam","redbean","lotus"];
+function evaluate(ings,m,v,zc,zw){
+  var R={notes:[],good:[]},mt=matchDish(ings,m),d=mt&&mt.full?mt.d:null;
+  R.mys=!d;R.dish=d?d.id:null;R.m=m;
+  if(d)R.recipe=40;else{R.recipe=mt?Math.max(0,Math.round(24*Math.max(0,mt.frac))):0;
+    R.notes.push(t("c_myst"));
+    if(mt&&mt.av&&mt.frac>=0.6)R.notes.push(t("c_avoid",L3(mt.d.n),ingName(mt.av)));
+    else if(mt&&mt.frac>=0.3)R.notes.push(t("c_almost",L3(mt.d.n),mt.miss.map(function(g){return g.map(tokLabel).join(" / ");}).join(" + ")));}
+  // cooking
+  var half=zw/2,dd=Math.abs(v-zc),heat=(m==="bake"||m==="fry"),soft=(m==="steam"||m==="boil");
+  R.cook=dd<=half?35-10*dd/half:Math.max(0,25-(dd-half)*1.4);R.cook=Math.round(R.cook);
+  var st;if(dd<=half*0.35)st="perfect";else if(dd<=half)st="ok";else if(v<zc)st=(zc-half-v>18?"vraw":"raw");else st=(v>=96||v-zc-half>25)?"burnt":"over";
+  R.st=st;
+  var ck={perfect:"c_perfect",ok:"c_ok",raw:"c_raw",vraw:"c_vraw",over:"c_over",burnt:"c_burnt"}[st];
+  if(m==="mix"||m==="blend"){if(st==="raw"||st==="vraw")ck="c_lumpy";if(st==="over"||st==="burnt")ck="c_overmix";}
+  if(soft&&(st==="over"||st==="burnt"))ck="c_mushy";
+  R.notes.unshift(t(ck));
+  // taste
+  var ta=20,weird=[],unk=[],clash=[];
+  ings.forEach(function(it){if(it.k==="?")unk.push(it.t);else if(ING[it.k].tags.indexOf("weird")>=0)weird.push(it);});
+  weird.forEach(function(it){ta-=12;R.notes.push(t("c_weird",ING[it.k].e+" "+ingName(it)));});
+  unk.forEach(function(s){ta-=6;R.notes.push(t("c_unk",s));});
+  if(d){var g=0;d.good.forEach(function(tk){var h=has(ings,tk);if(h){g++;if(R.good.indexOf(h)<0)R.good.push(h);}});ta+=Math.min(6,g*2);
+    if(d.sw)SAVORY.forEach(function(tk){var h=has(ings,tk);if(h&&!usedBy(d,h))clash.push([L3(d.n),ingName(h)]);});
+    else SWEETONLY.forEach(function(tk){var h=has(ings,tk);if(h&&!usedBy(d,h))clash.push([L3(d.n),ingName(h)]);});
+    if(d.sw){var ch=has(ings,"chili");if(ch)clash.push([L3(d.n),ingName(ch)]);}
+    var ex=ings.filter(function(it){return !usedBy(d,it)&&!(it.k!=="?"&&BASIC[it.k])&&!(it.k!=="?"&&ING[it.k].tags.indexOf("weird")>=0)&&it.k!=="?";});
+    ex.forEach(function(it,i){ta-=2;if(i<2&&!clash.some(function(c){return c[1]===ingName(it);}))R.notes.push(t("c_extra",ingName(it)));});
+  }
+  var fr=null,sea=has(ings,"seafood");ings.forEach(function(it){if(it.k!=="?"&&it.k!=="lemon"&&ING[it.k].tags.indexOf("fruit")>=0)fr=fr||it;});
+  if(fr&&sea)clash.push([ingName(fr),ingName(sea)]);
+  var mk=has(ings,"milk"),sr=has(ings,"vinegar")||has(ings,"lemon");if(mk&&sr)clash.push([ingName(mk),ingName(sr)]);
+  var cp=0;clash.forEach(function(c,i){if(cp<12){ta-=6;cp+=6;}if(i<2)R.notes.push(t("c_clash",c[0],c[1]));});
+  var salty=0,sweet=0;ings.forEach(function(it){if(it.k==="?")return;var tg=ING[it.k].tags;if(tg.indexOf("salty")>=0)salty+=it.q;if(it.k==="sugar"||it.k==="honey"||it.k==="brownsugar"||it.k==="jam"||it.k==="chocolate")sweet+=it.q;});
+  if(salty>=3){ta-=8;R.notes.push(t("c_salty"));}
+  if(sweet>=4){ta-=6;R.notes.push(t("c_sweet"));}
+  if(ings.length>9){ta-=6;R.notes.push(t("c_many"));}
+  R.taste=Math.max(0,Math.min(d?25:12,ta));
+  if(R.good.length&&R.taste>=18)R.notes.push(t("c_good",R.good.slice(0,2).map(function(it){return ING[it.k].e+" "+ingName(it);}).join(" + ")));
+  R.score=Math.max(0,Math.min(100,R.recipe+R.cook+R.taste));
+  R.stars=R.score>=90?3:R.score>=75?2:R.score>=60?1:0;
+  return R;}
+function featured(dishId,ings){var d=DISH[dishId];var pref=["weird","fruit","choc","matcha","filling","seafood","meat","cheese","nut","veg","spicy"];
+  for(var p=0;p<pref.length;p++)for(var i=0;i<ings.length;i++){var it=ings[i];if(it.k==="?")continue;var tg=ING[it.k].tags;
+    if(tg.indexOf(pref[p])<0)continue;if(d&&d.needs.length===1&&false)continue;
+    if(d){var need=d.needs.some(function(g){return g.length===1&&tg.indexOf(g[0])>=0;});if(need)continue;}return it;}
+  for(var j=0;j<ings.length;j++)if(ings[j].k==="?")return ings[j];return null;}
+function makeName(dishId,m,ings,lang){var L=lang==null?S.lang:lang;var base=dishId?DISH[dishId].n[L]:MYS[m][L];var f=featured(dishId,ings);if(!f)return base;
+  var fn=f.k==="?"?f.t:ING[f.k].n[L];
+  if(L===1)return fn+base;if(L===2)return base+" · "+fn;return fn.charAt(0).toUpperCase()+fn.slice(1)+" "+base;}
+/* ============ GOALS ============ */
+function orderGoals(o,ings,m,R){var G=[],n=ings.length;
+  if(o.d)G.push({t:t("g_dish",o.d.map(function(x){return DISH[x].e+" "+dishName(x);}).join(" / ")),ok:R?(!R.mys&&o.d.indexOf(R.dish)>=0):null});
+  else if(o.sweet)G.push({t:t("g_sweet"),ok:R?(!R.mys&&DISH[R.dish].sw):null});
+  else G.push({t:t("g_any"),ok:R?!R.mys:null});
+  if(o.m)G.push({t:t("g_method",mName(o.m)),ok:m?m===o.m:null});
+  (o.must||[]).forEach(function(id){G.push({t:t("g_must",ingLabel(id)),ok:hasId(ings,id)});});
+  (o.ban||[]).forEach(function(tk){G.push({t:t("g_ban",tokLabel(tk)),ok:!has(ings,tk)});});
+  if(o.tag)Object.keys(o.tag).forEach(function(k){G.push({t:t("g_tag",o.tag[k],tokLabel(k)),ok:countTag(ings,k)>=o.tag[k]});});
+  if(o.max)G.push({t:t("g_max",o.max),ok:n>0&&n<=o.max});
+  if(o.exact)G.push({t:t("g_exact",o.exact),ok:n===o.exact});
+  if(o.only)G.push({t:t("g_only"),ok:true});
+  G.push({t:t("g_score",o.p),ok:R?R.score>=o.p:null});
+  return G;}
+/* ============ ENDLESS ============ */
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function genOrder(n){var d=rnd(DISHES),o={d:[d.id],p:Math.min(94,Math.round(56+n*2.2)),w:Math.max(7,32-n*1.5),sp:Math.min(2.3,.9+n*.08),wob:Math.min(.9,n*.05),sh:Math.min(16,n*1.2),u:Math.floor(Math.random()*CUST.length)};
+  var cands=Object.keys(ING).filter(function(id){var tg=ING[id].tags;return tg.indexOf("weird")<0&&id!=="vegmix"&&id!=="fruitmix"&&d.good.some(function(tk){return tg.indexOf(tk)>=0;})&&!d.avoid.some(function(tk){return tg.indexOf(tk)>=0;});});
+  if(n>=2&&cands.length&&Math.random()<.65)o.must=[rnd(cands)];
+  if(n>=5&&Math.random()<.45){var b=rnd(Object.keys(ING).filter(function(id){return ING[id].tags.indexOf("weird")<0&&id.indexOf("mix")<0&&(!o.must||o.must[0]!==id)&&["egg","sugar","salt","milk","butter","oil","scallion","garlic","cheese","pork","water"].indexOf(id)>=0;}));
+    var okb=b&&d.needs.every(function(g){return g.some(function(tk){return Object.keys(ING).some(function(id){return id!==b&&ING[id].tags.indexOf(tk)>=0&&ING[id].tags.indexOf("weird")<0;});});});
+    if(okb)o.ban=[b];}
+  if(n>=4&&Math.random()<.45)o.max=d.needs.length+(o.must?2:1)+(Math.random()<.5?1:0);
+  if(n>=8&&Math.random()<.3&&!(o.must||o.ban))o.m=d.m[0];
+  return o;}
+/* ============ UI ============ */
+var app=document.getElementById("app");var V={scr:"home"};var K=null,C=null,RES=null,langOpen=false,delArm=null,bookFav=false;
+function toast(s){var e=document.getElementById("toast");e.textContent=s;e.className="toast show";clearTimeout(toast.h);toast.h=setTimeout(function(){e.className="toast";},2200);}
+var AC=null;function beep(f,d,ty,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=vol||.08;o.connect(g);g.connect(AC.destination);var n=AC.currentTime;g.gain.setValueAtTime(vol||.08,n);g.gain.exponentialRampToValueAtTime(.0001,n+(d||.12));o.start(n);o.stop(n+(d||.12)+.02);}catch(e){}}
+function tune(a){a.forEach(function(f,i){setTimeout(function(){beep(f,.18,"triangle",.09);},i*120);});}
+function langBtn(){return '<div class="langbox"><button class="btn alt small" data-a="lang">🌐 '+["EN","中文","FR"][S.lang]+'</button>'+(langOpen?'<div class="langmenu">'+["English","中文","Français"].map(function(n,i){return '<button data-a="setlang" data-v="'+i+'" class="'+(i===S.lang?"on":"")+'">'+n+'</button>';}).join("")+'</div>':'')+'</div>';}
+function topBar(title,backTo){return '<div class="top">'+(backTo?'<button class="btn alt small" data-a="go" data-v="'+backTo+'">'+t("back")+'</button>':'')+'<div class="sp">'+title+'</div>'+langBtn()+'</div>';}
+function render(){document.documentElement.lang=["en","zh-CN","fr"][S.lang];document.title=t("title");
+  var f=R_[V.scr];app.innerHTML=f();if(V.after){V.after();V.after=null;}if(V.scr==="kitchen")bindKitchen();}
+var R_={};
+R_.home=function(){var done=Object.keys(S.lv).filter(function(k){return S.lv[k].pass;}).length;var nf=Object.keys(S.found).length;
+  return '<div class="top"><div class="sp"></div>'+langBtn()+'</div><div class="title">👵 '+t("title")+'</div><div class="sub">'+t("sub")+'</div>'+
+  '<div class="waipo"><div class="face">👵</div><div class="bubble">'+t("hello")+'</div></div>'+
+  '<div class="menu"><button class="btn" data-a="go" data-v="levels">'+t("orders")+'</button><div class="cnt">'+t("done",done)+'</div>'+
+  '<button class="btn green" data-a="free">'+t("free")+'</button>'+
+  '<button class="btn" style="background:#c0392b;box-shadow:0 3px 0 #8e2a1f" data-a="go" data-v="endless">'+t("endless")+'</button><div class="cnt">'+t("best",S.endBest)+'</div>'+
+  '<button class="btn alt" data-a="go" data-v="book">'+t("book")+' ('+S.book.length+')</button>'+
+  '<button class="btn alt" data-a="go" data-v="coll">'+t("coll")+' ('+nf+'/'+DISHES.length+')</button></div>';};
+R_.levels=function(){var h=topBar(t("orders").replace(/（.*|\(.*/,""),"home");
+  for(var c=0;c<NCH;c++){h+='<div class="chap">'+(c+1)+'. '+t(CH[c].k)+'</div><div class="grid">';
+    for(var i=c*8;i<c*8+8;i++){var r=S.lv[i]||{},lock=i>S.unl;h+='<button class="lv'+(lock?" lock":"")+(i===S.unl?" cur":"")+'" data-a="lv" data-v="'+i+'">'+(lock?"🔒":(i+1))+'<small>'+(lock?"":(r.stars?"⭐".repeat(r.stars):(r.best!=null?r.best:"·")))+'</small></button>';}
+    h+='</div>';}
+  return h;};
+function goalsHtml(G){return G.map(function(g){var c=g.ok===null?"wait":g.ok?"ok":"no";return '<div class="'+c+'">'+(g.ok===null?"○":g.ok?"✓":"✗")+" "+g.t+'</div>';}).join("");}
+function custHtml(o){var c=CUST[o.u||0];return '<div class="cust">'+c[0]+" <b>"+c[S.lang+1]+'</b></div>';}
+function tipHtml(o,idx){if(!o.d)return "";var show=(idx!=null&&idx<12)||o.d.some(function(x){return S.found[x];});
+  if(!show)return '<div class="tip">'+t("tipSecret")+'</div>';
+  return o.d.map(function(x){var d=DISH[x];return '<div class="tip">'+t("tip",d.e+" "+L3(d.n),d.needs.map(function(g){return g.map(tokLabel).join(" / ");}).join(" + ")+" · "+d.m.map(mName).join(" / "))+'</div>';}).join("");}
+R_.kitchen=function(){var o=K.order,h;
+  var title=K.ctx==="free"?t("free"):K.ctx==="end"?t("cust",S.end.n):t("level",K.idx+1);
+  h=topBar(title,K.ctx==="free"?"home":K.ctx==="end"?"endless":"levels");
+  if(o){h+='<div class="card">'+custHtml(o)+'<div class="bubble" style="box-shadow:none;padding:4px 0 8px">“'+esc(o.x?L3(o.x):t("endLine",o.d.map(dishName).join(" / ")))+'”</div><div class="lbl">'+t("goalsT")+'</div><div class="goals" id="goals">'+goalsHtml(orderGoals(o,K.ings,K.m,null))+'</div>'+
+    (o.only?'<div class="fridge">'+t("fridge")+" "+o.only.map(function(id){return '<button class="ing" data-a="addid" data-v="'+id+'">'+ING[id].e+" "+L3(ING[id].n)+'</button>';}).join("")+'</div>':'')+tipHtml(o,K.idx)+'</div>';}
+  else h+='<div class="waipo"><div class="face">👵</div><div class="bubble">'+t("freeHelp")+'</div></div>';
+  h+='<div class="card"><div class="row"><input class="big" id="inp" autocomplete="off" autocapitalize="off" placeholder="'+esc(t("typeHere"))+'"><button class="btn" data-a="addtxt">'+t("add")+'</button></div><div class="sugg" id="sugg"></div>'+
+    '<div class="lbl" style="margin-top:8px">'+t("bowl")+' <span style="font-weight:600;opacity:.7">'+(K.ings.length?t("tapRemove"):"")+'</span></div><div id="bowl">'+bowlHtml()+'</div></div>';
+  h+='<div class="card"><div class="lbl">'+t("how")+'</div><div class="meth">'+METHODS.map(function(m){return '<button class="'+(K.m===m[0]?"on":"")+'" data-a="meth" data-v="'+m[0]+'">'+m[1]+'<span>'+t("m_"+m[0])+'</span></button>';}).join("")+'</div></div>';
+  h+='<div class="btns"><button class="btn alt" data-a="clear">'+t("clear")+'</button><button class="btn green" style="flex:2;font-size:20px" data-a="cook">'+t("cook")+'</button></div>';
+  return h;};
+function bowlHtml(){if(!K.ings.length)return '<div style="opacity:.7">'+t("empty")+'</div>';
+  return K.ings.map(function(it,i){var w=it.k!=="?"&&ING[it.k].tags.indexOf("weird")>=0;return '<button class="ing'+(w?" weird":"")+(it.k==="?"?" unk":"")+'" data-a="rm" data-v="'+i+'">'+(it.k==="?"?"❔":ING[it.k].e)+" "+esc(ingName(it))+(it.q>1?' <b>×'+it.q+'</b>':'')+'</button>';}).join("");}
+function refreshKitchen(){var b=document.getElementById("bowl");if(b)b.innerHTML=bowlHtml();var g=document.getElementById("goals");if(g&&K.order)g.innerHTML=goalsHtml(orderGoals(K.order,K.ings,K.m,null));saveDraft();}
+function saveDraft(){S.draft[K.ctx]={ings:K.ings,m:K.m};save();}
+function bindKitchen(){var inp=document.getElementById("inp");if(!inp)return;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addText(inp.value);}});
+  inp.addEventListener("input",function(){showSugg(inp.value);});}
+function showSugg(v){var el=document.getElementById("sugg");if(!el)return;var parts=String(v).split(/[,，、;；]/);var q=norm(parts[parts.length-1]);if(!q){el.innerHTML="";return;}
+  var seen={},out=[];[S.lang,0,1,2].forEach(function(L){ALIST.forEach(function(a){if(out.length>=8||a[2]!==L||seen[a[1]])return;if(a[0].indexOf(q)===0||(q.length>=2&&a[0].indexOf(" "+q)>=0)){if(K.order&&K.order.only&&K.order.only.indexOf(a[1])<0)return;seen[a[1]]=1;out.push(a[1]);}});});
+  el.innerHTML=out.map(function(id){return '<button data-a="addid" data-v="'+id+'">'+ING[id].e+" "+esc(L3(ING[id].n))+'</button>';}).join("");}
+function addItems(list){var added=0;list.forEach(function(it){
+    if(K.order&&K.order.only&&(it.k==="?"||K.order.only.indexOf(it.k)<0)){toast(t("notFridge"));return;}
+    var ex=null;K.ings.forEach(function(x){if(x.k===it.k&&(it.k!=="?"||x.t===it.t))ex=x;});
+    if(ex)ex.q=Math.min(9,ex.q+1);else{if(K.ings.length>=14)return;K.ings.push({k:it.k,t:it.t,q:1});}
+    added++;if(it.k==="?")toast(t("unkAdd",it.t));});
+  if(added){beep(660,.08,"sine",.07);}refreshKitchen();var r=document.querySelector(".card .lbl span");if(r)r.textContent=K.ings.length?t("tapRemove"):"";}
+function addText(v){if(!String(v).trim())return;addItems(parseInput(v));var inp=document.getElementById("inp");if(inp){inp.value="";inp.focus();}showSugg("");}
+function openKitchen(ctx,order,idx){K={ctx:ctx,order:order,idx:idx,ings:[],m:null};var dr=S.draft[ctx];
+  if(dr){K.ings=(dr.ings||[]).filter(function(it){return it.k==="?"||ING[it.k];});K.m=dr.m||null;}
+  if(order&&order.m&&!K.m)K.m=order.m;V.scr="kitchen";render();window.scrollTo(0,0);}
+/* cooking */
+R_.cooking=function(){var lab=t("s_"+C.m),cool=(C.m==="mix"||C.m==="blend");
+  return topBar(L3(DISH[C.pred]?DISH[C.pred].n:MYS[C.m]),null)+'<div class="appl">'+MICON[C.m]+'</div><canvas class="dish" id="cv" width="640" height="480"></canvas>'+
+  '<div class="card"><div class="lbl" style="text-align:center">'+t("cookHint")+'</div><div class="gauge'+(cool?" cool":"")+'" id="gauge"><div class="zone" style="left:'+(C.zc-C.zw/2)+'%;width:'+C.zw+'%"></div><div class="mark" id="mark" style="left:0%"></div></div></div>'+
+  '<button class="btn" style="display:block;width:100%;font-size:26px;padding:22px" data-a="stop">'+lab+'</button>';};
+function startCook(){if(!K.ings.length){toast(t("needIng"));return;}if(!K.m){toast(t("needM"));return;}
+  var o=K.order||{w:28,sp:1,wob:0,sh:0};var mt=matchDish(K.ings,K.m);var pred=mt&&mt.full?mt.d.id:null;
+  var zc=(pred?DISH[pred].z:60)+(o.sh?(Math.random()*2-1)*o.sh:0);zc=Math.max(28,Math.min(80,zc));
+  C={m:K.m,pred:pred,zc:zc,zw:o.w,sp:o.sp,wob:o.wob,v:0,t0:0,ph:Math.random()*6,run:true,seed:seedOf(K.ings)};
+  V.scr="cooking";render();window.scrollTo(0,0);beep(330,.15,"square",.04);
+  var cv=document.getElementById("cv"),last=null;
+  function frame(ts){if(!C||!C.run)return;if(last==null)last=ts;var dt=Math.min(.05,(ts-last)/1000);last=ts;C.t0+=dt;
+    var rate=20*C.sp*(1+C.wob*0.75*Math.sin(C.t0*4.3+C.ph));C.v+=rate*dt;if(C.v>=100){C.v=100;stopCook();return;}
+    var mk=document.getElementById("mark");if(mk)mk.style.left=C.v+"%";
+    if(cv)drawDish(cv,C.pred,C.m,K.ings,C.v,C.zc,C.zw,C.seed,true);
+    requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);}
+function stopCook(){if(!C||!C.run)return;C.run=false;beep(880,.25,"triangle",.1);
+  var R=evaluate(K.ings,C.m,C.v,C.zc,C.zw);R.v=C.v;R.zc=C.zc;R.zw=C.zw;R.seed=C.seed;
+  var isNew=R.dish&&!S.found[R.dish];if(R.dish)S.found[R.dish]=1;R.isNew=isNew;
+  var e={id:S.nid++,name:"",dish:R.dish,m:C.m,ings:JSON.parse(JSON.stringify(K.ings)),v:Math.round(C.v*10)/10,zc:R.zc,zw:R.zw,score:R.score,stars:R.stars,at:Date.now(),fav:0,seed:R.seed};
+  S.book.unshift(e);if(S.book.length>300){for(var i=S.book.length-1;i>=0&&S.book.length>300;i--)if(!S.book[i].fav)S.book.splice(i,1);}
+  R.entry=e;
+  if(K.order){var G=orderGoals(K.order,K.ings,C.m,R);R.goals=G;R.pass=G.every(function(g){return g.ok;});
+    if(K.ctx.charAt(0)==="L"){var lv=S.lv[K.idx]||{};lv.best=Math.max(lv.best||0,R.score);if(R.pass){lv.pass=1;lv.stars=Math.max(lv.stars||0,Math.max(1,R.stars));S.unl=Math.max(S.unl,Math.min(LV.length-1,K.idx+1));}S.lv[K.idx]=lv;}
+    if(K.ctx==="end"){if(R.pass){S.endBest=Math.max(S.endBest,S.end.n);S.end.n++;S.end.order=genOrder(S.end.n);delete S.draft.end;}else{R.endN=S.end.n-1;S.endBest=Math.max(S.endBest,S.end.n-1);S.end=null;delete S.draft.end;}}
+    if(R.pass&&K.ctx.charAt(0)==="L")delete S.draft[K.ctx];}
+  save();RES=R;V.scr="result";render();window.scrollTo(0,0);
+  if(R.pass||(!K.order&&R.stars>=2))tune([523,659,784,1047]);else if(K.order)tune([392,330]);}
+R_.result=function(){var R=RES,e=R.entry;var h=topBar(t(K.ctx==="free"?"free":"goalsT"),null);
+  h+='<div class="card">'+(R.isNew?'<div style="text-align:center"><span class="new pop">'+t("newDish")+'</span></div>':'')+
+   '<div class="dname">'+esc(e.name||makeName(R.dish,R.m,K.ings))+'</div><canvas class="dish" id="rcv" width="640" height="480"></canvas>'+
+   '<div class="score pop">'+R.score+'</div><div class="stars">'+(R.stars?"⭐".repeat(R.stars):"☆")+'</div>'+
+   '<div class="parts"><div><b>'+R.recipe+'/40</b>'+t("p_recipe")+'</div><div><b>'+R.cook+'/35</b>'+t("p_cook")+'</div><div><b>'+R.taste+'/25</b>'+t("p_taste")+'</div></div>'+
+   '<div class="waipo"><div class="face">👵</div><div class="bubble"><b>'+t("v"+R.stars)+'</b><ul class="notes">'+R.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join("")+'</ul></div></div></div>';
+  if(R.goals){h+='<div class="card"><div class="lbl" style="font-size:18px;color:'+(R.pass?"#23853f":"#c0392b")+'">'+(R.pass?t("passed"):t("failed"))+'</div><div class="goals">'+goalsHtml(R.goals)+'</div></div>';}
+  if(R.endN!=null)h+='<div class="card" style="text-align:center;font-weight:800">🏮 '+t("endOver",R.endN)+'<br>'+t("best",S.endBest)+'</div>';
+  h+='<div class="card"><div class="lbl">'+t("saved")+'</div><div class="row"><input class="big" id="rn" maxlength="30" placeholder="'+esc(t("rename"))+'" value="'+esc(e.name)+'"><button class="btn alt small" data-a="fav" data-v="'+e.id+'">'+(e.fav?"⭐":"☆")+'</button></div></div>';
+  h+='<div class="btns">';
+  if(K.ctx.charAt(0)==="L"){h+='<button class="btn alt" data-a="retry">'+t("again")+'</button>';if(R.pass&&K.idx<39)h+='<button class="btn green" data-a="lv" data-v="'+(K.idx+1)+'">'+t("next")+'</button>';}
+  else if(K.ctx==="end"){h+=R.pass?'<button class="btn green" data-a="endgo">'+t("next")+'</button>':'<button class="btn" data-a="go" data-v="endless">'+t("cont")+'</button>';}
+  else h+='<button class="btn green" data-a="retry">'+t("keep")+'</button>';
+  h+='<button class="btn alt" data-a="go" data-v="home">🏠</button></div>';
+  V.after=function(){drawDish(document.getElementById("rcv"),R.dish,R.m,K.ings,R.v,R.zc,R.zw,R.seed,false);
+    var rn=document.getElementById("rn");rn.addEventListener("input",function(){e.name=rn.value.slice(0,30);save();var dn=document.querySelector(".dname");if(dn)dn.textContent=e.name||makeName(R.dish,R.m,K.ings);});};
+  return h;};
+R_.endless=function(){var h=topBar(t("endless"),"home");h+='<div class="waipo"><div class="face">👵</div><div class="bubble">'+t("endHelp")+'</div></div><div class="card" style="text-align:center;font-size:20px;font-weight:800">🏆 '+t("best",S.endBest)+'</div>';
+  if(S.end)h+='<button class="btn green" style="width:100%;font-size:21px;padding:16px;margin-bottom:10px" data-a="endgo">'+t("cont")+' · '+t("cust",S.end.n)+'</button>';
+  h+='<button class="btn" style="width:100%;font-size:21px;padding:16px" data-a="endnew">'+t("start")+'</button>';return h;};
+R_.book=function(){var h=topBar(t("book"),"home");var list=S.book.filter(function(e){return !bookFav||e.fav;});
+  h+='<div class="btns" style="margin:0 0 10px"><button class="btn small '+(bookFav?"alt":"")+'" data-a="bf" data-v="0">'+t("all")+'</button><button class="btn small '+(bookFav?"":"alt")+'" data-a="bf" data-v="1">'+t("favOnly")+'</button></div>';
+  if(!list.length)return h+'<div class="card">'+t("emptyBook")+'</div>';
+  list.slice(0,120).forEach(function(e){h+='<div class="card rec"><canvas width="192" height="144" data-rec="'+e.id+'"></canvas><div class="info"><div class="nm">'+esc(e.name||makeName(e.dish,e.m,e.ings))+'</div><div class="em">'+MICON[e.m]+" "+e.ings.map(function(it){return (it.k==="?"?"❔":ING[it.k].e)+(it.q>1?"×"+it.q:"");}).join(" ")+'</div><div>'+e.score+" "+(e.stars?"⭐".repeat(e.stars):"")+'</div>'+
+    '<div class="btns" style="margin-top:6px"><button class="btn small green" data-a="redo" data-v="'+e.id+'">'+t("cookAgain")+'</button><button class="btn small alt" data-a="fav" data-v="'+e.id+'">'+(e.fav?"⭐":"☆")+'</button><button class="btn small alt" data-a="del" data-v="'+e.id+'">🗑</button></div></div></div>';});
+  V.after=function(){Array.prototype.forEach.call(document.querySelectorAll("canvas[data-rec]"),function(cv){var id=+cv.getAttribute("data-rec");var e=findRec(id);if(e)drawDish(cv,e.dish,e.m,e.ings,e.v,e.zc,e.zw,e.seed,false);});};
+  return h;};
+R_.coll=function(){var nf=Object.keys(S.found).length;var h=topBar(t("coll"),"home")+'<div class="waipo"><div class="face">👵</div><div class="bubble">'+t("found",nf,DISHES.length)+'<br>'+t("collHelp")+'</div></div><div class="coll">';
+  DISHES.forEach(function(d){var f=S.found[d.id];h+='<div class="c'+(f?"":" no")+'"><div class="e">'+(f?d.e:"❓")+'</div><b>'+(f?esc(L3(d.n)):"???")+'</b><div class="nd">'+d.m.map(function(m){return MICON[m];}).join(" ")+(f?"<br>"+d.needs.map(function(g){return g.map(tokLabel).join(" / ");}).join(" + "):"")+'</div></div>';});
+  return h+'</div>';};
+function findRec(id){for(var i=0;i<S.book.length;i++)if(S.book[i].id===id)return S.book[i];return null;}
+document.addEventListener("click",function(ev){var el=ev.target.closest?ev.target.closest("[data-a]"):null;
+  if(!el){if(langOpen){langOpen=false;render();}return;}
+  var a=el.getAttribute("data-a"),v=el.getAttribute("data-v");
+  if(a!=="lang"&&a!=="setlang"&&langOpen){langOpen=false;}
+  switch(a){
+  case "lang":langOpen=!langOpen;keepInputs(render);break;
+  case "setlang":S.lang=+v;langOpen=false;save();keepInputs(render);break;
+  case "go":if(C)C.run=false;V.scr=v;delArm=null;render();window.scrollTo(0,0);break;
+  case "lv":var i=+v;if(i>S.unl){toast(t("lockedLv"));return;}openKitchen("L"+i,LV[i],i);break;
+  case "free":openKitchen("free",null,null);break;
+  case "addtxt":addText(document.getElementById("inp").value);break;
+  case "addid":addItems([{k:v}]);var inp=document.getElementById("inp");if(inp){inp.value="";}showSugg("");break;
+  case "rm":var it=K.ings[+v];if(it){it.q--;if(it.q<=0)K.ings.splice(+v,1);beep(300,.06);refreshKitchen();}break;
+  case "meth":K.m=v;Array.prototype.forEach.call(document.querySelectorAll(".meth button"),function(b){b.className=b.getAttribute("data-v")===v?"on":"";});refreshKitchen();beep(520,.05);break;
+  case "clear":K.ings=[];refreshKitchen();break;
+  case "cook":startCook();break;
+  case "stop":stopCook();break;
+  case "retry":V.scr="kitchen";render();window.scrollTo(0,0);break;
+  case "endnew":S.end={n:1,order:genOrder(1)};delete S.draft.end;save();openKitchen("end",S.end.order,null);break;
+  case "endgo":if(!S.end){S.end={n:1,order:genOrder(1)};save();}openKitchen("end",S.end.order,null);break;
+  case "fav":var e=findRec(+v);if(e){e.fav=e.fav?0:1;save();el.textContent=e.fav?"⭐":"☆";}break;
+  case "bf":bookFav=v==="1";render();break;
+  case "del":var id=+v;if(delArm!==id){delArm=id;toast(t("delQ"));return;}S.book=S.book.filter(function(x){return x.id!==id;});delArm=null;save();render();break;
+  case "redo":var r=findRec(+v);if(r){S.draft.free={ings:JSON.parse(JSON.stringify(r.ings)),m:r.m};save();openKitchen("free",null,null);}break;
+  }});
+function keepInputs(fn){var inp=document.getElementById("inp"),val=inp?inp.value:null;fn();var i2=document.getElementById("inp");if(i2&&val){i2.value=val;showSugg(val);}}
+/* ============ DRAWING ============ */
+function seedOf(ings){var s=0,str=ings.map(function(i){return i.k+(i.t||"")+i.q;}).join("|");for(var i=0;i<str.length;i++)s=(s*31+str.charCodeAt(i))>>>0;return s||7;}
+function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function hx(c){if(typeof c!=="string")return c;if(c.indexOf("rgb")===0)return c.replace(/[^\d,.]/g,"").split(",").slice(0,3).map(Number);c=c.replace("#","");return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)];}
+function rgb(a){return "rgb("+a.map(function(x){return Math.max(0,Math.min(255,Math.round(x)));}).join(",")+")";}
+function mixc(a,b,k){a=typeof a==="string"?hx(a):a;b=typeof b==="string"?hx(b):b;return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}
+function sat(c){c=hx(c);var mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]);return mx?(mx-mn)/mx:0;}
+function draw(cv,fn){var ctx=cv.getContext("2d");ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.scale(cv.width/320,cv.height/240);fn(ctx);ctx.restore();}
+function drawDish(cv,dishId,m,ings,v,zc,zw,seed,live){if(!cv)return;var d=DISH[dishId];var R=rng(seed);
+  var lo=zc-zw/2,hi=zc+zw/2,heat=(m==="bake"||m==="fry"),soft=(m==="steam"||m==="boil");
+  function done(c){var col=typeof c==="string"?hx(c):c;
+    if(v<lo){var r=Math.min(1,(lo-v)/Math.max(10,lo));col=mixc(col,heat?"#fffaf0":soft?"#f4f4ee":col,r*0.5);if(!heat&&!soft)col=col;}
+    else if(v>hi){var o=Math.min(1,(v-hi)/Math.max(8,100-hi));col=heat?mixc(col,"#24160c",o*0.88):soft?mixc(col,"#8a7a60",o*0.45):mixc(col,"#9e9e9e",o*0.35);}
+    else if(heat)col=mixc(col,"#c98a3e",0.08);return rgb(col);}
+  var colorful=ings.filter(function(it){return it.k!=="?"&&sat(ING[it.k].c)>0.35&&ING[it.k].tags.indexOf("weird")<0;});
+  var tint=null;if(colorful.length){var s=[0,0,0];colorful.forEach(function(it){var c=hx(ING[it.k].c);s[0]+=c[0];s[1]+=c[1];s[2]+=c[2];});tint=[s[0]/colorful.length,s[1]/colorful.length,s[2]/colorful.length];}
+  function body(k){var b=d?d.col:"#b08a5a";if(!d&&ings.length){var s=[0,0,0],n=0;ings.forEach(function(it){if(it.k==="?")return;var c=hx(ING[it.k].c);s[0]+=c[0];s[1]+=c[1];s[2]+=c[2];n++;});if(n)b=rgb([s[0]/n,s[1]/n,s[2]/n]).replace(/rgb\((\d+),(\d+),(\d+)\)/,function(_,r,g,bb){return "#"+[r,g,bb].map(function(x){return ("0"+(+x).toString(16)).slice(-2);}).join("");});}
+    return done(tint&&k?mixc(b,tint,k):b);}
+  var tops=ings.filter(function(it){if(it.k==="?")return false;var tg=ING[it.k].tags;return ["fruit","choc","nut","veg","meat","seafood","green","filling","cheese","spicy","herb"].some(function(x){return tg.indexOf(x)>=0;});}).map(function(it){return ING[it.k].c;});
+  draw(cv,function(c){
+    function E(x,y,rx,ry,f,s,lw){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(f){c.fillStyle=f;c.fill();}if(s){c.strokeStyle=s;c.lineWidth=lw||2;c.stroke();}}
+    function RR(x,y,w,h,r,f,s){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(f){c.fillStyle=f;c.fill();}if(s){c.strokeStyle=s;c.lineWidth=2;c.stroke();}}
+    function dots(cx,cy,rx,ry,n,rmin,rmax,cols){if(!cols.length)return;for(var i=0;i<n;i++){var a=R()*Math.PI*2,r=Math.sqrt(R());E(cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r,rmin+R()*(rmax-rmin),(rmin+R()*(rmax-rmin))*0.8,done(cols[i%cols.length]));}}
+    function plate(){E(160,192,138,34,"#ffffff","#e3d6c6",3);E(160,190,100,22,null,"#efe5d8",2);}
+    function bowl(liq,porcelain){c.beginPath();c.moveTo(62,128);c.quadraticCurveTo(70,212,160,214);c.quadraticCurveTo(250,212,258,128);c.closePath();c.fillStyle=porcelain||"#ffffff";c.fill();c.strokeStyle="#d8ccc0";c.lineWidth=2;c.stroke();
+      c.strokeStyle="#3a6fb5";c.lineWidth=4;c.beginPath();c.moveTo(80,170);c.quadraticCurveTo(160,196,240,170);c.stroke();E(160,128,98,24,"#f6f1ea","#d8ccc0");E(160,130,88,19,liq);}
+    var sh=d?d.shape:"mystery",i;
+    if(["cake","cookies","brownies","pie","pizza","mooncake","roast","baozi","mantou","dumplings","friedegg","omelette","pancakes","frenchtoast","pile","chowmein","flatbread","friedchicken","ricecake","cupcake","bread","cucumbersalad","mystery","fish"].indexOf(sh)>=0)plate();
+    E(160,212,120,10,"rgba(0,0,0,.06)");
+    switch(sh){
+    case "cake":var bc=body(.3);E(160,176,78,18,bc);c.fillStyle=bc;c.fillRect(82,104,156,72);c.fillStyle=done("#fff3d6");c.fillRect(82,136,156,8);E(160,104,78,18,tint?rgb(mixc("#fff6e6",tint,.35)):"#fff6e6","#f0dcc0");
+      for(i=0;i<7;i++)E(88+i*24,116+(i%2)*3,7,6,tint?rgb(mixc("#fff6e6",tint,.35)):"#fff6e6");dots(160,102,60,12,10,4,7,tops);break;
+    case "cupcake":c.beginPath();c.moveTo(112,196);c.lineTo(208,196);c.lineTo(220,138);c.lineTo(100,138);c.closePath();c.fillStyle="#f48fb1";c.fill();c.strokeStyle="#e07aa0";for(i=0;i<6;i++){c.beginPath();c.moveTo(108+i*20,140);c.lineTo(116+i*16,196);c.stroke();}
+      E(160,136,64,30,body(.3));var cc=tint?rgb(mixc("#fffaf0",tint,.45)):"#fffaf0";E(160,112,52,20,cc);E(160,96,38,16,cc);E(160,82,24,12,cc);dots(160,100,40,18,6,4,6,tops);break;
+    case "cookies":var pos=[[100,168],[160,150],[220,168],[130,192],[192,192]];pos.forEach(function(p){E(p[0],p[1],30,17,body(.2),"rgba(90,50,20,.25)");dots(p[0],p[1],22,11,5,2.5,4,tops.length?tops:["#5d4037"]);});break;
+    case "brownies":[[96,132],[164,132],[96,170],[164,170]].forEach(function(p,k){RR(p[0]+(k%2)*4,p[1],62,34,5,body(0),"rgba(0,0,0,.25)");c.strokeStyle="rgba(255,255,255,.18)";c.beginPath();c.moveTo(p[0]+10,p[1]+12);c.lineTo(p[0]+40,p[1]+18);c.stroke();dots(p[0]+31,p[1]+16,22,10,3,2.5,4,tops);});break;
+    case "bread":var bb=body(.15);RR(78,128,164,64,28,bb);E(160,132,80,34,bb);c.strokeStyle="rgba(255,240,210,.7)";c.lineWidth=5;for(i=0;i<3;i++){c.beginPath();c.moveTo(110+i*36,120);c.lineTo(130+i*36,150);c.stroke();}break;
+    case "pizza":E(160,170,104,44,body(0),"rgba(0,0,0,.15)");E(160,168,90,36,done("#d84315"));E(160,168,82,32,done(has(ings,"cheese")?"#ffd54f":"#e57373"));dots(160,168,70,26,16,5,8,tops.filter(function(x){return x!=="#ffcc33";}));break;
+    case "pie":E(160,170,100,42,body(0),"rgba(0,0,0,.15)");E(160,166,86,34,done(tint?rgb(tint):"#c0392b"));c.save();c.beginPath();c.ellipse(160,166,86,34,0,0,Math.PI*2);c.clip();c.strokeStyle=body(0);c.lineWidth=6;for(i=-4;i<=4;i++){c.beginPath();c.moveTo(160+i*34-24,130);c.lineTo(160+i*34+24,204);c.stroke();c.beginPath();c.moveTo(160+i*34+24,130);c.lineTo(160+i*34-24,204);c.stroke();}c.restore();E(160,166,86,34,null,body(0),8);break;
+    case "mooncake":[[120,166,46],[204,170,36]].forEach(function(p){for(var k=0;k<12;k++){var a=k/12*Math.PI*2;E(p[0]+Math.cos(a)*p[2],p[1]+Math.sin(a)*p[2]*0.62,p[2]*0.22,p[2]*0.16,body(0));}E(p[0],p[1],p[2],p[2]*0.62,body(0),"rgba(90,40,10,.4)");E(p[0],p[1],p[2]*0.6,p[2]*0.36,null,"rgba(90,40,10,.35)",3);c.strokeStyle="rgba(90,40,10,.35)";c.beginPath();c.moveTo(p[0]-p[2]*.4,p[1]);c.lineTo(p[0]+p[2]*.4,p[1]);c.moveTo(p[0],p[1]-p[2]*.25);c.lineTo(p[0],p[1]+p[2]*.25);c.stroke();});break;
+    case "roast":var rc=body(0);E(150,160,78,40,rc,"rgba(0,0,0,.2)");RR(214,150,46,14,7,"#fbf6ee");E(258,148,9,8,"#fbf6ee");E(258,166,9,8,"#fbf6ee");E(130,148,30,10,"rgba(255,255,255,.18)");dots(110,190,40,8,6,5,8,tops);break;
+    case "tray":RR(66,118,188,82,10,"#555","#333");RR(74,124,172,70,8,"#6d6d6d");var vc=tops.length?tops:["#e0a040"];for(i=0;i<18;i++)RR(82+(i%6)*27+R()*6,130+Math.floor(i/6)*20+R()*4,20,15,5,done(vc[i%vc.length]));break;
+    case "baozi":case "mantou":[[110,170],[210,170],[160,144]].forEach(function(p){E(p[0],p[1]+6,48,14,"rgba(0,0,0,.07)");c.beginPath();c.ellipse(p[0],p[1],48,36,0,Math.PI,0);c.ellipse(p[0],p[1],48,10,0,0,Math.PI);c.fillStyle=body(.05);c.fill();c.strokeStyle="rgba(0,0,0,.08)";c.stroke();
+      if(sh==="baozi"){c.strokeStyle="rgba(150,120,90,.5)";c.lineWidth=2;for(var k=0;k<7;k++){c.beginPath();c.moveTo(p[0],p[1]-30);c.quadraticCurveTo(p[0]+Math.cos(k)*20,p[1]-26+Math.sin(k)*4,p[0]+Math.cos(k*0.9)*26,p[1]-14);c.stroke();}}else E(p[0]-14,p[1]-16,12,6,"rgba(255,255,255,.6)");});break;
+    case "dumplings":[[95,176],[160,168],[225,176],[128,150],[194,150]].forEach(function(p){c.beginPath();c.ellipse(p[0],p[1],34,22,0,Math.PI,0);c.lineTo(p[0]-34,p[1]);c.fillStyle=body(.05);c.fill();c.strokeStyle="rgba(150,120,90,.35)";c.stroke();for(var k=0;k<6;k++)E(p[0]-22+k*9,p[1]-20+Math.abs(k-2.5)*3,5,4,body(0));c.beginPath();c.moveTo(p[0]-34,p[1]);c.lineTo(p[0]+34,p[1]);c.stroke();});break;
+    case "custard":bowl(done(tint?rgb(mixc("#f7dc6f",tint,.25)):"#f7dc6f"));c.strokeStyle="rgba(74,44,20,.7)";c.lineWidth=3;if(has(ings,"soy")){c.beginPath();c.moveTo(120,126);c.quadraticCurveTo(160,140,200,126);c.stroke();}dots(160,130,70,14,8,2,3.5,tops);break;
+    case "fish":E(160,182,130,32,"#e8f1f5","#c9d6dc");E(160,178,112,24,"rgba(110,70,30,.25)");E(156,168,76,26,body(0),"rgba(0,0,0,.2)");c.beginPath();c.moveTo(84,168);c.lineTo(54,148);c.lineTo(56,190);c.closePath();c.fillStyle=body(0);c.fill();E(212,162,5,5,"#222");
+      c.lineWidth=3;var sc=tops.length?tops:["#6ab04c"];for(i=0;i<10;i++){c.strokeStyle=done(sc[i%sc.length]);c.beginPath();var x=110+R()*90;c.moveTo(x,150+R()*8);c.lineTo(x+18,156+R()*10);c.stroke();}break;
+    case "ricecake":for(i=0;i<6;i++){var x=96+(i%3)*44,y=150+Math.floor(i/3)*30;RR(x,y,40,26,6,body(.1),"rgba(0,0,0,.08)");}dots(160,160,60,20,10,3,5,tops.length?tops:["#b71c1c"]);break;
+    case "friedegg":c.beginPath();for(i=0;i<=16;i++){var a=i/16*Math.PI*2,r=66+R()*14;c.lineTo(160+Math.cos(a)*r,166+Math.sin(a)*r*0.5);}c.closePath();c.fillStyle=done("#ffffff");c.fill();c.strokeStyle=v>hi?done("#c98a3e"):"rgba(0,0,0,.08)";c.lineWidth=v>hi?6:2;c.stroke();E(168,158,22,16,done("#ffb300"));E(162,153,6,4,"rgba(255,255,255,.6)");dots(150,170,50,18,6,1.5,2.5,tops.length?tops:["#333333"]);break;
+    case "omelette":c.beginPath();c.ellipse(160,170,92,44,0,Math.PI,0);c.closePath();c.fillStyle=body(.1);c.fill();c.strokeStyle="rgba(0,0,0,.12)";c.stroke();dots(160,168,70,6,10,3,6,tops);E(140,146,30,8,"rgba(255,255,255,.25)");break;
+    case "pancakes":for(i=0;i<4;i++){var y=182-i*14;E(160,y+6,76,18,done("#b86b2a"));E(160,y,76,18,body(.15));}RR(146,122,28,12,3,"#ffe07a");if(has(ings,"sweet")){c.strokeStyle="rgba(200,120,20,.8)";c.lineWidth=5;c.beginPath();c.moveTo(110,136);c.quadraticCurveTo(160,150,210,136);c.stroke();}dots(160,132,50,10,6,4,6,tops);break;
+    case "frenchtoast":[[90,140,-.15],[160,134,.12]].forEach(function(p){c.save();c.translate(p[0]+36,p[1]+30);c.rotate(p[2]);E(-18,-26,20,16,body(0));E(18,-26,20,16,body(0));RR(-38,-28,76,62,8,body(0));RR(-32,-24,64,52,6,done("#f3d9a8"));c.restore();});dots(160,170,70,14,8,4,6,tops);break;
+    case "pile":var pc=body(.0);E(160,176,92,30,pc);c.beginPath();c.ellipse(160,170,78,44,0,Math.PI,0);c.fillStyle=pc;c.fill();
+      for(i=0;i<60;i++){var a=R()*Math.PI,r=R();E(160+Math.cos(a)*78*r,170-Math.sin(a)*40*r+R()*10,3,2,"rgba(255,255,255,.35)");}dots(160,160,64,24,22,3,6,tops.concat(has(ings,"egg")?["#f6d365","#f6d365"]:[]));break;
+    case "chowmein":E(160,176,92,30,body(0));c.lineWidth=3;for(i=0;i<34;i++){c.strokeStyle=done(i%3?"#e0b050":"#c99a3a");c.beginPath();var x=90+R()*140,y=150+R()*40;c.moveTo(x,y);c.bezierCurveTo(x+20,y-20,x+30,y+20,x+50*(R()-.3),y+6);c.stroke();}dots(160,166,64,22,14,3,6,tops);break;
+    case "flatbread":E(160,170,96,42,body(0),"rgba(0,0,0,.15)");dots(160,170,80,34,26,2,4,tops.length?tops:["#6ab04c"]);c.strokeStyle="rgba(120,70,20,.4)";c.lineWidth=2;for(i=0;i<3;i++){c.beginPath();var a=i/3*Math.PI;c.moveTo(160-Math.cos(a)*96,170-Math.sin(a)*42);c.lineTo(160+Math.cos(a)*96,170+Math.sin(a)*42);c.stroke();}break;
+    case "friedchicken":[[110,168],[160,150],[208,170],[140,188],[188,190]].forEach(function(p){for(var k=0;k<7;k++)E(p[0]+(R()-.5)*30,p[1]+(R()-.5)*16,16,12,body(0));E(p[0]-5,p[1]-6,8,4,"rgba(255,230,180,.35)");});dots(160,170,70,20,6,2,3,tops);break;
+    case "noodlesoup":bowl(done(has(ings,"chili")?"#d84315":"#e9c27a"));c.lineWidth=3;for(i=0;i<16;i++){c.strokeStyle=done("#f6dc8a");c.beginPath();var x=90+R()*130,y=122+R()*14;c.moveTo(x,y);c.quadraticCurveTo(x+12,y-8,x+26,y+4);c.stroke();}if(has(ings,"egg")){E(196,126,14,9,"#fff");E(196,126,7,5,"#ffb300");}dots(140,130,50,10,8,4,7,tops);break;
+    case "soup":case "congee":case "tesoup":bowl(sh==="congee"?done(tint?rgb(mixc("#f8f1e0",tint,.25)):"#f8f1e0"):sh==="tesoup"?done("#ea7b45"):body(.35));if(sh==="tesoup"){c.strokeStyle="#ffe082";c.lineWidth=4;for(i=0;i<6;i++){c.beginPath();var x=96+R()*110,y=122+R()*14;c.moveTo(x,y);c.quadraticCurveTo(x+10,y-6,x+22,y+2);c.stroke();}}dots(160,130,70,14,12,3,7,tops);break;
+    case "tangyuan":bowl(done("#f7efe2"));[[120,128],[150,134],[182,126],[204,134],[164,122]].forEach(function(p){E(p[0],p[1],15,12,"#fffdf8","rgba(0,0,0,.08)");E(p[0]-4,p[1]-4,4,3,"#fff");});var fc=tops[0]||"#3b3b3b";E(150,134,7,5,done(fc));break;
+    case "mug":RR(102,98,100,104,14,"#e57373");c.strokeStyle="#e57373";c.lineWidth=12;c.beginPath();c.arc(206,150,22,-1.2,1.2);c.stroke();E(152,100,50,10,done("#7b4a2e"));if(has(ings,"cream")){E(152,92,30,12,"#fffaf0");E(152,82,18,8,"#fffaf0");}break;
+    case "salad":case "fruitsalad":bowl(sh==="salad"?done("#7cb342"):done("#fbe9e7"),sh==="salad"?"#c58b4a":"#eef6fb");var lc=tops.length?tops:["#7cb342"];for(i=0;i<26;i++){var a=R()*Math.PI*2,r=Math.sqrt(R());E(160+Math.cos(a)*76*r,128+Math.sin(a)*16*r-R()*8,7+R()*6,4+R()*3,done(lc[i%lc.length]));}break;
+    case "cucumbersalad":E(160,180,96,26,"rgba(110,60,30,.35)");for(i=0;i<16;i++)RR(84+R()*130,140+R()*44,22,14,5,done(i%3?"#4caf50":"#e8f5e9"));dots(160,170,70,20,14,1.5,3,["#e53935","#f5f0e6"]);break;
+    case "glass":case "shake":c.beginPath();c.moveTo(118,64);c.lineTo(202,64);c.lineTo(190,206);c.lineTo(130,206);c.closePath();c.fillStyle="rgba(230,245,255,.6)";c.fill();c.strokeStyle="#b8cbd6";c.lineWidth=3;c.stroke();
+      c.beginPath();c.moveTo(121,84);c.lineTo(199,84);c.lineTo(190,204);c.lineTo(130,204);c.closePath();c.fillStyle=body(sh==="glass"?.8:.4);c.fill();
+      if(sh==="shake"){E(160,78,44,14,"#fffaf0");E(160,64,30,12,"#fffaf0");E(160,52,8,8,"#c62828");}
+      c.strokeStyle="#e53935";c.lineWidth=6;c.beginPath();c.moveTo(176,96);c.lineTo(212,26);c.stroke();if(has(ings,"ice")){RR(136,96,18,16,3,"rgba(255,255,255,.6)");RR(160,104,18,16,3,"rgba(255,255,255,.6)");}break;
+    default:c.beginPath();for(i=0;i<=20;i++){var a=i/20*Math.PI*2,r=58+R()*22;c.lineTo(160+Math.cos(a)*r*1.3,160+Math.sin(a)*r*0.6);}c.closePath();c.fillStyle=body(0);c.fill();c.strokeStyle="rgba(0,0,0,.15)";c.stroke();dots(160,160,70,26,14,3,7,tops);
+      c.font="bold 26px sans-serif";c.fillStyle="rgba(255,255,255,.75)";c.textAlign="center";c.fillText("?",160,150);
+    }
+    // weird + unknown things sticking out
+    var odd=ings.filter(function(it){return it.k==="?"||ING[it.k].tags.indexOf("weird")>=0;});c.textAlign="center";c.textBaseline="middle";
+    odd.slice(0,4).forEach(function(it,k){c.font="34px sans-serif";c.save();c.translate(110+k*36,118-(k%2)*16);c.rotate((k%2?.3:-.3));c.fillText(it.k==="?"?"❔":ING[it.k].e,0,0);c.restore();});
+    // steam/smoke
+    var burnt=v>hi+20&&heat,t0=live?(Date.now()/400):0;
+    for(i=0;i<3;i++){c.strokeStyle=burnt?"rgba(40,40,40,.55)":"rgba(255,255,255,.75)";c.lineWidth=burnt?8:4;c.beginPath();var bx=120+i*40;c.moveTo(bx,96);c.bezierCurveTo(bx-12,80+Math.sin(t0+i)*4,bx+12,64,bx,46);c.stroke();}
+    if(!live&&ings.length){c.font="15px sans-serif";var em=ings.filter(function(it){return it.k!=="?";}).slice(0,10).map(function(it){return ING[it.k].e;}).join("");c.fillText(em,160,228);}
+  });}
+render();
+window.__WK={drawDish:drawDish,parseInput:parseInput,evaluate:evaluate,matchDish:matchDish,LV:LV,DISHES:DISHES,ING:ING,orderGoals:orderGoals,S:function(){return S;}};
+})();
+</script>
+</body>
+</html>
