@@ -882,10 +882,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   var _drawShop = function drawShop(msg) {
     var row = function row(list, kind) {
-      return '<div class="shopg">' + list.map(function (_ref24) {
-        var _ref25 = _slicedToArray(_ref24, 2),
-          e = _ref25[0],
-          p = _ref25[1];
+      return '<div class="shopg">' + list.map(function (_ref32) {
+        var _ref33 = _slicedToArray(_ref32, 2),
+          e = _ref33[0],
+          p = _ref33[1];
         var own = S.own.includes(e),
           on = kind === 'a' ? S.av === e : S.hat === e;
         return '<button class="it' + (on ? ' wear' : '') + '" data-k="' + kind + '" data-e="' + e + '" data-p="' + p + '"><b>' + (e || '🚫') + '</b><small>' + (on ? T('wearing') : own ? T('wear') : T('buy', p)) + '</small></button>';
@@ -937,17 +937,17 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     });
     var body = st + '-' + S.coins.toString(36) + '-' + Math.max(0, ai) + '-' + Math.max(0, hi) + '-' + own.toString(36) + '-' + (S.trophy || 0);
     var sum = 0;
-    var _iterator10 = _createForOfIteratorHelper(body),
-      _step10;
+    var _iterator11 = _createForOfIteratorHelper(body),
+      _step12;
     try {
-      for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
-        var ch = _step10.value;
+      for (_iterator11.s(); !(_step12 = _iterator11.n()).done;) {
+        var ch = _step12.value;
         sum = (sum * 31 + ch.charCodeAt(0)) % 1296;
       }
     } catch (err) {
-      _iterator10.e(err);
+      _iterator11.e(err);
     } finally {
-      _iterator10.f();
+      _iterator11.f();
     }
     return ('BI-' + body + '-' + sum.toString(36)).toUpperCase();
   };
@@ -957,17 +957,17 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     if (!m) return false;
     var body = t.slice(3, t.lastIndexOf('-'));
     var sum = 0;
-    var _iterator11 = _createForOfIteratorHelper(body),
-      _step11;
+    var _iterator12 = _createForOfIteratorHelper(body),
+      _step13;
     try {
-      for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
-        var ch = _step11.value;
+      for (_iterator12.s(); !(_step13 = _iterator12.n()).done;) {
+        var ch = _step13.value;
         sum = (sum * 31 + ch.charCodeAt(0)) % 1296;
       }
     } catch (err) {
-      _iterator11.e(err);
+      _iterator12.e(err);
     } finally {
-      _iterator11.f();
+      _iterator12.f();
     }
     if (sum.toString(36) !== m[7]) return false;
     ALL.forEach(function (id, i) {
@@ -1020,10 +1020,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
   };
   var drawLang = function drawLang() {
-    $('langm').innerHTML = LN.map(function (_ref26) {
-      var _ref27 = _slicedToArray(_ref26, 2),
-        k = _ref27[0],
-        n = _ref27[1];
+    $('langm').innerHTML = LN.map(function (_ref34) {
+      var _ref35 = _slicedToArray(_ref34, 2),
+        k = _ref35[0],
+        n = _ref35[1];
       return '<button data-l="' + k + '" class="' + (S.lang === k ? 'cur' : '') + '">' + n + '</button>';
     }).join('');
   };
@@ -1038,7 +1038,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   /* ---------- words ---------- */
   var L = {
     en: {
-      sub: '33 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
+      sub: '45 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
       shop: 'Shop',
       stars: '⭐ {0}',
       need: '🔒 Need {0} ⭐',
@@ -1080,6 +1080,76 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Give each friend the pizza they want',
       wrong: 'Not right yet. Read the clues again!',
       z0: 'Puzzle Beach',
+      n_who: "Who Did It?",
+      n_prints: "Follow the Footprints",
+      n_cipher: "Secret Message",
+      h_who: "Read the clues and find the thief.",
+      h_prints: "Follow each set of footprints to see who reached the 🍰.",
+      h_cipher: "Shift the letters to read the secret word.",
+      wNotAt: "{0} was NOT at {1}",
+      wAt: "{0} was at {1}",
+      wHad: "Whoever was at {0} had {1}",
+      wNotHad: "{0} did NOT have {1}",
+      wThiefAt: "🦹 The thief was at {0}.",
+      wThiefHad: "🦹 The thief had {0}.",
+      whoq: "Who is the thief?",
+      prq: "Whose footprints lead to the 🍰?",
+      cq1: "Each letter was moved {0} {1} in the alphabet. What is the word?",
+      cFwd: "forward",
+      cBack: "back",
+      cq2: "Each letter was moved by the same amount. Clue: {0} is really {1}. What is the word?",
+      n_tmap: "Treasure Map",
+      n_share: "Fair Share",
+      n_fake: "The Fake Coin",
+      h_tmap: "Follow the map steps from the ⚓ and tap where the treasure is.",
+      h_share: "Share out the gold fairly.",
+      h_fake: "Use the scale to find the one fake coin. It is lighter!",
+      mapq: "Map {0} of 3: tap where the treasure is!",
+      stepN: "{0} {1}",
+      dN: "North",
+      dE: "East",
+      dS: "South",
+      dW: "West",
+      shq1: "{0} pirates share {1} 🪙 equally. How many does each get?",
+      shq2: "{0} pirates share {1} 🪙 equally. How many does each get, and how many are left over?",
+      shq3: "The captain gets 2 shares. The other {0} pirates get 1 share each. There are {1} 🪙. How many does the captain get?",
+      shq4: "The captain takes {0} 🪙 first. Then {1} pirates share the other {2} equally. How many does each pirate get?",
+      eachLeft: "{0} each, {1} left",
+      fWeigh: "⚖️ Weigh",
+      fPick: "👉 Pick the fake",
+      fPut: "⚖️ Use the scale",
+      fLeft: "⬆️ Left side is lighter",
+      fRight: "⬆️ Right side is lighter",
+      fEven: "⚖️ They balance",
+      fSame: "Put the same number of coins on each side!",
+      fN: "⚖️ {0} left",
+      n_robot: "Robot Steps",
+      n_wires: "Mixed-up Wires",
+      n_gates: "Switch Circuits",
+      h_robot: "Write the robot’s steps, then press Run to get it to the battery.",
+      h_wires: "Follow the wire down. It crosses at every bridge.",
+      h_gates: "Find the one switch that lights the bulb.",
+      rRun: "▶️ Run",
+      rDel: "⌫",
+      rSteps: "📝 {0}/{1}",
+      wq: "Follow the wire from {0}. Which bulb lights up?",
+      cq: "Which ONE switch should you flip to light the 💡?",
+      gAnd: "AND",
+      gOr: "OR",
+      cNot: "NOT",
+      gOn: "ON",
+      gOff: "OFF",
+      n_safe: "Crack the Lock",
+      n_symb: "Secret Symbols",
+      n_jump: "Jump Tiles",
+      h_safe: "Use the clues to find the secret code.",
+      h_symb: "Each symbol is a number. Work out the missing one.",
+      h_jump: "Each tile tells how far you must jump. Reach the door.",
+      sRight: "✅ {0} right spot",
+      sWrong: "🔄 {0} wrong spot",
+      sTry: "🔓 Try",
+      tries: "🔑 {0} tries",
+      syq: "What is {0}?",
       n_shunt: "Train Shunting",
       n_times: "Train Times",
       n_metro: "Metro Map",
@@ -1229,7 +1299,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z7: "Candy Factory",
       z8: "Dino Valley",
       z9: "Train Town",
-      z10: 'Brain Boss',
+      z10: "Escape Tower",
+      z11: "Robot Lab",
+      z12: "Pirate Bay",
+      z13: "Detective City",
+      z14: 'Brain Boss',
       n_pattern: "What's Next?",
       n_odd: 'Odd One Out',
       n_lights: 'Lights Out',
@@ -1259,7 +1333,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: 'Tap a colour to grow your corner. Fill the whole board before you run out of moves.'
     },
     zh: {
-      sub: '33个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
+      sub: '45个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
       shop: '商店',
       stars: '⭐ {0}',
       need: '🔒 需要 {0} ⭐',
@@ -1301,6 +1375,76 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: '给每个朋友他想要的披萨',
       wrong: '还不对，再看看提示！',
       z0: '益智海滩',
+      n_who: "是谁干的？",
+      n_prints: "跟着脚印走",
+      n_cipher: "秘密信息",
+      h_who: "读线索，找出小偷。",
+      h_prints: "跟着每一串脚印，看谁走到了🍰。",
+      h_cipher: "把字母挪一挪，读出秘密单词。",
+      wNotAt: "{0}不在{1}",
+      wAt: "{0}在{1}",
+      wHad: "在{0}的那个人有{1}",
+      wNotHad: "{0}没有{1}",
+      wThiefAt: "🦹 小偷在{0}。",
+      wThiefHad: "🦹 小偷有{0}。",
+      whoq: "谁是小偷？",
+      prq: "谁的脚印通到🍰？",
+      cq1: "每个字母在字母表里往{1}挪了{0}个。这个词是什么？",
+      cFwd: "后",
+      cBack: "前",
+      cq2: "每个字母都挪了一样多。提示：{0} 其实是 {1}。这个词是什么？",
+      n_tmap: "藏宝图",
+      n_share: "公平分金币",
+      n_fake: "假金币",
+      h_tmap: "从⚓开始按地图的步骤走，点出宝藏在哪里。",
+      h_share: "把金币公平地分好。",
+      h_fake: "用天平找出那枚假金币。它比较轻！",
+      mapq: "第{0}张地图（共3张）：点出宝藏在哪里！",
+      stepN: "{1}{0}步",
+      dN: "往北",
+      dE: "往东",
+      dS: "往南",
+      dW: "往西",
+      shq1: "{0}个海盗平分{1}🪙。每人分几个？",
+      shq2: "{0}个海盗平分{1}🪙。每人分几个，还剩几个？",
+      shq3: "船长分2份，另外{0}个海盗每人1份。一共有{1}🪙。船长分到几个？",
+      shq4: "船长先拿{0}🪙。然后{1}个海盗平分剩下的{2}个。每个海盗分到几个？",
+      eachLeft: "每人{0}个，剩{1}个",
+      fWeigh: "⚖️ 称一称",
+      fPick: "👉 选出假的",
+      fPut: "⚖️ 用天平",
+      fLeft: "⬆️ 左边比较轻",
+      fRight: "⬆️ 右边比较轻",
+      fEven: "⚖️ 一样重",
+      fSame: "两边要放一样多的金币！",
+      fN: "⚖️ 还能称{0}次",
+      n_robot: "机器人步骤",
+      n_wires: "乱七八糟的电线",
+      n_gates: "开关电路",
+      h_robot: "写好机器人的步骤，然后点“运行”，让它走到电池那里。",
+      h_wires: "顺着电线往下走，每遇到一座桥就过去。",
+      h_gates: "找出能让灯泡亮的那一个开关。",
+      rRun: "▶️ 运行",
+      rDel: "⌫",
+      rSteps: "📝 {0}/{1}",
+      wq: "从{0}顺着电线走。哪个灯泡会亮？",
+      cq: "只拨一个开关，拨哪个能让💡亮？",
+      gAnd: "和",
+      gOr: "或",
+      cNot: "不",
+      gOn: "开",
+      gOff: "关",
+      n_safe: "破解密码锁",
+      n_symb: "神秘符号",
+      n_jump: "跳跳砖",
+      h_safe: "用线索找出密码。",
+      h_symb: "每个符号代表一个数字。算出问的那个。",
+      h_jump: "每块砖告诉你必须跳多远。跳到门那里。",
+      sRight: "✅ {0}个位置对",
+      sWrong: "🔄 {0}个位置不对",
+      sTry: "🔓 试试",
+      tries: "🔑 还有{0}次",
+      syq: "{0}是多少？",
       n_shunt: "火车调度",
       n_times: "火车时间",
       n_metro: "地铁图",
@@ -1450,7 +1594,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z7: "糖果工厂",
       z8: "恐龙山谷",
       z9: "火车小镇",
-      z10: '大脑大王',
+      z10: "逃脱塔",
+      z11: "机器人实验室",
+      z12: "海盗湾",
+      z13: "侦探城",
+      z14: '大脑大王',
       n_pattern: '下一个是什么？',
       n_odd: '找不同类',
       n_lights: '关灯',
@@ -1480,7 +1628,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: '点一个颜色，让你的角落变大。在步数用完前填满整个板。'
     },
     fr: {
-      sub: "33 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
+      sub: "45 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
       shop: 'Boutique',
       stars: '⭐ {0}',
       need: '🔒 Il faut {0} ⭐',
@@ -1522,6 +1670,76 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Donne à chaque ami la pizza qu’il veut',
       wrong: 'Pas encore. Relis les indices !',
       z0: 'Plage des énigmes',
+      n_who: "Qui a fait le coup ?",
+      n_prints: "Suis les empreintes",
+      n_cipher: "Le message secret",
+      h_who: "Lis les indices et trouve le voleur.",
+      h_prints: "Suis chaque trace de pas pour voir qui est arrivé au 🍰.",
+      h_cipher: "Décale les lettres pour lire le mot secret.",
+      wNotAt: "{0} n’était PAS à {1}",
+      wAt: "{0} était à {1}",
+      wHad: "Celui qui était à {0} avait {1}",
+      wNotHad: "{0} n’avait PAS {1}",
+      wThiefAt: "🦹 Le voleur était à {0}.",
+      wThiefHad: "🦹 Le voleur avait {0}.",
+      whoq: "Qui est le voleur ?",
+      prq: "Quelles empreintes mènent au 🍰 ?",
+      cq1: "Chaque lettre a été décalée de {0} vers l’{1} dans l’alphabet. Quel est le mot ?",
+      cFwd: "avant",
+      cBack: "arrière",
+      cq2: "Chaque lettre a été décalée pareil. Indice : {0} est en vrai {1}. Quel est le mot ?",
+      n_tmap: "La carte au trésor",
+      n_share: "Le partage juste",
+      n_fake: "La fausse pièce",
+      h_tmap: "Suis les étapes de la carte depuis l’⚓ et touche où est le trésor.",
+      h_share: "Partage l’or de façon juste.",
+      h_fake: "Utilise la balance pour trouver la seule fausse pièce. Elle est plus légère !",
+      mapq: "Carte {0} sur 3 : touche où est le trésor !",
+      stepN: "{0} {1}",
+      dN: "Nord",
+      dE: "Est",
+      dS: "Sud",
+      dW: "Ouest",
+      shq1: "{0} pirates se partagent {1} 🪙 à parts égales. Combien chacun ?",
+      shq2: "{0} pirates se partagent {1} 🪙 à parts égales. Combien chacun, et combien en reste-t-il ?",
+      shq3: "Le capitaine a 2 parts. Les {0} autres pirates ont 1 part chacun. Il y a {1} 🪙. Combien a le capitaine ?",
+      shq4: "Le capitaine prend d’abord {0} 🪙. Puis {1} pirates se partagent les {2} autres. Combien chaque pirate ?",
+      eachLeft: "{0} chacun, reste {1}",
+      fWeigh: "⚖️ Peser",
+      fPick: "👉 Choisir la fausse",
+      fPut: "⚖️ Utiliser la balance",
+      fLeft: "⬆️ Le côté gauche est plus léger",
+      fRight: "⬆️ Le côté droit est plus léger",
+      fEven: "⚖️ C’est pareil",
+      fSame: "Mets le même nombre de pièces de chaque côté !",
+      fN: "⚖️ encore {0}",
+      n_robot: "Les pas du robot",
+      n_wires: "Les fils emmêlés",
+      n_gates: "Les circuits à interrupteurs",
+      h_robot: "Écris les pas du robot, puis appuie sur Lancer pour l’amener à la pile.",
+      h_wires: "Suis le fil vers le bas. Il traverse à chaque pont.",
+      h_gates: "Trouve l’interrupteur qui allume l’ampoule.",
+      rRun: "▶️ Lancer",
+      rDel: "⌫",
+      rSteps: "📝 {0}/{1}",
+      wq: "Suis le fil depuis {0}. Quelle ampoule s’allume ?",
+      cq: "Quel SEUL interrupteur faut-il basculer pour allumer 💡 ?",
+      gAnd: "ET",
+      gOr: "OU",
+      cNot: "NON",
+      gOn: "ON",
+      gOff: "OFF",
+      n_safe: "Le cadenas secret",
+      n_symb: "Les symboles secrets",
+      n_jump: "Les dalles sauteuses",
+      h_safe: "Sers-toi des indices pour trouver le code secret.",
+      h_symb: "Chaque symbole est un nombre. Trouve celui qui manque.",
+      h_jump: "Chaque dalle dit de combien sauter. Atteins la porte.",
+      sRight: "✅ {0} bien placé",
+      sWrong: "🔄 {0} mal placé",
+      sTry: "🔓 Essayer",
+      tries: "🔑 {0} essais",
+      syq: "Combien vaut {0} ?",
       n_shunt: "Le triage des wagons",
       n_times: "Les horaires de train",
       n_metro: "Le plan du métro",
@@ -1671,7 +1889,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z7: "L’Usine à bonbons",
       z8: "La Vallée des dinos",
       z9: "La Ville des trains",
-      z10: 'Le Boss du cerveau',
+      z10: "La Tour d’évasion",
+      z11: "Le Labo des robots",
+      z12: "La Baie des pirates",
+      z13: "La Ville des détectives",
+      z14: 'Le Boss du cerveau',
       n_pattern: 'Et après ?',
       n_odd: "L'intrus",
       n_lights: 'Éteins tout',
@@ -1796,6 +2018,70 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
   };
   Object.assign(EX, EXW, {
+    "who": {
+      "en": ["🔍 Each suspect was in a different place (and on hard levels, had a different snack).", "📜 Read the clues. Cross out what can't be true.", "🦹 The last clue says where the thief was. Who was there?"],
+      "zh": ["🔍 每个嫌疑人在不同的地方（难的关卡里，每人还有不同的零食）。", "📜 读线索，把不可能的划掉。", "🦹 最后一条线索告诉你小偷在哪里。那时谁在那里？"],
+      "fr": ["🔍 Chaque suspect était à un endroit différent (et aux niveaux durs, avait un goûter différent).", "📜 Lis les indices. Barre ce qui ne peut pas être vrai.", "🦹 Le dernier indice dit où était le voleur. Qui était là ?"]
+    },
+    "prints": {
+      "en": ["👣 Each suspect starts at the top and walks into the map.", "⬆️➡️⬇️⬅️ On every square, they walk the way the arrow points.", "🍰 Follow each one. Only one reaches the cake!"],
+      "zh": ["👣 每个嫌疑人从上面走进地图。", "⬆️➡️⬇️⬅️ 在每个格子里，他们都按箭头的方向走。", "🍰 跟着每个人走，只有一个人走到蛋糕那里！"],
+      "fr": ["👣 Chaque suspect part d’en haut et entre dans la carte.", "⬆️➡️⬇️⬅️ Sur chaque case, il marche dans le sens de la flèche.", "🍰 Suis chacun. Un seul arrive au gâteau !"]
+    },
+    "cipher": {
+      "en": ["✉️ A spy hid a word by moving every letter along the alphabet.", "🔤 Moved forward 1 means A became B, B became C… So to read it, go BACK 1.", "🎯 Decode each letter and pick the real word. The alphabet is shown to help!"],
+      "zh": ["✉️ 一个间谍把每个字母都在字母表里挪了位置，把单词藏起来了。", "🔤 往后挪1个就是A变成B，B变成C……所以要读出来就往前挪1个。", "🎯 把每个字母变回来，选出真正的单词。下面有字母表帮你！"],
+      "fr": ["✉️ Un espion a caché un mot en décalant chaque lettre dans l’alphabet.", "🔤 Décalé de 1 vers l’avant : A devient B, B devient C… Pour le lire, recule de 1.", "🎯 Décode chaque lettre et choisis le vrai mot. L’alphabet est là pour t’aider !"]
+    }
+  }, {
+    "tmap": {
+      "en": ["⚓ Start at the anchor.", "🧭 Follow every step in order. North is up, South is down, East is right, West is left.", "👆 Tap the square where you end up. Find 3 treasures!"],
+      "zh": ["⚓ 从船锚出发。", "🧭 按顺序走每一步。北是上，南是下，东是右，西是左。", "👆 点你最后停下的格子。找到3个宝藏！"],
+      "fr": ["⚓ Pars de l’ancre.", "🧭 Suis chaque étape dans l’ordre. Nord = haut, Sud = bas, Est = droite, Ouest = gauche.", "👆 Touche la case où tu arrives. Trouve 3 trésors !"]
+    },
+    "share": {
+      "en": ["💰 Pirates must share the gold fairly, so everyone gets the same.", "➗ Sharing equally is dividing. Coins that can't be shared are left over.", "🎯 Read carefully: sometimes the captain gets more!"],
+      "zh": ["💰 海盗要公平分金币，每人一样多。", "➗ 平分就是除法。分不完的就是剩下的。", "🎯 仔细读：有时候船长分得更多！"],
+      "fr": ["💰 Les pirates partagent l’or de façon juste : chacun pareil.", "➗ Partager à parts égales, c’est diviser. Les pièces qu’on ne peut pas partager restent.", "🎯 Lis bien : parfois le capitaine a plus !"]
+    },
+    "fake": {
+      "en": ["🪙 One coin is fake, and it is a bit LIGHTER than the others.", "⚖️ Tap coins to put them on the left or right of the scale (tap again to move them), then press Weigh. The lighter side goes UP.", "👉 When you know which one it is, press Pick the fake and tap it. You can only weigh a few times!"],
+      "zh": ["🪙 有一枚金币是假的，它比别的轻一点。", "⚖️ 点金币把它放到天平左边或右边（再点就换边），然后点“称一称”。轻的那边会翘起来。", "👉 知道是哪一枚以后，点“选出假的”再点它。只能称几次哦！"],
+      "fr": ["🪙 Une pièce est fausse : elle est un peu plus LÉGÈRE.", "⚖️ Touche des pièces pour les mettre à gauche ou à droite (encore pour changer), puis Peser. Le côté léger MONTE.", "👉 Quand tu sais laquelle, appuie sur Choisir la fausse et touche-la. Tu ne peux peser que quelques fois !"]
+    }
+  }, {
+    "robot": {
+      "en": ["🤖 The robot needs to reach the 🔋 battery. It can't go through 🧱 walls.", "➡️ Tap arrows to write its steps. Each arrow = 1 square. ⌫ removes the last one.", "▶️ Press Run to watch. If it bumps a wall, fix the steps and try again!"],
+      "zh": ["🤖 机器人要走到🔋电池那里，它不能穿过🧱墙。", "➡️ 点箭头写下它的步骤，每个箭头走1格。⌫ 删掉最后一个。", "▶️ 点“运行”看它走。撞到墙了就改一改再试！"],
+      "fr": ["🤖 Le robot doit atteindre la 🔋 pile. Il ne passe pas à travers les 🧱 murs.", "➡️ Touche des flèches pour écrire ses pas. Chaque flèche = 1 case. ⌫ enlève la dernière.", "▶️ Appuie sur Lancer pour regarder. S’il cogne un mur, corrige et réessaie !"]
+    },
+    "wires": {
+      "en": ["🔌 Each plug at the top has a wire going down to a bulb.", "🌉 When the wire meets a bridge (a line across), it MUST cross to the other side, then keep going down.", "🎯 Follow the wire from the asked plug all the way to the bottom."],
+      "zh": ["🔌 上面每个插头都有一根电线往下通到一个灯泡。", "🌉 电线碰到桥（横线）时，一定要过桥到另一边，然后继续往下。", "🎯 从问的那个插头一直顺着电线走到最下面。"],
+      "fr": ["🔌 Chaque prise en haut a un fil qui descend vers une ampoule.", "🌉 Quand le fil touche un pont (un trait en travers), il DOIT traverser, puis continuer à descendre.", "🎯 Suis le fil depuis la prise demandée jusqu’en bas."]
+    },
+    "gates": {
+      "en": ["💡 The bulb follows a rule made of switches.", "🔀 AND = both must be ON. OR = at least one ON. NOT = the opposite.", "🤔 Right now the bulb is off. Which ONE switch makes it turn on?"],
+      "zh": ["💡 灯泡按照开关组成的规则亮或不亮。", "🔀 和 = 两个都要开。或 = 至少一个开。不 = 反过来。", "🤔 现在灯是关的。拨哪一个开关能让它亮？"],
+      "fr": ["💡 L’ampoule suit une règle faite d’interrupteurs.", "🔀 ET = les deux ON. OU = au moins un ON. NON = le contraire.", "🤔 L’ampoule est éteinte. Quel SEUL interrupteur l’allume ?"]
+    }
+  }, {
+    "safe": {
+      "en": ["🔒 The lock has a secret code. No number is used twice.", "📜 Each clue is a guess. ✅ = a number that is in the code AND in the right spot. 🔄 = in the code but in the wrong spot. Numbers that aren't counted are not in the code at all.", "🎛️ Turn the dials with ▲ ▼ and press Try. You have 3 tries!"],
+      "zh": ["🔒 锁有一个密码，数字不会重复。", "📜 每条线索是一次猜测。✅ = 数字在密码里，而且位置对。🔄 = 在密码里，但位置不对。没算进去的数字根本不在密码里。", "🎛️ 用 ▲ ▼ 转动转盘，然后点“试试”。你有3次机会！"],
+      "fr": ["🔒 Le cadenas a un code secret. Aucun chiffre n’est utilisé deux fois.", "📜 Chaque indice est un essai. ✅ = chiffre dans le code ET à la bonne place. 🔄 = dans le code mais mal placé. Les chiffres pas comptés ne sont pas dans le code.", "🎛️ Tourne les roues avec ▲ ▼ et appuie sur Essayer. Tu as 3 essais !"]
+    },
+    "symb": {
+      "en": ["🗝️ Each symbol stands for a secret number. The same symbol is always the same number.", "🔍 Start with the line that uses just one kind of symbol.", "🎯 Use what you found to work out the asked symbol."],
+      "zh": ["🗝️ 每个符号代表一个秘密数字，同样的符号就是同样的数字。", "🔍 先看只有一种符号的那一行。", "🎯 用你找到的数字算出问的符号。"],
+      "fr": ["🗝️ Chaque symbole cache un nombre. Le même symbole vaut toujours le même nombre.", "🔍 Commence par la ligne avec un seul genre de symbole.", "🎯 Sers-toi de ce que tu as trouvé pour le symbole demandé."]
+    },
+    "jump": {
+      "en": ["🧒 You start on the glowing tile at the top left.", "🔢 The number tells EXACTLY how many tiles to jump: up, down, left or right.", "🚪 Tap where you land. Reach the door to escape!"],
+      "zh": ["🧒 你从左上角发光的砖开始。", "🔢 数字告诉你必须正好跳几格：上、下、左或右。", "🚪 点你要落下的地方。跳到门那里就逃出去了！"],
+      "fr": ["🧒 Tu pars de la dalle qui brille en haut à gauche.", "🔢 Le nombre dit EXACTEMENT de combien de dalles sauter : haut, bas, gauche ou droite.", "🚪 Touche où tu atterris. Atteins la porte pour t’échapper !"]
+    }
+  }, {
     "shunt": {
       "en": ["🚃 Train cars come in, but the numbers are all mixed up.", "⤵️ You can park a car on the side track. The LAST car parked there is the first one out.", "🎯 Send cars into town in order 1, 2, 3… Don't park a big number on top of a smaller one!"],
       "zh": ["🚃 车厢开过来了，可是数字是乱的。", "⤵️ 你可以把车厢停在旁边的轨道上。最后停进去的车厢最先出来。", "🎯 按1、2、3……的顺序把车厢送进镇。别把大数字停在小数字上面！"],
@@ -2005,8 +2291,28 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     ic: '🚂',
     g: ['shunt', 'times', 'metro']
   }, {
-    c: '#7a5200',
+    c: '#6c584c',
     need: 108,
+    ic: '🔐',
+    g: ['safe', 'symb', 'jump']
+  }, {
+    c: '#264653',
+    need: 116,
+    ic: '🤖',
+    g: ['robot', 'wires', 'gates']
+  }, {
+    c: '#8d0801',
+    need: 124,
+    ic: '🏴‍☠️',
+    g: ['tmap', 'share', 'fake']
+  }, {
+    c: '#3a3a55',
+    need: 132,
+    ic: '🕵️',
+    g: ['who', 'prints', 'cipher']
+  }, {
+    c: '#7a5200',
+    need: 140,
     ic: '👑',
     g: ['boss']
   }];
@@ -2030,6 +2336,18 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     sonar: '🐳',
     bubble: '🐡',
     pearl: '🐚',
+    who: '🔍',
+    prints: '👣',
+    cipher: '✉️',
+    tmap: '🗺️',
+    share: '💰',
+    fake: '⚖️',
+    robot: '🤖',
+    wires: '🔌',
+    gates: '💡',
+    safe: '🔒',
+    symb: '🗝️',
+    jump: '🪜',
     shunt: '🚃',
     times: '⏰',
     metro: '🚇',
@@ -2046,7 +2364,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     nim: '🐚',
     boss: '🏆'
   };
-  var ALL = ZONES.slice(0, 10).flatMap(function (z) {
+  var ALL = ZONES.slice(0, 14).flatMap(function (z) {
     return z.g;
   });
   var starsOf = function starsOf(id) {
@@ -5264,6 +5582,1016 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           if (_ret0 === 0) continue;
           if (_ret0) return _ret0.v;
         }
+      });
+    }
+  });
+  Object.assign(GAMES, {
+    safe: function safe(st, lv, c) {
+      var k = [3, 3, 3, 4, 4][lv - 1],
+        D = [6, 8, 10, 10, 10][lv - 1];
+      var all = [];
+      var _rec = function rec(p) {
+        if (p.length === k) {
+          all.push(p.slice());
+          return;
+        }
+        for (var d = 0; d < D; d++) if (p.indexOf(d) < 0) {
+          p.push(d);
+          _rec(p);
+          p.pop();
+        }
+      };
+      _rec([]);
+      var fb = function fb(g, s) {
+        var a = 0,
+          b = 0;
+        g.forEach(function (x, i) {
+          if (s[i] === x) a++;else if (s.indexOf(x) >= 0) b++;
+        });
+        return [a, b];
+      };
+      var sec, clues;
+      for (;;) {
+        sec = pick(all);
+        clues = [];
+        var cand = all;
+        var _loop18 = function _loop18() {
+            var g = pick(all);
+            if (g.join() === sec.join()) return 0; // continue
+            var f = fb(g, sec);
+            var nc = cand.filter(function (s) {
+              var h = fb(g, s);
+              return h[0] === f[0] && h[1] === f[1];
+            });
+            if (nc.length === cand.length || nc.length === 0) return 0; // continue
+            if (clues.length < k - 1 && nc.length < 3 && t < 150) return 0; // continue
+            clues.push([g, f]);
+            cand = nc;
+          },
+          _ret1;
+        for (var t = 0; t < 200 && cand.length > 1 && clues.length < 7; t++) {
+          _ret1 = _loop18();
+          if (_ret1 === 0) continue;
+        }
+        if (cand.length === 1) break;
+      }
+      var dial = new Array(k).fill(0),
+        tries = 3;
+      var box = function box(d) {
+        return '<span style="display:inline-block;width:32px;height:36px;line-height:36px;margin:1px;border-radius:8px;background:#fff;font-weight:800;font-size:22px">' + d + '</span>';
+      };
+      st.innerHTML = '<div id="sc" style="background:#ede0d4;border-radius:14px;padding:8px"></div><div id="dl" style="display:flex;justify-content:center;gap:8px;margin:10px 0"></div><button class="bb" id="stry">' + T('sTry') + '</button>';
+      var drawC = function drawC() {
+        $('sc').innerHTML = clues.map(function (_ref24) {
+          var _ref25 = _slicedToArray(_ref24, 2),
+            g = _ref25[0],
+            f = _ref25[1];
+          return '<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:3px 0;flex-wrap:wrap">' + g.map(box).join('') + '<span style="font-size:14px;font-weight:700;text-align:left">' + T('sRight', f[0]) + '<br>' + T('sWrong', f[1]) + '</span></div>';
+        }).join('');
+        c.hud(T('tries', tries));
+      };
+      var drawD = function drawD() {
+        $('dl').innerHTML = dial.map(function (d, i) {
+          return '<div style="display:flex;flex-direction:column;align-items:center"><button class="bb alt" data-u="' + i + '" style="padding:4px 14px">▲</button><div style="font-size:34px;font-weight:800;background:#343a40;color:#ffd166;border-radius:10px;width:50px;margin:4px 0">' + d + '</div><button class="bb alt" data-d="' + i + '" style="padding:4px 14px">▼</button></div>';
+        }).join('');
+      };
+      drawC();
+      drawD();
+      c.on($('dl'), 'click', function (e) {
+        var u = e.target.closest('[data-u]'),
+          d = e.target.closest('[data-d]');
+        if (u) {
+          dial[+u.dataset.u] = (dial[+u.dataset.u] + 1) % D;
+        } else if (d) {
+          dial[+d.dataset.d] = (dial[+d.dataset.d] + D - 1) % D;
+        } else return;
+        sfx.tap();
+        drawD();
+      });
+      $('stry').onclick = function () {
+        if (dial.join() === sec.join()) {
+          sfx.good();
+          c.done(true);
+          return;
+        }
+        tries--;
+        sfx.bad();
+        clues.push([dial.slice(), fb(dial, sec)]);
+        drawC();
+        if (tries <= 0) c.done(false);
+      };
+      c.hint = function () {
+        var i = dial.findIndex(function (d, j) {
+          return d !== sec[j];
+        });
+        if (i < 0) {
+          flash($('stry'));
+          return;
+        }
+        dial[i] = sec[i];
+        drawD();
+        flash($('dl').children[i]);
+      };
+    },
+    symb: function symb(st, lv, c) {
+      var SY = ['🗝️', '🕯️', '💎', '🔔'];
+      quiz(st, c, 4, function () {
+        var _loop19 = function _loop19() {
+            var v = [1 + rnd(9), 1 + rnd(9), 1 + rnd(9)];
+            if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2]) return 0; // continue
+            var _SY$sort$slice = SY.sort(function () {
+                return Math.random() - .5;
+              }).slice(0, 3),
+              _SY$sort$slice2 = _slicedToArray(_SY$sort$slice, 3),
+              A = _SY$sort$slice2[0],
+              B = _SY$sort$slice2[1],
+              C = _SY$sort$slice2[2];
+            var val = {};
+            val[A] = v[0];
+            val[B] = v[1];
+            val[C] = v[2];
+            var eq, ask;
+            if (lv === 1) eq = [[A, '+', A], [A, '+', B]], ask = B;else if (lv === 2) eq = [[A, '+', A, '+', A], [B, '+', A]], ask = B;else if (lv === 3) eq = [[A, '+', A], [A, '+', B], [B, '+', C]], ask = C;else if (lv === 4) eq = [[A, '×', A], [A, '+', B], [B, '×', C]], ask = C;else eq = [[A, '+', B, '+', C], [A, '+', A], [A, '+', B]], ask = C;
+            var ev = function ev(e) {
+              var t = val[e[0]];
+              for (var i = 1; i < e.length; i += 2) {
+                var x = val[e[i + 1]];
+                t = e[i] === '+' ? t + x : t * x;
+              }
+              return t;
+            };
+            if (lv === 4 && ev(eq[2]) > 60) return 0; // continue
+            var ans = val[ask];
+            var o = [ans];
+            [ans + 1, ans - 1, ans + 2, ans * 2, ans + 3].sort(function () {
+              return Math.random() - .5;
+            }).forEach(function (x) {
+              if (o.length < 4 && x > 0 && o.indexOf(x) < 0) o.push(x);
+            });
+            o.sort(function (a, b) {
+              return a - b;
+            });
+            var q = eq.map(function (e) {
+              return '<div style="font-size:28px;margin:4px 0">' + e.join(' ') + ' = <b>' + ev(e) + '</b></div>';
+            }).join('') + '<div class="t">' + T('syq', '<span style="font-size:28px">' + ask + '</span>') + '</div>';
+            return {
+              v: {
+                q: q,
+                o: o.map(String),
+                a: o.indexOf(ans)
+              }
+            };
+          },
+          _ret10;
+        for (;;) {
+          _ret10 = _loop19();
+          if (_ret10 === 0) continue;
+          if (_ret10) return _ret10.v;
+        }
+      });
+    },
+    jump: function jump(st, lv, c) {
+      var n = [4, 5, 5, 6, 6][lv - 1],
+        minD = [3, 4, 5, 6, 7][lv - 1];
+      var V, dist, first;
+      var G = n * n - 1;
+      var nx = function nx(p, V) {
+        var r = Math.floor(p / n),
+          cc = p % n,
+          v = V[p],
+          o = [];
+        if (!v) return o;
+        [[r - v, cc], [r + v, cc], [r, cc - v], [r, cc + v]].forEach(function (_ref26) {
+          var _ref27 = _slicedToArray(_ref26, 2),
+            a = _ref27[0],
+            b = _ref27[1];
+          if (a >= 0 && b >= 0 && a < n && b < n) o.push(a * n + b);
+        });
+        return o;
+      };
+      var bfs = function bfs(from, V) {
+        var d = {},
+          f = {},
+          q = [from];
+        d[from] = 0;
+        while (q.length) {
+          var _p2 = q.shift();
+          var _iterator10 = _createForOfIteratorHelper(nx(_p2, V)),
+            _step10;
+          try {
+            for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+              var y = _step10.value;
+              if (d[y] === undefined) {
+                d[y] = d[_p2] + 1;
+                f[y] = _p2 === from ? y : f[_p2];
+                q.push(y);
+              }
+            }
+          } catch (err) {
+            _iterator10.e(err);
+          } finally {
+            _iterator10.f();
+          }
+        }
+        return {
+          d: d,
+          f: f
+        };
+      };
+      for (var t = 0;; t++) {
+        V = _toConsumableArray(Array(n * n)).map(function () {
+          return 1 + rnd(n - 1);
+        });
+        V[G] = 0;
+        var b = bfs(0, V);
+        if (b.d[G] !== undefined && b.d[G] >= minD && b.d[G] <= minD + 3) break;
+        if (t > 2000 && b.d[G] !== undefined) break;
+      }
+      var p = 0,
+        mv = 0;
+      st.innerHTML = '<div class="grid" id="jg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:3px;background:#6c584c;padding:4px;border-radius:14px"></div><button class="bb gr" id="jrs">' + T('restart') + '</button>';
+      var draw = function draw() {
+        var hh = Math.floor((Math.min(st.clientWidth || 360, 420) - 8 - 3 * (n - 1)) / n);
+        $('jg').innerHTML = V.map(function (v, i) {
+          return '<div class="cell" data-i="' + i + '" style="height:' + hh + 'px;cursor:pointer;font-weight:800;font-size:' + Math.round(hh * .45) + 'px;background:' + (i === p ? '#ffb703' : '#ede0d4') + '">' + (i === G ? '🚪' : i === p ? '🧒' + v : v) + '</div>';
+        }).join('');
+        c.hud(T('moves', mv));
+      };
+      draw();
+      c.on($('jg'), 'click', function (e) {
+        var b = e.target.closest('[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        if (nx(p, V).indexOf(i) < 0) {
+          sfx.bad();
+          return;
+        }
+        p = i;
+        mv++;
+        sfx.tap();
+        draw();
+        if (p === G) c.done(true);
+      });
+      $('jrs').onclick = function () {
+        p = 0;
+        mv = 0;
+        draw();
+      };
+      c.hint = function () {
+        var b = bfs(p, V);
+        if (b.d[G] === undefined) {
+          flash($('jrs'));
+          return;
+        }
+        flash($('jg').children[b.f[G]]);
+      };
+    }
+  });
+  Object.assign(GAMES, {
+    robot: function robot(st, lv, c) {
+      var n = [5, 5, 6, 6, 7][lv - 1],
+        slack = [3, 2, 2, 1, 0][lv - 1],
+        minD = [3, 4, 5, 6, 8][lv - 1];
+      var D = [[-1, 0], [0, 1], [1, 0], [0, -1]],
+        AR = ['⬆️', '➡️', '⬇️', '⬅️'];
+      var wall, s, g, dist;
+      var bfs = function bfs(from) {
+        var d = {},
+          f = {},
+          q = [from];
+        d[from] = 0;
+        while (q.length) {
+          var p = q.shift();
+          for (var k = 0; k < 4; k++) {
+            var r = Math.floor(p / n) + D[k][0],
+              cc = p % n + D[k][1];
+            if (r < 0 || cc < 0 || r >= n || cc >= n || wall[r * n + cc]) continue;
+            var y = r * n + cc;
+            if (d[y] === undefined) {
+              d[y] = d[p] + 1;
+              f[y] = p === from ? k : f[p];
+              q.push(y);
+            }
+          }
+        }
+        return {
+          d: d,
+          f: f
+        };
+      };
+      var _loop20 = function _loop20() {
+        wall = _toConsumableArray(Array(n * n)).map(function () {
+          return Math.random() < .25;
+        });
+        s = rnd(n * n);
+        wall[s] = false;
+        var b = bfs(s);
+        var cand = Object.keys(b.d).map(Number).filter(function (k) {
+          return b.d[k] >= minD && b.d[k] <= minD + 3;
+        });
+        if (cand.length) {
+          g = pick(cand);
+          dist = b.d[g];
+          return 1; // break
+        }
+      };
+      for (var t = 0;; t++) {
+        if (_loop20()) break;
+      }
+      var lim = dist + slack;
+      var prog = [],
+        pos = s,
+        run = false,
+        hearts = 3;
+      st.innerHTML = '<div class="grid" id="rg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:3px;background:#2a9d8f;padding:4px;border-radius:14px"></div><div id="rp" style="min-height:36px;background:#fff;border-radius:10px;margin:8px 0;padding:4px;font-size:22px;word-break:break-all"></div><div class="arrows"><span></span><button data-d="0">⬆️</button><span></span><button data-d="3">⬅️</button><button data-d="2">⬇️</button><button data-d="1">➡️</button></div><div class="btns"><button class="bb gr" id="rdel">' + T('rDel') + '</button><button class="bb" id="rrun">' + T('rRun') + '</button></div>';
+      var draw = function draw(bump) {
+        var hh = Math.floor((Math.min(st.clientWidth || 360, 420) - 8 - 3 * (n - 1)) / n);
+        $('rg').innerHTML = wall.map(function (w, i) {
+          return '<div class="cell" style="height:' + hh + 'px;font-size:' + Math.round(hh * .6) + 'px;background:' + (w ? '#6d6875' : i === bump ? '#ff6b6b' : '#e9f5f2') + '">' + (w ? '🧱' : i === pos ? '🤖' : i === g ? '🔋' : '') + '</div>';
+        }).join('');
+        $('rp').innerHTML = prog.map(function (k) {
+          return AR[k];
+        }).join('') || '&nbsp;';
+        c.hud(T('rSteps', prog.length, lim) + ' ' + '❤️'.repeat(hearts));
+      };
+      draw();
+      c.on(st.querySelector('.arrows'), 'click', function (e) {
+        var b = e.target.closest('[data-d]');
+        if (!b || run) return;
+        if (prog.length >= lim) {
+          sfx.bad();
+          return;
+        }
+        prog.push(+b.dataset.d);
+        sfx.tap();
+        draw();
+      });
+      $('rdel').onclick = function () {
+        if (run) return;
+        prog.pop();
+        draw();
+      };
+      $('rrun').onclick = function () {
+        if (run || !prog.length) return;
+        run = true;
+        pos = s;
+        var i = 0;
+        var _step11 = function step() {
+          if (i >= prog.length) {
+            run = false;
+            if (pos === g) {
+              c.done(true);
+            } else {
+              hearts--;
+              sfx.bad();
+              if (hearts <= 0) c.done(false);else c.t(function () {
+                pos = s;
+                draw();
+              }, 700);
+              draw();
+            }
+            return;
+          }
+          var k = prog[i++],
+            r = Math.floor(pos / n) + D[k][0],
+            cc = pos % n + D[k][1];
+          if (r < 0 || cc < 0 || r >= n || cc >= n || wall[r * n + cc]) {
+            run = false;
+            hearts--;
+            sfx.bad();
+            draw(r >= 0 && cc >= 0 && r < n && cc < n ? r * n + cc : -1);
+            if (hearts <= 0) c.done(false);else c.t(function () {
+              pos = s;
+              draw();
+            }, 900);
+            return;
+          }
+          pos = r * n + cc;
+          sfx.tap();
+          draw();
+          if (pos === g && i >= prog.length) {
+            run = false;
+            c.done(true);
+            return;
+          }
+          c.t(_step11, 350);
+        };
+        _step11();
+      };
+      c.hint = function () {
+        var p = s;
+        for (var i = 0; i < prog.length; i++) {
+          var r = Math.floor(p / n) + D[prog[i]][0],
+            cc = p % n + D[prog[i]][1];
+          if (r < 0 || cc < 0 || r >= n || cc >= n || wall[r * n + cc]) {
+            flash($('rdel'));
+            return;
+          }
+          p = r * n + cc;
+        }
+        if (p === g) {
+          flash($('rrun'));
+          return;
+        }
+        var b = bfs(p);
+        if (b.d[g] === undefined || prog.length + b.d[g] > lim) {
+          flash($('rdel'));
+          return;
+        }
+        flash(st.querySelector('.arrows [data-d="' + b.f[g] + '"]'));
+      };
+    },
+    wires: function wires(st, lv, c) {
+      var N = [3, 4, 4, 5, 5][lv - 1],
+        R = [3, 5, 7, 9, 12][lv - 1];
+      var col = ['#e63946', '#ffb703', '#2a9d8f', '#4361ee', '#9b5de5'],
+        nm = ['🔴', '🟡', '🟢', '🔵', '🟣'];
+      quiz(st, c, 3, function () {
+        var rungs = [];
+        for (var i = 0; i < R; i++) rungs.push(rnd(N - 1));
+        var from = rnd(N);
+        var x = from;
+        rungs.forEach(function (r) {
+          if (r === x) x++;else if (r === x - 1) x--;
+        });
+        var Wd = 300,
+          top = 40,
+          Hh = Math.max(180, R * 22 + 60),
+          gx = function gx(i) {
+            return 30 + i * (Wd - 60) / (N - 1);
+          },
+          ry = function ry(i) {
+            return top + 12 + (i + .5) * (Hh - top - 50) / R;
+          };
+        var svg = '<svg viewBox="0 0 ' + Wd + ' ' + Hh + '" style="width:100%;max-width:320px;background:#1b263b;border-radius:12px">';
+        for (var _i14 = 0; _i14 < N; _i14++) {
+          svg += '<line x1="' + gx(_i14) + '" y1="' + top + '" x2="' + gx(_i14) + '" y2="' + (Hh - 34) + '" stroke="#adb5bd" stroke-width="5"/><circle cx="' + gx(_i14) + '" cy="' + (top - 14) + '" r="13" fill="' + col[_i14] + '" stroke="#fff" stroke-width="3"/><text x="' + gx(_i14) + '" y="' + (Hh - 8) + '" text-anchor="middle" font-size="18" fill="#ffd166" font-weight="800">💡' + 'ABCDE'[_i14] + '</text>';
+        }
+        rungs.forEach(function (r, i) {
+          svg += '<line x1="' + gx(r) + '" y1="' + ry(i) + '" x2="' + gx(r + 1) + '" y2="' + ry(i) + '" stroke="#ffd166" stroke-width="5"/>';
+        });
+        svg += '</svg>';
+        var sw = '<span style="display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle;border:2px solid #333;background:' + col[from] + '"></span>';
+        return {
+          q: svg + '<div class="t">' + T('wq', sw) + '</div>',
+          o: 'ABCDE'.slice(0, N).split('').map(function (l) {
+            return '💡' + l;
+          }),
+          a: x
+        };
+      });
+    },
+    gates: function gates(st, lv, c) {
+      var k = [2, 3, 3, 4, 4][lv - 1],
+        useNot = lv >= 4;
+      var L = 'ABCD';
+      quiz(st, c, 3, function () {
+        var _loop21 = function _loop21() {
+            var _mk = function mk(ids) {
+              if (ids.length === 1) {
+                return useNot && Math.random() < .3 ? {
+                  t: 'not',
+                  a: {
+                    t: 'v',
+                    i: ids[0]
+                  }
+                } : {
+                  t: 'v',
+                  i: ids[0]
+                };
+              }
+              var cut = 1 + rnd(ids.length - 1);
+              return {
+                t: pick(['and', 'or']),
+                a: _mk(ids.slice(0, cut)),
+                b: _mk(ids.slice(cut))
+              };
+            };
+            var e = _mk(_toConsumableArray(Array(k).keys()).sort(function () {
+              return Math.random() - .5;
+            }));
+            var _ev = function ev(e, s) {
+              return e.t === 'v' ? s[e.i] : e.t === 'not' ? !_ev(e.a, s) : e.t === 'and' ? _ev(e.a, s) && _ev(e.b, s) : _ev(e.a, s) || _ev(e.b, s);
+            };
+            var s = _toConsumableArray(Array(k)).map(function () {
+              return Math.random() < .5;
+            });
+            if (_ev(e, s)) return 0; // continue
+            var good = _toConsumableArray(Array(k).keys()).filter(function (i) {
+              var t = s.slice();
+              t[i] = !t[i];
+              return _ev(e, t);
+            });
+            if (good.length !== 1) return 0; // continue
+            var chip = function chip(i) {
+              return '<b style="display:inline-block;background:' + (s[i] ? '#80ed99' : '#adb5bd') + ';border-radius:8px;padding:0 6px">' + L[i] + '</b>';
+            };
+            var _sh = function sh(e, d) {
+              return e.t === 'v' ? chip(e.i) : e.t === 'not' ? '<b style="color:#e63946">' + T('cNot') + '</b> ' + _sh(e.a, d + 1) : (d ? '( ' : '') + _sh(e.a, d + 1) + ' <b style="color:' + (e.t === 'and' ? '#4361ee' : '#f77f00') + '">' + T(e.t === 'and' ? 'gAnd' : 'gOr') + '</b> ' + _sh(e.b, d + 1) + (d ? ' )' : '');
+            };
+            var sws = '<div style="display:flex;justify-content:center;gap:8px;margin:6px 0">' + s.map(function (v, i) {
+              return '<div style="background:#fff;border-radius:10px;padding:4px 8px;font-weight:800">' + L[i] + ' ' + (v ? '💚 ' + T('gOn') : '⚫ ' + T('gOff')) + '</div>';
+            }).join('') + '</div>';
+            return {
+              v: {
+                q: sws + '<div style="font-size:22px;background:#fff8e1;border-radius:12px;padding:8px;margin:6px 0">💡 = ' + _sh(e, 0) + '</div><div class="t">' + T('cq') + '</div>',
+                o: _toConsumableArray(Array(k).keys()).map(function (i) {
+                  return '🔀 ' + L[i];
+                }),
+                a: good[0]
+              }
+            };
+          },
+          _ret11;
+        for (;;) {
+          _ret11 = _loop21();
+          if (_ret11 === 0) continue;
+          if (_ret11) return _ret11.v;
+        }
+      });
+    }
+  });
+  Object.assign(GAMES, {
+    tmap: function tmap(st, lv, c) {
+      var n = [5, 6, 6, 7, 7][lv - 1],
+        S = [2, 3, 4, 5, 6][lv - 1],
+        words = lv >= 4;
+      var D = [[-1, 0], [0, 1], [1, 0], [0, -1]],
+        AR = ['⬆️', '➡️', '⬇️', '⬅️'],
+        DN = ['dN', 'dE', 'dS', 'dW'];
+      var round = 1,
+        hearts = 3,
+        start,
+        steps,
+        goal,
+        hs = 0;
+      var make = function make() {
+        for (;;) {
+          var r = rnd(n),
+            cc = rnd(n);
+          start = r * n + cc;
+          steps = [];
+          var ok = true;
+          for (var i = 0; i < S; i++) {
+            var opts = [];
+            for (var k = 0; k < 4; k++) for (var a = 1; a <= 3; a++) {
+              var R = r + D[k][0] * a,
+                C = cc + D[k][1] * a;
+              if (R >= 0 && C >= 0 && R < n && C < n && !(steps.length && steps[steps.length - 1][0] === k)) opts.push([k, a]);
+            }
+            if (!opts.length) {
+              ok = false;
+              break;
+            }
+            var _o5 = pick(opts);
+            steps.push(_o5);
+            r += D[_o5[0]][0] * _o5[1];
+            cc += D[_o5[0]][1] * _o5[1];
+          }
+          goal = r * n + cc;
+          if (ok && goal !== start) break;
+        }
+        hs = 0;
+      };
+      var draw = function draw() {
+        var hh = Math.floor((Math.min(st.clientWidth || 360, 420) - 8 - 3 * (n - 1)) / n);
+        st.innerHTML = '<div class="t">' + T('mapq', round) + '</div><div style="background:#fefae0;border:3px dashed #bc6c25;border-radius:12px;padding:6px;margin:6px 0;font-size:' + (words ? 17 : 24) + 'px;font-weight:800">' + (words ? '🧭 N⬆️ ' : '') + steps.map(function (_ref28) {
+          var _ref29 = _slicedToArray(_ref28, 2),
+            k = _ref29[0],
+            a = _ref29[1];
+          return words ? T('stepN', a, T(DN[k])) : AR[k] + '×' + a;
+        }).join(' , ') + '</div><div class="grid" id="mpg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:2px;background:#bc6c25;padding:4px;border-radius:14px">' + _toConsumableArray(Array(n * n).keys()).map(function (i) {
+          return '<div class="cell" data-i="' + i + '" style="height:' + hh + 'px;cursor:pointer;background:#f4e3b2;font-size:' + Math.round(hh * .55) + 'px">' + (i === start ? '⚓' : '') + '</div>';
+        }).join('') + '</div>';
+        c.hud('🗺️ ' + round + '/3 ' + '❤️'.repeat(hearts));
+      };
+      make();
+      draw();
+      c.on(st, 'click', function (e) {
+        var b = e.target.closest('[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        if (i === start) return;
+        if (i === goal) {
+          sfx.good();
+          b.textContent = '💰';
+          round++;
+          if (round > 3) {
+            c.done(true);
+            return;
+          }
+          c.t(function () {
+            make();
+            draw();
+          }, 600);
+        } else {
+          sfx.bad();
+          hearts--;
+          b.textContent = '❌';
+          $('mpg').children[goal].textContent = '💰';
+          if (hearts <= 0) {
+            c.done(false);
+            return;
+          }
+          c.t(function () {
+            make();
+            draw();
+          }, 1200);
+        }
+      });
+      c.hint = function () {
+        var r = Math.floor(start / n),
+          cc = start % n;
+        hs = Math.min(hs + 1, steps.length);
+        for (var i = 0; i < hs; i++) {
+          r += D[steps[i][0]][0] * steps[i][1];
+          cc += D[steps[i][0]][1] * steps[i][1];
+        }
+        flash($('mpg').children[r * n + cc]);
+      };
+    },
+    share: function share(st, lv, c) {
+      quiz(st, c, 4, function () {
+        var q, ans, o;
+        if (lv === 1) {
+          var p = 2 + rnd(3),
+            e = 1 + rnd(6);
+          q = T('shq1', p, p * e);
+          ans = e;
+        } else if (lv === 2 || lv === 3) {
+          var _p3 = lv === 2 ? 2 + rnd(3) : 3 + rnd(5),
+            _e = 1 + rnd(lv === 2 ? 5 : 8),
+            r = 1 + rnd(_p3 - 1);
+          q = T('shq2', _p3, _p3 * _e + r);
+          var opts = [[_e, r], [_e + 1, r], [_e, r + 1], [_e - 1, r + _p3], [_e + 1, Math.max(0, r - 1)]].filter(function (_ref30) {
+            var _ref31 = _slicedToArray(_ref30, 2),
+              a = _ref31[0],
+              b = _ref31[1];
+            return a > 0;
+          });
+          var uniq = [];
+          opts.forEach(function (x) {
+            if (!uniq.some(function (y) {
+              return y[0] === x[0] && y[1] === x[1];
+            }) && uniq.length < 4) uniq.push(x);
+          });
+          uniq.sort(function () {
+            return Math.random() - .5;
+          });
+          return {
+            q: '<div style="font-size:30px">🏴‍☠️💰</div><div class="t" style="line-height:1.6">' + q + '</div>',
+            o: uniq.map(function (x) {
+              return T('eachLeft', x[0], x[1]);
+            }),
+            a: uniq.findIndex(function (x) {
+              return x[0] === _e && x[1] === r;
+            })
+          };
+        } else if (lv === 4) {
+          var _p4 = 2 + rnd(4),
+            sh = 2 + rnd(6);
+          q = T('shq3', _p4, (_p4 + 2) * sh);
+          ans = 2 * sh;
+        } else {
+          var _p5 = 3 + rnd(4),
+            _e2 = 2 + rnd(6),
+            cap = 5 + rnd(10);
+          q = T('shq4', cap, _p5, _p5 * _e2);
+          ans = _e2;
+          q = q;
+        }
+        o = [ans];
+        [ans + 1, ans - 1, ans + 2, ans * 2, Math.floor(ans / 2)].sort(function () {
+          return Math.random() - .5;
+        }).forEach(function (x) {
+          if (o.length < 4 && x > 0 && o.indexOf(x) < 0) o.push(x);
+        });
+        o.sort(function (a, b) {
+          return a - b;
+        });
+        return {
+          q: '<div style="font-size:30px">🏴‍☠️💰</div><div class="t" style="line-height:1.6">' + q + '</div>',
+          o: o.map(String),
+          a: o.indexOf(ans)
+        };
+      });
+    },
+    fake: function fake(st, lv, c) {
+      var N = [3, 4, 6, 9, 12][lv - 1],
+        Wn = [1, 2, 2, 2, 3][lv - 1],
+        fk = rnd(N);
+      var side = new Array(N).fill(0),
+        left = Wn,
+        mode = 'put',
+        cand = _toConsumableArray(Array(N).keys()),
+        last = '',
+        hist = [];
+      st.innerHTML = '<div id="fs" style="font-size:20px;font-weight:800;min-height:56px;color:#fff"></div><div id="fp" style="width:100%;max-width:380px;display:flex;justify-content:space-around;gap:6px;margin:6px 0"></div><div id="fc" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px"></div><div class="btns" style="margin-top:10px"><button class="bb" id="fw">' + T('fWeigh') + '</button><button class="bb alt" id="fm">' + T('fPick') + '</button></div>';
+      var coin = function coin(i) {
+        return '<button data-i="' + i + '" style="width:54px;height:54px;border-radius:50%;border:3px solid ' + (mode === 'pick' ? '#e63946' : '#fff') + ';background:radial-gradient(circle at 30% 30%,#fff3b0,#f4a300);font-weight:800;font-size:20px;color:#7a4b00">' + (i + 1) + '</button>';
+      };
+      var draw = function draw() {
+        var L = [],
+          R = [],
+          O = [];
+        side.forEach(function (s, i) {
+          return (s === 1 ? L : s === 2 ? R : O).push(i);
+        });
+        $('fs').innerHTML = last + (hist.length ? '<div style="font-size:14px;opacity:.85">' + hist.join('<br>') + '</div>' : '');
+        $('fp').innerHTML = ['L', 'R'].map(function (x, k) {
+          return '<div data-pan="' + (k + 1) + '" style="flex:1;min-height:70px;background:rgba(255,255,255,.25);border-radius:0 0 40px 40px;border-top:5px solid #fff;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px;padding:4px">' + (k ? R : L).map(coin).join('') + '</div>';
+        }).join('');
+        $('fc').innerHTML = O.map(coin).join('');
+        $('fm').textContent = mode === 'pick' ? T('fPut') : T('fPick');
+        c.hud(T('fN', left));
+      };
+      draw();
+      c.on(st, 'click', function (e) {
+        var b = e.target.closest('[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        if (mode === 'pick') {
+          if (i === fk) {
+            sfx.good();
+            c.done(true);
+          } else {
+            sfx.bad();
+            c.done(false);
+          }
+          return;
+        }
+        side[i] = (side[i] + 1) % 3;
+        sfx.tap();
+        draw();
+      });
+      $('fw').onclick = function () {
+        if (left <= 0) {
+          flash($('fm'));
+          return;
+        }
+        var L = side.map(function (s, i) {
+            return s === 1 ? i : -1;
+          }).filter(function (i) {
+            return i >= 0;
+          }),
+          R = side.map(function (s, i) {
+            return s === 2 ? i : -1;
+          }).filter(function (i) {
+            return i >= 0;
+          });
+        if (!L.length || L.length !== R.length) {
+          sfx.bad();
+          last = T('fSame');
+          draw();
+          return;
+        }
+        left--;
+        var res;
+        if (L.indexOf(fk) >= 0) {
+          res = T('fLeft');
+          cand = cand.filter(function (x) {
+            return L.indexOf(x) >= 0;
+          });
+        } else if (R.indexOf(fk) >= 0) {
+          res = T('fRight');
+          cand = cand.filter(function (x) {
+            return R.indexOf(x) >= 0;
+          });
+        } else {
+          res = T('fEven');
+          cand = cand.filter(function (x) {
+            return L.indexOf(x) < 0 && R.indexOf(x) < 0;
+          });
+        }
+        hist.push(L.map(function (x) {
+          return x + 1;
+        }).join(',') + ' | ' + R.map(function (x) {
+          return x + 1;
+        }).join(',') + ' → ' + res);
+        last = '';
+        sfx.tap();
+        side = new Array(N).fill(0);
+        if (left <= 0) mode = 'pick';
+        draw();
+      };
+      $('fm').onclick = function () {
+        mode = mode === 'pick' ? 'put' : 'pick';
+        draw();
+      };
+      c.hint = function () {
+        if (cand.length === 1 || left <= 0) {
+          if (mode !== 'pick') {
+            mode = 'pick';
+            draw();
+          }
+          flash(st.querySelector('[data-i="' + (cand.length === 1 ? cand[0] : pick(cand)) + '"]'));
+          return;
+        }
+        var t = Math.ceil(cand.length / 3);
+        side = new Array(N).fill(0);
+        cand.slice(0, t).forEach(function (x) {
+          return side[x] = 1;
+        });
+        cand.slice(t, 2 * t).forEach(function (x) {
+          return side[x] = 2;
+        });
+        var nl = side.filter(function (s) {
+            return s === 1;
+          }).length,
+          nr = side.filter(function (s) {
+            return s === 2;
+          }).length;
+        for (var i = 0; i < N && nr < nl; i++) if (!side[i] && cand.indexOf(i) < 0) {
+          side[i] = 2;
+          nr++;
+        }
+        if (nr < nl) {
+          /* not enough known coins: move one back */var x = cand[t - 1];
+          side[x] = 0;
+        }
+        mode = 'put';
+        draw();
+        flash($('fw'));
+      };
+    }
+  });
+  Object.assign(GAMES, {
+    who: function who(st, lv, c) {
+      var k = lv <= 2 ? 3 : 4,
+        two = lv >= 3;
+      var SU = ['🐶', '🐱', '🐰', '🦊'].slice(0, k),
+        PL = ['🎡', '🏪', '🏫', '🏖️'].slice(0, k),
+        SN = ['🍎', '🍌', '🍪', '🍩'].slice(0, k);
+      var _perms2 = function perms(a) {
+        return a.length < 2 ? [a] : a.flatMap(function (x, i) {
+          return _perms2(a.slice(0, i).concat(a.slice(i + 1))).map(function (r) {
+            return [x].concat(r);
+          });
+        });
+      };
+      var P = _perms2(_toConsumableArray(Array(k).keys()));
+      var worlds = [];
+      P.forEach(function (p) {
+        if (two) P.forEach(function (s) {
+          return worlds.push([p, s]);
+        });else worlds.push([p, null]);
+      });
+      quiz(st, c, 3, function () {
+        var _loop22 = function _loop22() {
+            var sol = pick(worlds);
+            var byT = two && Math.random() < .5;
+            var tv = rnd(k);
+            var thief = function thief(w) {
+              return byT ? w[1].indexOf(tv) : w[0].indexOf(tv);
+            };
+            var types = two ? ['notAt', 'had', 'notHad', 'notAt', 'at'] : ['notAt', 'notAt', 'at'];
+            var holds = function holds(cl, w) {
+              return cl.t === 'notAt' ? w[0][cl.s] !== cl.v : cl.t === 'at' ? w[0][cl.s] === cl.v : cl.t === 'notHad' ? w[1][cl.s] !== cl.v : w[1][w[0].indexOf(cl.p)] === cl.v;
+            };
+            var cand = worlds,
+              clues = [];
+            var _loop23 = function _loop23() {
+                var ids = new Set(cand.map(thief));
+                if (ids.size === 1) return 0; // break
+                var ty = pick(types);
+                var cl = {
+                  t: ty,
+                  s: rnd(k),
+                  v: rnd(k),
+                  p: rnd(k)
+                };
+                if (!holds(cl, sol)) return 1; // continue
+                if (ty === 'at' && (clues.some(function (x) {
+                  return x.t === 'at';
+                }) || !byT && cl.v === tv)) return 1; // continue
+                var nc = cand.filter(function (w) {
+                  return holds(cl, w);
+                });
+                if (nc.length === cand.length) return 1; // continue
+                clues.push(cl);
+                cand = nc;
+              },
+              _ret13;
+            for (var t = 0; t < 120; t++) {
+              _ret13 = _loop23();
+              if (_ret13 === 0) break;
+              if (_ret13 === 1) continue;
+            }
+            if (new Set(cand.map(thief)).size !== 1 || clues.length > 6 || clues.length < 2) return 0; // continue
+            var tx = function tx(cl) {
+              return cl.t === 'notAt' ? T('wNotAt', SU[cl.s], PL[cl.v]) : cl.t === 'at' ? T('wAt', SU[cl.s], PL[cl.v]) : cl.t === 'notHad' ? T('wNotHad', SU[cl.s], SN[cl.v]) : T('wHad', PL[cl.p], SN[cl.v]);
+            };
+            var q = '<div style="text-align:left;background:#e9ecef;border-radius:12px;padding:8px 12px;font-size:17px;line-height:1.7">' + clues.map(function (cl) {
+              return '📜 ' + tx(cl);
+            }).join('<br>') + '<br><b>' + (byT ? T('wThiefHad', SN[tv]) : T('wThiefAt', PL[tv])) + '</b></div><div class="t" style="margin-top:6px">' + T('whoq') + '</div>';
+            return {
+              v: {
+                q: q,
+                o: SU.slice(),
+                a: thief(sol)
+              }
+            };
+          },
+          _ret12;
+        for (;;) {
+          _ret12 = _loop22();
+          if (_ret12 === 0) continue;
+          if (_ret12) return _ret12.v;
+        }
+      });
+    },
+    prints: function prints(st, lv, c) {
+      var n = [4, 5, 5, 6, 6][lv - 1],
+        K = [3, 3, 4, 4, 5][lv - 1];
+      var D = [[-1, 0], [0, 1], [1, 0], [0, -1]],
+        AR = ['⬆️', '➡️', '⬇️', '⬅️'],
+        SU = ['🐶', '🐱', '🐰', '🦊', '🐼'];
+      quiz(st, c, 3, function () {
+        var _loop24 = function _loop24() {
+            var A = _toConsumableArray(Array(n * n)).map(function () {
+              return rnd(4);
+            });
+            var cols = _toConsumableArray(Array(n).keys()).sort(function () {
+              return Math.random() - .5;
+            }).slice(0, K).sort(function (a, b) {
+              return a - b;
+            });
+            var cake = n + rnd(n * n - n);
+            var walk = function walk(cc) {
+              var r = 0,
+                x = cc;
+              var seen = {};
+              for (var s = 0; s < n * n + 2; s++) {
+                var i = r * n + x;
+                if (i === cake) return s;
+                if (seen[i]) return -1;
+                seen[i] = 1;
+                r += D[A[i]][0];
+                x += D[A[i]][1];
+                if (r < 0 || x < 0 || r >= n || x >= n) return -1;
+              }
+              return -1;
+            };
+            var res = cols.map(walk);
+            var hit = res.map(function (v, i) {
+              return v >= 0 ? i : -1;
+            }).filter(function (i) {
+              return i >= 0;
+            });
+            if (hit.length !== 1 || res[hit[0]] < Math.min(n, 2 + lv)) return 0; // continue
+            var h = '<div style="display:grid;grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:2px;max-width:330px;margin:0 auto">' + _toConsumableArray(Array(n).keys()).map(function (x) {
+              return '<div style="font-size:24px">' + (cols.indexOf(x) >= 0 ? SU[cols.indexOf(x)] : '') + '</div>';
+            }).join('') + '</div>';
+            h += '<div style="display:grid;grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:2px;max-width:330px;margin:0 auto;background:#adb5bd;padding:2px;border-radius:10px">' + A.map(function (d, i) {
+              return '<div style="background:#f8f9fa;border-radius:6px;font-size:' + (n > 5 ? 17 : 21) + 'px;padding:5px 0">' + (i === cake ? '🍰' : AR[d]) + '</div>';
+            }).join('') + '</div>';
+            return {
+              v: {
+                q: h + '<div class="t" style="margin-top:6px">' + T('prq') + '</div>',
+                o: cols.map(function (_, i) {
+                  return SU[i];
+                }),
+                a: hit[0]
+              }
+            };
+          },
+          _ret14;
+        for (;;) {
+          _ret14 = _loop24();
+          if (_ret14 === 0) continue;
+          if (_ret14) return _ret14.v;
+        }
+      });
+    },
+    cipher: function cipher(st, lv, c) {
+      var EN = ['CAT', 'DOG', 'SUN', 'HAT', 'FISH', 'BOOK', 'STAR', 'CAKE', 'TREE', 'MOON', 'BIRD', 'FROG', 'RAIN', 'SHIP', 'GOLD', 'KING', 'LION', 'MILK', 'DUCK', 'NEST'],
+        FR = ['CHAT', 'LUNE', 'PAIN', 'ROSE', 'LION', 'LOUP', 'NUIT', 'VERT', 'BLEU', 'JOUR', 'MER', 'ROI', 'SOL', 'NEZ', 'LAIT', 'PORC', 'FILS', 'BOIS'];
+      var WL = S.lang === 'fr' ? FR : EN;
+      var AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      quiz(st, c, 4, function () {
+        var w = pick(WL);
+        var sh = [1, pick([1, -1]), pick([2, -2]), pick([3, -3, 2]), 1 + rnd(4)][lv - 1];
+        var enc = w.split('').map(function (ch) {
+          return AB[(AB.indexOf(ch) + sh + 26) % 26];
+        }).join('');
+        var o = [w];
+        WL.slice().sort(function () {
+          return Math.random() - .5;
+        }).forEach(function (x) {
+          if (o.length < 4 && x !== w && x.length === w.length) o.push(x);
+        });
+        WL.forEach(function (x) {
+          if (o.length < 4 && o.indexOf(x) < 0) o.push(x);
+        });
+        o.sort(function () {
+          return Math.random() - .5;
+        });
+        var q = '<div style="font-size:36px;font-weight:800;letter-spacing:8px;background:#1b263b;color:#80ffdb;border-radius:12px;padding:6px;font-family:monospace">' + enc + '</div><div style="font-family:monospace;font-size:13px;letter-spacing:1px;margin:6px 0;word-break:break-all">' + AB.split('').join(' ') + '</div><div class="t" style="line-height:1.5">' + (lv < 5 ? T('cq1', Math.abs(sh), T(sh > 0 ? 'cFwd' : 'cBack')) : T('cq2', '<b>' + enc[0] + '</b>', '<b>' + w[0] + '</b>')) + '</div>';
+        return {
+          q: q,
+          o: o,
+          a: o.indexOf(w)
+        };
       });
     }
   });
