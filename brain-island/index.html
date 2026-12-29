@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .col{display:flex;flex-direction:column-reverse;align-items:center;width:90px}.bx{width:84px;background:#c8833b;border:3px solid #6b4211;border-radius:6px;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .shelf{width:70px;background:repeating-linear-gradient(#9aa5b8 0 8px,#8a94a6 8px 16px);border-radius:8px 8px 0 0;position:relative}.shelf b{position:absolute;top:-40px;left:0;right:0;text-align:center;font-size:36px}
 .boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.boxes .bx{width:64px;cursor:pointer}.boxes .bx.used{opacity:.25}
-.spin{display:inline-block;animation:spin 2.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin 2.5s linear infinite}@keyframes bob{50%{transform:translateY(-5px)}}@keyframes spin{to{transform:rotate(360deg)}}
 .info{color:#fff;font-weight:700;text-align:center}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 /* shop */
@@ -306,7 +306,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var t = total();
     $('zones').innerHTML = ZONES.map(function (z, i) {
       var lk = false;
-      return '<section class="zone' + (lk ? ' lockz' : '') + '" style="background:' + z.c + '"><h2>' + (z.ic === '🌪️' ? '<span class="spin">🌪️</span>' : z.ic) + ' ' + T('z' + i) + (lk ? '<small>' + T('need', z.need) + '</small>' : '') + '</h2><div class="games">' + z.g.map(function (id) {
+      return '<section class="zone' + (lk ? ' lockz' : '') + '" style="background:' + z.c + '"><h2>' + (z.ic === '🐙' ? '<span class="spin" style="animation-name:bob">🐙</span>' : z.ic === '🌪️' ? '<span class="spin">🌪️</span>' : z.ic) + ' ' + T('z' + i) + (lk ? '<small>' + T('need', z.need) + '</small>' : '') + '</h2><div class="games">' + z.g.map(function (id) {
         var s = id === 'boss' ? '🏆'.repeat(Math.min(S.trophy, 5)) || '—' : '★'.repeat(starsOf(id)) + '<span class="e">' + '★'.repeat(5 - starsOf(id)) + '</span>';
         return '<button class="g' + (lk ? ' lock' : '') + '" data-g="' + id + '"><b>' + ICON[id] + '</b><span>' + T('n_' + id) + '</span><span class="st">' + s + '</span></button>';
       }).join('') + '</div></section>';
@@ -1038,7 +1038,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   /* ---------- words ---------- */
   var L = {
     en: {
-      sub: '18 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
+      sub: '21 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
       shop: 'Shop',
       stars: '⭐ {0}',
       need: '🔒 Need {0} ⭐',
@@ -1080,6 +1080,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Give each friend the pizza they want',
       wrong: 'Not right yet. Read the clues again!',
       z0: 'Puzzle Beach',
+      n_sonar: "Treasure Sonar",
+      n_bubble: "Bubble Sums",
+      n_pearl: "Truthful Shells",
+      h_sonar: "Find the hidden 💎. Each ping tells how many steps away it is.",
+      h_bubble: "Pop bubbles that add up to the target number exactly.",
+      h_pearl: "Only some signs tell the truth. Work out which shell hides the pearl.",
+      pings: "📡 {0} left",
+      bsum: "Total: {0}",
+      btarget: "Make {0}",
+      p1: "Only ONE sign is true!",
+      p2: "Exactly TWO signs are true!",
+      pIs: "The pearl is in {0}.",
+      pNot: "The pearl is NOT in {0}.",
+      pNext: "The pearl is next to {0}.",
+      pEnd: "The pearl is in an end shell.",
+      pq: "Which shell has the pearl?",
+      me: "this shell",
       n_wind: "Leaf Slide",
       n_drift: "Balloon Drift",
       n_twist: "Tornado Sort",
@@ -1154,7 +1171,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z2: 'Clever Mountain',
       z3: 'Genius Space',
       z4: 'Whirlwind Island',
-      z5: 'Brain Boss',
+      z5: 'Under the Sea',
+      z6: 'Brain Boss',
       n_pattern: "What's Next?",
       n_odd: 'Odd One Out',
       n_lights: 'Lights Out',
@@ -1184,7 +1202,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: 'Tap a colour to grow your corner. Fill the whole board before you run out of moves.'
     },
     zh: {
-      sub: '18个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
+      sub: '21个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
       shop: '商店',
       stars: '⭐ {0}',
       need: '🔒 需要 {0} ⭐',
@@ -1226,6 +1244,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: '给每个朋友他想要的披萨',
       wrong: '还不对，再看看提示！',
       z0: '益智海滩',
+      n_sonar: "寻宝声纳",
+      n_bubble: "泡泡加法",
+      n_pearl: "说真话的贝壳",
+      h_sonar: "找到藏起来的💎。每次声纳会告诉你离它几步。",
+      h_bubble: "戳破几个泡泡，让它们加起来正好等于目标数。",
+      h_pearl: "只有一些牌子说的是真话。想想珍珠在哪个贝壳里。",
+      pings: "📡 还剩{0}次",
+      bsum: "总数：{0}",
+      btarget: "凑出 {0}",
+      p1: "只有一个牌子是真的！",
+      p2: "正好两个牌子是真的！",
+      pIs: "珍珠在{0}里。",
+      pNot: "珍珠不在{0}里。",
+      pNext: "珍珠在{0}旁边。",
+      pEnd: "珍珠在最边上的贝壳里。",
+      pq: "珍珠在哪个贝壳里？",
+      me: "这个贝壳",
       n_wind: "吹树叶",
       n_drift: "气球飘飘",
       n_twist: "旋风排序",
@@ -1300,7 +1335,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z2: '聪明山',
       z3: '天才太空',
       z4: '旋风岛',
-      z5: '大脑大王',
+      z5: '海底世界',
+      z6: '大脑大王',
       n_pattern: '下一个是什么？',
       n_odd: '找不同类',
       n_lights: '关灯',
@@ -1330,7 +1366,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: '点一个颜色，让你的角落变大。在步数用完前填满整个板。'
     },
     fr: {
-      sub: "18 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
+      sub: "21 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
       shop: 'Boutique',
       stars: '⭐ {0}',
       need: '🔒 Il faut {0} ⭐',
@@ -1372,6 +1408,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Donne à chaque ami la pizza qu’il veut',
       wrong: 'Pas encore. Relis les indices !',
       z0: 'Plage des énigmes',
+      n_sonar: "Sonar au trésor",
+      n_bubble: "Bulles à additionner",
+      n_pearl: "Les coquillages qui disent vrai",
+      h_sonar: "Trouve le 💎 caché. Chaque ping dit à combien de pas il est.",
+      h_bubble: "Éclate des bulles qui font exactement le nombre cible.",
+      h_pearl: "Seuls certains panneaux disent vrai. Trouve le coquillage avec la perle.",
+      pings: "📡 encore {0}",
+      bsum: "Total : {0}",
+      btarget: "Fais {0}",
+      p1: "UN seul panneau dit vrai !",
+      p2: "Exactement DEUX panneaux disent vrai !",
+      pIs: "La perle est dans {0}.",
+      pNot: "La perle n’est PAS dans {0}.",
+      pNext: "La perle est à côté de {0}.",
+      pEnd: "La perle est dans un coquillage du bout.",
+      pq: "Quel coquillage a la perle ?",
+      me: "ce coquillage",
       n_wind: "La feuille qui glisse",
       n_drift: "Ballons au vent",
       n_twist: "Tri tornade",
@@ -1446,7 +1499,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z2: 'Montagne maligne',
       z3: 'Espace des génies',
       z4: 'L’Île Tourbillon',
-      z5: 'Le Boss du cerveau',
+      z5: 'Sous la mer',
+      z6: 'Le Boss du cerveau',
       n_pattern: 'Et après ?',
       n_odd: "L'intrus",
       n_lights: 'Éteins tout',
@@ -1570,7 +1624,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       "fr": ["🌊 Ta couleur commence en haut à gauche.", "👆 Touche une couleur : ta zone prend cette couleur et attrape les cases pareilles à côté.", "🎯 Mets tout le plateau d'une seule couleur avant la fin des coups !"]
     }
   };
-  Object.assign(EX, EXW);
+  Object.assign(EX, EXW, {
+    "sonar": {
+      "en": ["🌊 A 💎 is hidden somewhere under the sea.", "📡 Tap a square to ping. The number says how many steps away the 💎 is (up, down, left, right).", "🤔 Use the numbers to work out where it is, and tap it before your pings run out!"],
+      "zh": ["🌊 海底某个地方藏着一颗💎。", "📡 点一个格子发出声纳。数字告诉你离💎有几步（上下左右走）。", "🤔 用这些数字想出它在哪里，在声纳用完之前点到它！"],
+      "fr": ["🌊 Un 💎 est caché quelque part sous la mer.", "📡 Touche une case pour faire un ping. Le nombre dit à combien de pas est le 💎 (haut, bas, gauche, droite).", "🤔 Sers-toi des nombres pour le trouver, avant la fin de tes pings !"]
+    },
+    "bubble": {
+      "en": ["🐡 Each bubble has a number. The target is at the top.", "👆 Tap bubbles to pick them. Tap again to put one back.", "🎯 Make the total EXACTLY the target to win!"],
+      "zh": ["🐡 每个泡泡上有一个数字，目标数在上面。", "👆 点泡泡选它，再点一次放回去。", "🎯 让总数正好等于目标数就赢了！"],
+      "fr": ["🐡 Chaque bulle a un nombre. Le nombre cible est en haut.", "👆 Touche des bulles pour les choisir. Touche encore pour la remettre.", "🎯 Fais un total EXACTEMENT égal à la cible pour gagner !"]
+    },
+    "pearl": {
+      "en": ["🐚 Each shell has a sign, and one shell hides the pearl.", "⚠️ The top says how many signs are TRUE. The others are fibbing!", "🤔 Try each shell: if the pearl were there, how many signs would be true?"],
+      "zh": ["🐚 每个贝壳上有一个牌子，有一个贝壳里藏着珍珠。", "⚠️ 上面会说有几个牌子是真的，其他的都在骗人！", "🤔 一个一个试：如果珍珠在这里，会有几个牌子是真的？"],
+      "fr": ["🐚 Chaque coquillage a un panneau, et l’un d’eux cache la perle.", "⚠️ En haut, on te dit combien de panneaux disent VRAI. Les autres mentent !", "🤔 Essaie chaque coquillage : si la perle était là, combien de panneaux diraient vrai ?"]
+    }
+  });
   /* ---------- save ---------- */
   var KEY = 'brainIsland1';
   var S = {
@@ -1675,8 +1745,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     ic: '🌪️',
     g: ['wind', 'drift', 'twist']
   }, {
+    c: '#0f6f86',
+    need: 60,
+    ic: '🐙',
+    g: ['sonar', 'bubble', 'pearl']
+  }, {
     c: '#7a5200',
-    need: 68,
+    need: 76,
     ic: '👑',
     g: ['boss']
   }];
@@ -1697,11 +1772,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     wind: '🍃',
     drift: '🎈',
     twist: '🌪️',
+    sonar: '🐳',
+    bubble: '🐡',
+    pearl: '🐚',
     ttt: '⭕',
     nim: '🐚',
     boss: '🏆'
   };
-  var ALL = ZONES.slice(0, 5).flatMap(function (z) {
+  var ALL = ZONES.slice(0, 6).flatMap(function (z) {
     return z.g;
   });
   var starsOf = function starsOf(id) {
@@ -3572,6 +3650,178 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         }
         return false;
       };
+    }
+  });
+  Object.assign(GAMES, {
+    sonar: function sonar(st, lv, c) {
+      var n = [5, 6, 6, 7, 7][lv - 1],
+        lim = [6, 6, 5, 5, 4][lv - 1];
+      var tr = rnd(n * n);
+      var pg = {};
+      var left = lim;
+      var dist = function dist(a, b) {
+        return Math.abs(Math.floor(a / n) - Math.floor(b / n)) + Math.abs(a % n - b % n);
+      };
+      st.innerHTML = '<div class="grid" id="sg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:3px;background:#023e8a;padding:4px;border-radius:14px"></div>';
+      var ok = function ok(i) {
+        return Object.keys(pg).every(function (k) {
+          return dist(i, +k) === pg[k];
+        });
+      };
+      var draw = function draw() {
+        var hh = Math.floor((Math.min(st.clientWidth || 360, 420) - 8 - 3 * (n - 1)) / n);
+        $('sg').innerHTML = _toConsumableArray(Array(n * n).keys()).map(function (i) {
+          return '<div class="cell" data-i="' + i + '" style="height:' + hh + 'px;cursor:pointer;background:' + (pg[i] !== undefined ? '#90e0ef' : '#0077b6') + ';color:#03045e;font-weight:800;font-size:' + Math.round(hh * .5) + 'px">' + (pg[i] !== undefined ? pg[i] : '') + '</div>';
+        }).join('');
+        c.hud(T('pings', left));
+      };
+      draw();
+      c.on($('sg'), 'click', function (e) {
+        var b = e.target.closest('[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        if (pg[i] !== undefined) return;
+        if (i === tr) {
+          b.textContent = '💎';
+          b.style.background = '#ffd166';
+          sfx.good();
+          c.done(true);
+          return;
+        }
+        pg[i] = dist(i, tr);
+        left--;
+        sfx.tap();
+        draw();
+        if (left <= 0) {
+          var t = $('sg').children[tr];
+          t.textContent = '💎';
+          c.done(false);
+        }
+      });
+      c.hint = function () {
+        var cand = _toConsumableArray(Array(n * n).keys()).filter(function (i) {
+          return pg[i] === undefined && ok(i);
+        });
+        if (!cand.length) return false;
+        flash($('sg').children[cand.length === 1 ? cand[0] : pick(cand)]);
+      };
+    },
+    bubble: function bubble(st, lv, c) {
+      var cnt = [5, 6, 7, 8, 8][lv - 1],
+        mx = [5, 8, 10, 12, 15][lv - 1],
+        k = [2, 2, 3, 3, 4][lv - 1];
+      var nums = _toConsumableArray(Array(cnt)).map(function () {
+        return 1 + rnd(mx);
+      });
+      var sol = _toConsumableArray(Array(cnt).keys()).sort(function () {
+        return Math.random() - .5;
+      }).slice(0, k);
+      var tg = sol.reduce(function (a, i) {
+        return a + nums[i];
+      }, 0);
+      var sel = [];
+      st.innerHTML = '<div class="t" style="font-size:26px;font-weight:800;color:#fff;margin:4px 0">🎯 ' + T('btarget', tg) + '</div><div id="bs" style="font-size:20px;font-weight:800;color:#caf0f8;margin-bottom:8px"></div><div id="bb" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:380px;margin:0 auto"></div>';
+      var draw = function draw() {
+        var sum = sel.reduce(function (a, i) {
+          return a + nums[i];
+        }, 0);
+        $('bs').textContent = T('bsum', sum);
+        $('bb').innerHTML = nums.map(function (v, i) {
+          return '<button data-i="' + i + '" style="width:70px;height:70px;border-radius:50%;border:3px solid #fff;font-size:26px;font-weight:800;color:#fff;background:' + (sel.includes(i) ? '#ff9f1c' : 'radial-gradient(circle at 30% 30%,#caf0f8,#48cae4 60%,#0096c7)') + ';box-shadow:0 4px 0 rgba(0,0,0,.2);margin-top:' + i * 37 % 3 * 6 + 'px">' + v + '</button>';
+        }).join('');
+        c.hud(T('bsum', sum) + ' / ' + tg);
+        return sum;
+      };
+      draw();
+      c.on($('bb'), 'click', function (e) {
+        var b = e.target.closest('[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        sel = sel.includes(i) ? sel.filter(function (x) {
+          return x !== i;
+        }) : sel.concat([i]);
+        sfx.tap();
+        if (draw() === tg) c.done(true);
+      });
+      c.hint = function () {
+        var best = null;
+        var _loop7 = function _loop7(_m2) {
+            var s2 = 0;
+            for (var i = 0; i < cnt; i++) if (_m2 >> i & 1) s2 += nums[i];
+            if (s2 !== tg) return 0; // continue
+            if (sel.every(function (i) {
+              return _m2 >> i & 1;
+            })) {
+              best = [_m2, 1];
+              return 1; // break
+            }
+            if (!best) best = [_m2, 0];
+          },
+          _ret3;
+        for (var _m2 = 1; _m2 < 1 << cnt; _m2++) {
+          _ret3 = _loop7(_m2);
+          if (_ret3 === 0) continue;
+          if (_ret3 === 1) break;
+        }
+        if (!best) return false;
+        var m = best[0];
+        var bad = sel.find(function (i) {
+          return !(m >> i & 1);
+        });
+        var tgt = bad !== undefined ? bad : _toConsumableArray(Array(cnt).keys()).find(function (i) {
+          return m >> i & 1 && !sel.includes(i);
+        });
+        flash($('bb').children[tgt]);
+      };
+    },
+    pearl: function pearl(st, lv, c) {
+      var k = lv <= 2 ? 3 : 4,
+        tt = lv === 5 ? 2 : 1,
+        kinds = lv <= 1 ? ['is', 'not'] : lv <= 3 ? ['is', 'not', 'next'] : ['is', 'not', 'next', 'end'];
+      quiz(st, c, 3, function () {
+        var signs, ans;
+        var _loop8 = function _loop8() {
+          signs = _toConsumableArray(Array(k).keys()).map(function (i) {
+            var kd = pick(kinds);
+            var x = rnd(k);
+            return {
+              kd: kd,
+              x: x
+            };
+          });
+          var truth = function truth(sg, p) {
+            return sg.kd === 'is' ? p === sg.x : sg.kd === 'not' ? p !== sg.x : sg.kd === 'next' ? Math.abs(p - sg.x) === 1 : p === 0 || p === k - 1;
+          };
+          var cand = _toConsumableArray(Array(k).keys()).filter(function (p) {
+            return signs.filter(function (sg) {
+              return truth(sg, p);
+            }).length === tt;
+          });
+          if (cand.length === 1) {
+            ans = cand[0];
+            return 1; // break
+          }
+        };
+        for (var tries = 0; tries < 500; tries++) {
+          if (_loop8()) break;
+        }
+        var nm = function nm(x, i) {
+          return x === i ? T('me') : '🐚' + (x + 1);
+        };
+        var txt = function txt(sg, i) {
+          return sg.kd === 'end' ? T('pEnd') : T(sg.kd === 'is' ? 'pIs' : sg.kd === 'not' ? 'pNot' : 'pNext', nm(sg.x, i));
+        };
+        var q = '<div class="t" style="color:#c1121f;font-weight:800">⚠️ ' + T(tt === 1 ? 'p1' : 'p2') + '</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px">' + signs.map(function (sg, i) {
+          return '<div style="background:#e0fbfc;border-radius:12px;padding:6px;font-size:15px"><div style="font-size:26px">🐚<b>' + (i + 1) + '</b></div>' + txt(sg, i) + '</div>';
+        }).join('') + '</div><div class="t" style="margin-top:6px">' + T('pq') + '</div>';
+        return {
+          q: q,
+          o: _toConsumableArray(Array(k).keys()).map(function (i) {
+            return '🐚' + (i + 1);
+          }),
+          a: ans
+        };
+      });
     }
   });
   /* ---------- shop ---------- */
