@@ -882,10 +882,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   var _drawShop = function drawShop(msg) {
     var row = function row(list, kind) {
-      return '<div class="shopg">' + list.map(function (_ref13) {
-        var _ref14 = _slicedToArray(_ref13, 2),
-          e = _ref14[0],
-          p = _ref14[1];
+      return '<div class="shopg">' + list.map(function (_ref15) {
+        var _ref16 = _slicedToArray(_ref15, 2),
+          e = _ref16[0],
+          p = _ref16[1];
         var own = S.own.includes(e),
           on = kind === 'a' ? S.av === e : S.hat === e;
         return '<button class="it' + (on ? ' wear' : '') + '" data-k="' + kind + '" data-e="' + e + '" data-p="' + p + '"><b>' + (e || '🚫') + '</b><small>' + (on ? T('wearing') : own ? T('wear') : T('buy', p)) + '</small></button>';
@@ -1020,10 +1020,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
   };
   var drawLang = function drawLang() {
-    $('langm').innerHTML = LN.map(function (_ref15) {
-      var _ref16 = _slicedToArray(_ref15, 2),
-        k = _ref16[0],
-        n = _ref16[1];
+    $('langm').innerHTML = LN.map(function (_ref17) {
+      var _ref18 = _slicedToArray(_ref17, 2),
+        k = _ref18[0],
+        n = _ref18[1];
       return '<button data-l="' + k + '" class="' + (S.lang === k ? 'cur' : '') + '">' + n + '</button>';
     }).join('');
   };
@@ -1038,7 +1038,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   /* ---------- words ---------- */
   var L = {
     en: {
-      sub: '21 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
+      sub: '24 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
       shop: 'Shop',
       stars: '⭐ {0}',
       need: '🔒 Need {0} ⭐',
@@ -1080,6 +1080,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Give each friend the pizza they want',
       wrong: 'Not right yet. Read the clues again!',
       z0: 'Puzzle Beach',
+      n_ghost: "Which Ghost?",
+      n_mirror: "Mirror Hall",
+      n_order: "Ghost Lineup",
+      h_ghost: "Read the clues and find the right ghost.",
+      h_mirror: "Turn the mirrors so the light reaches the door.",
+      h_order: "Use the clues to work out who stands where.",
+      gq: "Which ghost is it?",
+      gHas: "It has {0}",
+      gNot: "It does NOT have {0}",
+      taps: "Taps {0}",
+      oLeft: "{0} is somewhere left of {1}",
+      oNext: "{0} is next to {1}",
+      oPos: "{0} is in spot {1}",
+      oNot: "{0} is NOT in spot {1}",
+      oEnd: "{0} is at one end",
+      oq: "Who is in spot {0}?",
       n_sonar: "Treasure Sonar",
       n_bubble: "Bubble Sums",
       n_pearl: "Truthful Shells",
@@ -1172,7 +1188,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z3: 'Genius Space',
       z4: 'Whirlwind Island',
       z5: 'Under the Sea',
-      z6: 'Brain Boss',
+      z6: "Haunted Castle",
+      z7: 'Brain Boss',
       n_pattern: "What's Next?",
       n_odd: 'Odd One Out',
       n_lights: 'Lights Out',
@@ -1202,7 +1219,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: 'Tap a colour to grow your corner. Fill the whole board before you run out of moves.'
     },
     zh: {
-      sub: '21个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
+      sub: '24个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
       shop: '商店',
       stars: '⭐ {0}',
       need: '🔒 需要 {0} ⭐',
@@ -1244,6 +1261,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: '给每个朋友他想要的披萨',
       wrong: '还不对，再看看提示！',
       z0: '益智海滩',
+      n_ghost: "哪个幽灵？",
+      n_mirror: "镜子大厅",
+      n_order: "幽灵排队",
+      h_ghost: "看线索，找出正确的幽灵。",
+      h_mirror: "转动镜子，让光照到门上。",
+      h_order: "用线索想出谁站在哪里。",
+      gq: "是哪个幽灵？",
+      gHas: "它有{0}",
+      gNot: "它没有{0}",
+      taps: "点了{0}次",
+      oLeft: "{0}在{1}左边（不一定挨着）",
+      oNext: "{0}挨着{1}",
+      oPos: "{0}在第{1}个位置",
+      oNot: "{0}不在第{1}个位置",
+      oEnd: "{0}在最边上",
+      oq: "谁在第{0}个位置？",
       n_sonar: "寻宝声纳",
       n_bubble: "泡泡加法",
       n_pearl: "说真话的贝壳",
@@ -1336,7 +1369,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z3: '天才太空',
       z4: '旋风岛',
       z5: '海底世界',
-      z6: '大脑大王',
+      z6: "鬼屋城堡",
+      z7: '大脑大王',
       n_pattern: '下一个是什么？',
       n_odd: '找不同类',
       n_lights: '关灯',
@@ -1366,7 +1400,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: '点一个颜色，让你的角落变大。在步数用完前填满整个板。'
     },
     fr: {
-      sub: "21 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
+      sub: "24 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
       shop: 'Boutique',
       stars: '⭐ {0}',
       need: '🔒 Il faut {0} ⭐',
@@ -1408,6 +1442,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Donne à chaque ami la pizza qu’il veut',
       wrong: 'Pas encore. Relis les indices !',
       z0: 'Plage des énigmes',
+      n_ghost: "Quel fantôme ?",
+      n_mirror: "La salle des miroirs",
+      n_order: "Les fantômes en rang",
+      h_ghost: "Lis les indices et trouve le bon fantôme.",
+      h_mirror: "Tourne les miroirs pour que la lumière arrive à la porte.",
+      h_order: "Sers-toi des indices pour savoir qui est où.",
+      gq: "Quel fantôme est-ce ?",
+      gHas: "Il a {0}",
+      gNot: "Il n’a PAS {0}",
+      taps: "Touches {0}",
+      oLeft: "{0} est quelque part à gauche de {1}",
+      oNext: "{0} est à côté de {1}",
+      oPos: "{0} est à la place {1}",
+      oNot: "{0} n’est PAS à la place {1}",
+      oEnd: "{0} est à un bout",
+      oq: "Qui est à la place {0} ?",
       n_sonar: "Sonar au trésor",
       n_bubble: "Bulles à additionner",
       n_pearl: "Les coquillages qui disent vrai",
@@ -1500,7 +1550,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z3: 'Espace des génies',
       z4: 'L’Île Tourbillon',
       z5: 'Sous la mer',
-      z6: 'Le Boss du cerveau',
+      z6: "Le Château hanté",
+      z7: 'Le Boss du cerveau',
       n_pattern: 'Et après ?',
       n_odd: "L'intrus",
       n_lights: 'Éteins tout',
@@ -1625,6 +1676,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
   };
   Object.assign(EX, EXW, {
+    "ghost": {
+      "en": ["👻 Lots of ghosts! Each one has a colour, and maybe a hat or a thing to hold.", "📜 Read every clue. A ghost that breaks a clue is not the one.", "👆 Tap the only ghost that fits ALL the clues!"],
+      "zh": ["👻 好多幽灵！每个都有颜色，可能还戴着帽子或拿着东西。", "📜 读每一条线索。不符合线索的幽灵就不是它。", "👆 点那个符合所有线索的幽灵！"],
+      "fr": ["👻 Plein de fantômes ! Chacun a une couleur, et peut-être un chapeau ou un objet.", "📜 Lis chaque indice. Un fantôme qui ne va pas avec un indice n’est pas le bon.", "👆 Touche le seul fantôme qui va avec TOUS les indices !"]
+    },
+    "mirror": {
+      "en": ["🔦 The torch shines light to the right, into the hall.", "🪞 Tap a mirror to turn it. Light bounces off mirrors like a ball.", "🚪 Make the light reach the door to escape!"],
+      "zh": ["🔦 手电筒的光往右照进大厅。", "🪞 点镜子就会转动它。光碰到镜子会像球一样弹开。", "🚪 让光照到门上就能逃出去！"],
+      "fr": ["🔦 La lampe éclaire vers la droite, dans la salle.", "🪞 Touche un miroir pour le tourner. La lumière rebondit comme une balle.", "🚪 Fais arriver la lumière à la porte pour t’échapper !"]
+    },
+    "order": {
+      "en": ["🎃 Spooky friends stand in a row of spots: 1, 2, 3… from the left.", "📜 Read the clues. “Left of” means somewhere to the left, not always right next to it.", "🤔 Work out the whole row, then answer who is in the spot asked."],
+      "zh": ["🎃 几个吓人的朋友从左到右站成一排：1、2、3……", "📜 读线索。“左边”是说在左边某个地方，不一定挨着。", "🤔 先想出整排是怎么站的，再回答问的那个位置是谁。"],
+      "fr": ["🎃 Des amis effrayants sont en rang, places 1, 2, 3… depuis la gauche.", "📜 Lis les indices. « À gauche de » veut dire quelque part à gauche, pas forcément juste à côté.", "🤔 Trouve tout le rang, puis dis qui est à la place demandée."]
+    }
+  }, {
     "sonar": {
       "en": ["🌊 A 💎 is hidden somewhere under the sea.", "📡 Tap a square to ping. The number says how many steps away the 💎 is (up, down, left, right).", "🤔 Use the numbers to work out where it is, and tap it before your pings run out!"],
       "zh": ["🌊 海底某个地方藏着一颗💎。", "📡 点一个格子发出声纳。数字告诉你离💎有几步（上下左右走）。", "🤔 用这些数字想出它在哪里，在声纳用完之前点到它！"],
@@ -1750,8 +1817,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     ic: '🐙',
     g: ['sonar', 'bubble', 'pearl']
   }, {
-    c: '#7a5200',
+    c: '#3c2a4d',
     need: 76,
+    ic: '🏰',
+    g: ['ghost', 'mirror', 'order']
+  }, {
+    c: '#7a5200',
+    need: 84,
     ic: '👑',
     g: ['boss']
   }];
@@ -1775,11 +1847,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     sonar: '🐳',
     bubble: '🐡',
     pearl: '🐚',
+    ghost: '👻',
+    mirror: '🔦',
+    order: '🎃',
     ttt: '⭕',
     nim: '🐚',
     boss: '🏆'
   };
-  var ALL = ZONES.slice(0, 6).flatMap(function (z) {
+  var ALL = ZONES.slice(0, 7).flatMap(function (z) {
     return z.g;
   });
   var starsOf = function starsOf(id) {
@@ -3821,6 +3896,298 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           }),
           a: ans
         };
+      });
+    }
+  });
+  Object.assign(GAMES, {
+    ghost: function ghost(st, lv, c) {
+      var N = [4, 6, 6, 8, 9][lv - 1],
+        cols = ['#e5d4ff', '#b8f2c9', '#ffd6e0', '#fff3b0'],
+        hats = ['🎩', '👑', '🎀'],
+        its = ['🕯️', '🔑', '🦴'],
+        minC = lv >= 4 ? 3 : 2;
+      var sw = function sw(x) {
+        return '<span style="display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:middle;border:2px solid #555;background:' + x + '"></span>';
+      };
+      quiz(st, c, 3, function () {
+        var _loop9 = function _loop9() {
+            var g = _toConsumableArray(Array(N)).map(function () {
+              return {
+                c: pick(cols),
+                h: Math.random() < .65 ? pick(hats) : '',
+                i: Math.random() < .65 ? pick(its) : ''
+              };
+            });
+            var key = function key(x) {
+              return x.c + x.h + x.i;
+            };
+            if (new Set(g.map(key)).size < N) return 0; // continue
+            var t = rnd(N),
+              me = g[t];
+            var cand = g.map(function (_, i) {
+                return i;
+              }),
+              clues = [];
+            var facts = [];
+            ['c', 'h', 'i'].forEach(function (f) {
+              var vals = f === 'c' ? cols : f === 'h' ? hats : its;
+              vals.forEach(function (v) {
+                return facts.push({
+                  f: f,
+                  v: v,
+                  pos: me[f] === v
+                });
+              });
+            });
+            var _loop0 = function _loop0() {
+                var fc = pick(facts);
+                if (clues.indexOf(fc) >= 0) return 0; // continue
+                var nc = cand.filter(function (i) {
+                  return g[i][fc.f] === fc.v === fc.pos;
+                });
+                if (nc.length === cand.length && cand.length > 1) return 0; // continue
+                if (lv >= 3 && fc.pos && Math.random() < .4) return 0; // continue
+                clues.push(fc);
+                cand = nc;
+              },
+              _ret5;
+            for (var tries = 0; tries < 60 && (cand.length > 1 || clues.length < minC); tries++) {
+              _ret5 = _loop0();
+              if (_ret5 === 0) continue;
+            }
+            if (cand.length !== 1) return 0; // continue
+            var show = function show(v) {
+              return v.charAt(0) === '#' ? sw(v) : v;
+            };
+            var q = '<div class="t">' + T('gq') + '</div><div style="text-align:left;background:#f3e8ff;border-radius:12px;padding:8px 12px;font-size:17px;line-height:1.7">' + clues.map(function (fc) {
+              return '📜 ' + T(fc.pos ? 'gHas' : 'gNot', show(fc.v));
+            }).join('<br>') + '</div>';
+            var o = g.map(function (x) {
+              return '<span style="display:inline-block;background:' + x.c + ';border-radius:12px;padding:2px 10px;font-size:30px;line-height:1.05"><span style="font-size:18px">' + (x.h || '&nbsp;') + '</span><br>👻' + (x.i ? '<span style="font-size:20px">' + x.i + '</span>' : '') + '</span>';
+            });
+            return {
+              v: {
+                q: q,
+                o: o,
+                a: t
+              }
+            };
+          },
+          _ret4;
+        for (;;) {
+          _ret4 = _loop9();
+          if (_ret4 === 0) continue;
+          if (_ret4) return _ret4.v;
+        }
+      });
+    },
+    mirror: function mirror(st, lv, c) {
+      var n = [5, 5, 6, 6, 7][lv - 1],
+        turns = [2, 3, 3, 4, 5][lv - 1],
+        dec = [1, 2, 3, 4, 6][lv - 1];
+      var M, r0, door, pathM;
+      var _loop1 = function _loop1() {
+          M = new Array(n * n).fill(null);
+          r0 = rnd(n);
+          var r = r0,
+            cc = -1,
+            d = [0, 1];
+          var vis = {};
+          pathM = [];
+          var ok = true;
+          for (var t = 0; t <= turns && ok; t++) {
+            var k = 1 + rnd(3);
+            for (var s = 0; s < k; s++) {
+              r += d[0];
+              cc += d[1];
+              if (r < 0 || cc < 0 || r >= n || cc >= n || vis[r * n + cc]) {
+                ok = false;
+                break;
+              }
+              vis[r * n + cc] = 1;
+            }
+            if (!ok) break;
+            if (t < turns) {
+              var opts = d[0] === 0 ? [[1, 0], [-1, 0]] : [[0, 1], [0, -1]];
+              var d2 = pick(opts);
+              var ty = d2[0] === -d[1] && d2[1] === -d[0] ? '/' : '\\';
+              M[r * n + cc] = ty;
+              pathM.push([r * n + cc, ty]);
+              d = d2;
+            } else door = r * n + cc;
+          }
+          if (!ok) {
+            if (tries > 300) {
+              M = new Array(n * n).fill(null);
+              r0 = 0;
+              door = n - 1;
+              pathM = [];
+              return 0; // break
+            }
+            return 1; // continue
+          }
+          var free = _toConsumableArray(Array(n * n).keys()).filter(function (i) {
+            return !vis[i];
+          });
+          for (var j = 0; j < dec && free.length; j++) {
+            var i = free.splice(rnd(free.length), 1)[0];
+            M[i] = pick(['/', '\\']);
+          }
+          return 0; // break
+        },
+        _ret6;
+      for (var tries = 0;; tries++) {
+        _ret6 = _loop1();
+        if (_ret6 === 0) break;
+        if (_ret6 === 1) continue;
+      }
+      var trace = function trace() {
+        var lit = {};
+        var r = r0,
+          cc = -1,
+          d = [0, 1];
+        for (var s = 0; s < 4 * n * n; s++) {
+          r += d[0];
+          cc += d[1];
+          if (r < 0 || cc < 0 || r >= n || cc >= n) return {
+            lit: lit,
+            win: false
+          };
+          var i = r * n + cc;
+          lit[i] = 1;
+          if (i === door) return {
+            lit: lit,
+            win: true
+          };
+          if (M[i] === '/') d = [-d[1], -d[0]];else if (M[i] === '\\') d = [d[1], d[0]];
+        }
+        return {
+          lit: lit,
+          win: false
+        };
+      };
+      M = M.map(function (x) {
+        return x && pick(['/', '\\']);
+      });
+      if (trace().win && pathM.length) M[pathM[0][0]] = pathM[0][1] === '/' ? '\\' : '/';
+      var taps = 0;
+      st.innerHTML = '<div class="grid" id="mg" style="grid-template-columns:repeat(' + (n + 1) + ',minmax(0,1fr));gap:3px;background:#2b2d42;padding:4px;border-radius:14px"></div>';
+      var draw = function draw() {
+        var tr = trace(),
+          hh = Math.floor((Math.min(st.clientWidth || 360, 420) - 8 - 3 * n) / (n + 1));
+        var h = '';
+        for (var r = 0; r < n; r++) {
+          h += '<div class="cell" style="height:' + hh + 'px;background:transparent;font-size:' + Math.round(hh * .6) + 'px">' + (r === r0 ? '🔦' : '') + '</div>';
+          for (var cc = 0; cc < n; cc++) {
+            var i = r * n + cc;
+            h += '<div class="cell" data-i="' + i + '" style="position:relative;height:' + hh + 'px;background:' + (tr.lit[i] ? '#ffe066' : '#4a4e69') + ';font-size:' + Math.round(hh * .6) + 'px;cursor:' + (M[i] ? 'pointer' : 'default') + '">' + (i === door ? '🚪' : '') + (M[i] ? '<div style="position:absolute;left:10%;top:44%;width:80%;height:12%;border-radius:4px;background:#a8dadc;box-shadow:0 0 0 2px #fff;transform:rotate(' + (M[i] === '/' ? -45 : 45) + 'deg)"></div>' : '') + '</div>';
+          }
+        }
+        $('mg').innerHTML = h;
+        c.hud('🪞 ' + T('taps', taps));
+        return tr.win;
+      };
+      draw();
+      c.on($('mg'), 'click', function (e) {
+        var b = e.target.closest('[data-i]');
+        if (!b) return;
+        var i = +b.dataset.i;
+        if (!M[i]) return;
+        M[i] = M[i] === '/' ? '\\' : '/';
+        taps++;
+        sfx.tap();
+        if (draw()) c.done(true);
+      });
+      c.hint = function () {
+        var w = pathM.find(function (_ref13) {
+          var _ref14 = _slicedToArray(_ref13, 2),
+            i = _ref14[0],
+            ty = _ref14[1];
+          return M[i] !== ty;
+        });
+        if (!w) return false;
+        flash($('mg').querySelector('[data-i="' + w[0] + '"]'));
+      };
+    },
+    order: function order(st, lv, c) {
+      var n = lv <= 1 ? 3 : lv <= 3 ? 4 : 5,
+        P = ['👻', '🎃', '🦇', '🕷️', '💀'].slice(0, n);
+      var _perms = function perms(a) {
+        return a.length < 2 ? [a] : a.flatMap(function (x, i) {
+          return _perms(a.slice(0, i).concat(a.slice(i + 1))).map(function (r) {
+            return [x].concat(r);
+          });
+        });
+      };
+      var all = _perms(_toConsumableArray(Array(n).keys()));
+      quiz(st, c, 3, function () {
+        var _loop10 = function _loop10() {
+            var sol = pick(all);
+            var pos = function pos(p) {
+              return p.indexOf.bind(p);
+            };
+            var mk = function mk() {
+              var a = rnd(n);
+              var b = rnd(n);
+              while (b === a) b = rnd(n);
+              var ty = pick(lv <= 2 ? ['left', 'next', 'pos', 'not', 'left'] : ['left', 'next', 'not', 'end', 'left', 'next', 'pos']);
+              return {
+                ty: ty,
+                a: a,
+                b: b,
+                i: rnd(n)
+              };
+            };
+            var holds = function holds(cl, p) {
+              var pa = p.indexOf(cl.a),
+                pb = p.indexOf(cl.b);
+              return cl.ty === 'left' ? pa < pb : cl.ty === 'next' ? Math.abs(pa - pb) === 1 : cl.ty === 'pos' ? pa === cl.i : cl.ty === 'not' ? pa !== cl.i : pa === 0 || pa === n - 1;
+            };
+            var cand = all,
+              clues = [];
+            var _loop11 = function _loop11() {
+                var cl = mk();
+                if (cl.ty === 'pos') cl.i = sol.indexOf(cl.a);
+                if (!holds(cl, sol)) return 0; // continue
+                if (cl.ty === 'pos' && clues.some(function (x) {
+                  return x.ty === 'pos';
+                })) return 0; // continue
+                var nc = cand.filter(function (p) {
+                  return holds(cl, p);
+                });
+                if (nc.length === cand.length) return 0; // continue
+                clues.push(cl);
+                cand = nc;
+              },
+              _ret8;
+            for (var t = 0; t < 80 && cand.length > 1; t++) {
+              _ret8 = _loop11();
+              if (_ret8 === 0) continue;
+            }
+            if (cand.length !== 1 || clues.length > 7) return 0; // continue
+            var spot = rnd(n);
+            var tx = function tx(cl) {
+              return cl.ty === 'left' ? T('oLeft', P[cl.a], P[cl.b]) : cl.ty === 'next' ? T('oNext', P[cl.a], P[cl.b]) : cl.ty === 'pos' ? T('oPos', P[cl.a], cl.i + 1) : cl.ty === 'not' ? T('oNot', P[cl.a], cl.i + 1) : T('oEnd', P[cl.a]);
+            };
+            var q = '<div style="display:flex;justify-content:center;gap:6px;margin:4px 0">' + _toConsumableArray(Array(n).keys()).map(function (i) {
+              return '<div style="width:44px;height:44px;border-radius:10px;background:' + (i === spot ? '#ffb703' : '#e9d8fd') + ';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">' + (i === spot ? '❓' : i + 1) + '</div>';
+            }).join('') + '</div><div style="text-align:left;background:#f3e8ff;border-radius:12px;padding:8px 12px;font-size:17px;line-height:1.7">' + clues.map(function (cl) {
+              return '📜 ' + tx(cl);
+            }).join('<br>') + '</div><div class="t" style="margin-top:6px">' + T('oq', spot + 1) + '</div>';
+            return {
+              v: {
+                q: q,
+                o: P.slice(),
+                a: sol[spot]
+              }
+            };
+          },
+          _ret7;
+        for (;;) {
+          _ret7 = _loop10();
+          if (_ret7 === 0) continue;
+          if (_ret7) return _ret7.v;
+        }
       });
     }
   });

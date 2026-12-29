@@ -49,7 +49,7 @@ const G=[
  ['cha-hua-le','💐','#ffdbe6','插花乐','Flower Vase','给花瓶插花，把花摆好看，看看能得几分。30关，越来越难。'],
  ['waipo-kitchen','🍲','#ffd9b8','外婆的厨房',"Grandma's Kitchen",'想到什么食材就写什么，蒸炒煮烤，看看能做出什么菜。56张订单，越来越难。'],
  ['tree-math-forest','🌳','#d4f2c4','树的数学森林',"Tree's Math Forest",'数字树、因数树、种森林、找规律。五片领地，打怪过关。'],
- ['brain-island','🧠','#bfe9ff','烧脑岛','Brain Island!','21个逻辑小游戏，每个5关。解开谜题赢星星，打开整座岛。']
+ ['brain-island','🧠','#bfe9ff','烧脑岛','Brain Island!','24个逻辑小游戏，每个5关。解开谜题赢星星，打开整座岛。']
 ];
 const t=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 document.getElementById('list').innerHTML=G.map(([p,e,c,z,n,d])=>`<a class="g" href="${p}/"><span class="i" style="--c:${c}">${e}</span><b>${t(z)}</b><em>${t(n)}</em><span class="d">${t(d)}</span></a>`).join('');
