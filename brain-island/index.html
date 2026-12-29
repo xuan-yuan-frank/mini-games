@@ -121,6 +121,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .col{display:flex;flex-direction:column-reverse;align-items:center;width:90px}.bx{width:84px;background:#c8833b;border:3px solid #6b4211;border-radius:6px;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .shelf{width:70px;background:repeating-linear-gradient(#9aa5b8 0 8px,#8a94a6 8px 16px);border-radius:8px 8px 0 0;position:relative}.shelf b{position:absolute;top:-40px;left:0;right:0;text-align:center;font-size:36px}
 .boxes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.boxes .bx{width:64px;cursor:pointer}.boxes .bx.used{opacity:.25}
+.spin{display:inline-block;animation:spin 2.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .info{color:#fff;font-weight:700;text-align:center}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 /* shop */
@@ -305,7 +306,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var t = total();
     $('zones').innerHTML = ZONES.map(function (z, i) {
       var lk = false;
-      return '<section class="zone' + (lk ? ' lockz' : '') + '" style="background:' + z.c + '"><h2>' + z.ic + ' ' + T('z' + i) + (lk ? '<small>' + T('need', z.need) + '</small>' : '') + '</h2><div class="games">' + z.g.map(function (id) {
+      return '<section class="zone' + (lk ? ' lockz' : '') + '" style="background:' + z.c + '"><h2>' + (z.ic === '🌪️' ? '<span class="spin">🌪️</span>' : z.ic) + ' ' + T('z' + i) + (lk ? '<small>' + T('need', z.need) + '</small>' : '') + '</h2><div class="games">' + z.g.map(function (id) {
         var s = id === 'boss' ? '🏆'.repeat(Math.min(S.trophy, 5)) || '—' : '★'.repeat(starsOf(id)) + '<span class="e">' + '★'.repeat(5 - starsOf(id)) + '</span>';
         return '<button class="g' + (lk ? ' lock' : '') + '" data-g="' + id + '"><b>' + ICON[id] + '</b><span>' + T('n_' + id) + '</span><span class="st">' + s + '</span></button>';
       }).join('') + '</div></section>';
@@ -1037,7 +1038,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   /* ---------- words ---------- */
   var L = {
     en: {
-      sub: '15 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
+      sub: '18 brain games, 5 levels each. Solve puzzles, earn ⭐ and open the whole island!',
       shop: 'Shop',
       stars: '⭐ {0}',
       need: '🔒 Need {0} ⭐',
@@ -1079,6 +1080,16 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Give each friend the pizza they want',
       wrong: 'Not right yet. Read the clues again!',
       z0: 'Puzzle Beach',
+      n_wind: "Leaf Slide",
+      n_drift: "Balloon Drift",
+      n_twist: "Tornado Sort",
+      h_wind: "Blow the leaf to its home. It slides until it hits a rock or the edge.",
+      h_drift: "Pick which balloon floats up to the star. Each row of wind pushes it sideways.",
+      h_twist: "The tornado mixed up the numbers. Spin the ring and swap the top two until they go 1, 2, 3… from the top.",
+      driftq: "Which balloon reaches the ⭐?",
+      spinL: "⟲ Spin",
+      spinR: "Spin ⟳",
+      swap2: "🔁 Swap top 2",
       canSave: "✅ Saving works here. Your stars will stay!",
       noSave: "❌ This browser can't save! Open it in the Safari app, not a Private tab and not inside another app.",
       launchq: "Throw the blob up to the ⭐! It is {0} high.",
@@ -1142,7 +1153,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z1: 'Thinking Forest',
       z2: 'Clever Mountain',
       z3: 'Genius Space',
-      z4: 'Brain Boss',
+      z4: 'Whirlwind Island',
+      z5: 'Brain Boss',
       n_pattern: "What's Next?",
       n_odd: 'Odd One Out',
       n_lights: 'Lights Out',
@@ -1172,7 +1184,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: 'Tap a colour to grow your corner. Fill the whole board before you run out of moves.'
     },
     zh: {
-      sub: '15个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
+      sub: '18个烧脑小游戏，每个5关。解开谜题，赢取⭐，打开整座岛！',
       shop: '商店',
       stars: '⭐ {0}',
       need: '🔒 需要 {0} ⭐',
@@ -1214,6 +1226,16 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: '给每个朋友他想要的披萨',
       wrong: '还不对，再看看提示！',
       z0: '益智海滩',
+      n_wind: "吹树叶",
+      n_drift: "气球飘飘",
+      n_twist: "旋风排序",
+      h_wind: "把树叶吹回家。它会一直滑，直到撞到石头或边上。",
+      h_drift: "选哪个气球能飘到星星。每一排的风都会把它往旁边吹。",
+      h_twist: "旋风把数字弄乱了。转动圆圈、交换最上面两个，直到从上面开始是1、2、3……",
+      driftq: "哪个气球能飘到⭐？",
+      spinL: "⟲ 转",
+      spinR: "转 ⟳",
+      swap2: "🔁 换上面两个",
       canSave: "✅ 这里可以保存，星星会一直在！",
       noSave: "❌ 这个浏览器不能保存！请用 Safari 打开，不要用无痕模式，也不要在别的应用里打开。",
       launchq: "把小团子弹到⭐那里！高度是 {0}。",
@@ -1277,7 +1299,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z1: '思考森林',
       z2: '聪明山',
       z3: '天才太空',
-      z4: '大脑大王',
+      z4: '旋风岛',
+      z5: '大脑大王',
       n_pattern: '下一个是什么？',
       n_odd: '找不同类',
       n_lights: '关灯',
@@ -1307,7 +1330,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_flood: '点一个颜色，让你的角落变大。在步数用完前填满整个板。'
     },
     fr: {
-      sub: "15 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
+      sub: "18 jeux de logique, 5 niveaux chacun. Résous les énigmes, gagne des ⭐ et ouvre toute l'île !",
       shop: 'Boutique',
       stars: '⭐ {0}',
       need: '🔒 Il faut {0} ⭐',
@@ -1349,6 +1372,16 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       baoq: 'Donne à chaque ami la pizza qu’il veut',
       wrong: 'Pas encore. Relis les indices !',
       z0: 'Plage des énigmes',
+      n_wind: "La feuille qui glisse",
+      n_drift: "Ballons au vent",
+      n_twist: "Tri tornade",
+      h_wind: "Souffle la feuille jusqu’à sa maison. Elle glisse jusqu’à un rocher ou au bord.",
+      h_drift: "Choisis le ballon qui monte jusqu’à l’étoile. Chaque rangée de vent le pousse sur le côté.",
+      h_twist: "La tornade a mélangé les nombres. Fais tourner l’anneau et échange les deux du haut jusqu’à avoir 1, 2, 3… depuis le haut.",
+      driftq: "Quel ballon atteint ⭐ ?",
+      spinL: "⟲ Tourne",
+      spinR: "Tourne ⟳",
+      swap2: "🔁 Échange les 2 du haut",
       canSave: "✅ La sauvegarde marche ici. Tes étoiles resteront !",
       noSave: "❌ Ce navigateur ne peut pas sauvegarder ! Ouvre-le dans Safari, pas en navigation privée ni dans une autre appli.",
       launchq: "Envoie la boule jusqu’à ⭐ ! Elle est à {0} de haut.",
@@ -1412,7 +1445,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       z1: 'Forêt de la réflexion',
       z2: 'Montagne maligne',
       z3: 'Espace des génies',
-      z4: 'Le Boss du cerveau',
+      z4: 'L’Île Tourbillon',
+      z5: 'Le Boss du cerveau',
       n_pattern: 'Et après ?',
       n_odd: "L'intrus",
       n_lights: 'Éteins tout',
@@ -1440,6 +1474,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       h_pipes: "Touche les tuyaux pour les tourner. Relie l'eau 💧 à la fleur 🌻.",
       h_code: 'Devine les couleurs secrètes. 🟢 = bonne couleur, bonne place. ⚪ = bonne couleur, mauvaise place.',
       h_flood: 'Touche une couleur pour agrandir ton coin. Remplis tout avant la fin des coups.'
+    }
+  };
+  var EXW = {
+    "wind": {
+      "en": ["🌬️ Tap an arrow (or swipe) to blow the wind that way.", "🍃 The leaf slides all the way until a 🪨 rock or the edge stops it.", "🏠 Make it STOP right on the house before your gusts run out!"],
+      "zh": ["🌬️ 点箭头（或滑动），风就往那边吹。", "🍃 树叶会一直滑，直到被 🪨 石头或边挡住。", "🏠 在风用完之前，让它正好停在小房子上！"],
+      "fr": ["🌬️ Touche une flèche (ou glisse) pour souffler le vent par là.", "🍃 La feuille glisse jusqu’à ce qu’un 🪨 rocher ou le bord l’arrête.", "🏠 Fais-la S’ARRÊTER sur la maison avant la fin des coups de vent !"]
+    },
+    "drift": {
+      "en": ["🎈 Balloons start at the bottom, one in each spot.", "➡️ Each row of wind pushes a balloon that many spots: ➡️➡️ = 2 to the right.", "🤔 Follow the wind row by row, then tap the balloon that ends under the ⭐."],
+      "zh": ["🎈 气球从最下面出发，每格一个。", "➡️ 每一排的风把气球往旁边吹几格：➡️➡️ = 往右2格。", "🤔 一排一排跟着风走，然后点那个最后到⭐下面的气球。"],
+      "fr": ["🎈 Les ballons partent d’en bas, un par case.", "➡️ Chaque rangée de vent pousse le ballon de autant de cases : ➡️➡️ = 2 vers la droite.", "🤔 Suis le vent rangée par rangée, puis touche le ballon qui finit sous ⭐."]
+    },
+    "twist": {
+      "en": ["🌪️ The numbers sit in a ring. The top spot is marked 🔽.", "⟲ ⟳ Spin turns the whole ring. 🔁 Swap trades the top two numbers.", "🎯 Get 1 at the top, then 2, 3, 4… going clockwise!"],
+      "zh": ["🌪️ 数字围成一个圈，最上面有 🔽。", "⟲ ⟳ 转动整个圈。🔁 交换最上面的两个数字。", "🎯 让1在最上面，然后顺时针是2、3、4……！"],
+      "fr": ["🌪️ Les nombres forment un anneau. La place du haut a un 🔽.", "⟲ ⟳ Tourne fait tourner tout l’anneau. 🔁 Échange inverse les deux du haut.", "🎯 Mets 1 en haut, puis 2, 3, 4… dans le sens des aiguilles !"]
     }
   };
   var EX = {
@@ -1519,6 +1570,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       "fr": ["🌊 Ta couleur commence en haut à gauche.", "👆 Touche une couleur : ta zone prend cette couleur et attrape les cases pareilles à côté.", "🎯 Mets tout le plateau d'une seule couleur avant la fin des coups !"]
     }
   };
+  Object.assign(EX, EXW);
   /* ---------- save ---------- */
   var KEY = 'brainIsland1';
   var S = {
@@ -1618,8 +1670,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     ic: '🚀',
     g: ['pipes', 'code', 'flood']
   }, {
-    c: '#7a5200',
+    c: '#3d5a80',
     need: 52,
+    ic: '🌪️',
+    g: ['wind', 'drift', 'twist']
+  }, {
+    c: '#7a5200',
+    need: 68,
     ic: '👑',
     g: ['boss']
   }];
@@ -1637,11 +1694,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     pipes: '🔧',
     code: '🔐',
     flood: '🌊',
+    wind: '🍃',
+    drift: '🎈',
+    twist: '🌪️',
     ttt: '⭕',
     nim: '🐚',
     boss: '🏆'
   };
-  var ALL = ZONES.slice(0, 4).flatMap(function (z) {
+  var ALL = ZONES.slice(0, 5).flatMap(function (z) {
     return z.g;
   });
   var starsOf = function starsOf(id) {
@@ -3235,6 +3295,282 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           k = _best2[0],
           t = _best2[1];
         flash($('np').children[k].children[piles[k] - t]);
+      };
+    }
+  });
+  Object.assign(GAMES, {
+    wind: function wind(st, lv, c) {
+      var n = [5, 6, 6, 7, 8][lv - 1],
+        minD = [2, 3, 4, 5, 6][lv - 1],
+        slack = [3, 2, 2, 1, 1][lv - 1];
+      var D = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+      var rock, start, goal, par;
+      var slide = function slide(p, d) {
+        var r = Math.floor(p / n),
+          cc = p % n;
+        for (;;) {
+          var R2 = r + D[d][0],
+            C2 = cc + D[d][1];
+          if (R2 < 0 || C2 < 0 || R2 >= n || C2 >= n || rock[R2 * n + C2]) break;
+          r = R2;
+          cc = C2;
+        }
+        return r * n + cc;
+      };
+      var bfs = function bfs(from) {
+        var dist = {},
+          first = {},
+          q = [from];
+        dist[from] = 0;
+        while (q.length) {
+          var _p = q.shift();
+          for (var d = 0; d < 4; d++) {
+            var nx = slide(_p, d);
+            if (dist[nx] === undefined) {
+              dist[nx] = dist[_p] + 1;
+              first[nx] = _p === from ? d : first[_p];
+              q.push(nx);
+            }
+          }
+        }
+        return {
+          dist: dist,
+          first: first
+        };
+      };
+      var _loop6 = function _loop6() {
+          rock = _toConsumableArray(Array(n * n)).map(function () {
+            return Math.random() < .2;
+          });
+          start = rnd(n * n);
+          if (rock[start]) return 0; // continue
+          var _bfs2 = bfs(start),
+            dist = _bfs2.dist;
+          var cand = Object.keys(dist).map(Number).filter(function (k) {
+            return dist[k] >= minD && dist[k] <= minD + 2;
+          });
+          if (!cand.length) return 0; // continue
+          goal = pick(cand);
+          par = dist[goal];
+          return 1; // break
+        },
+        _ret2;
+      for (var tries = 0; tries < 400; tries++) {
+        _ret2 = _loop6();
+        if (_ret2 === 0) continue;
+        if (_ret2 === 1) break;
+      }
+      if (goal === undefined) {
+        rock = new Array(n * n).fill(false);
+        start = 0;
+        goal = n * n - 1;
+        par = 2;
+      }
+      var lim = par + slack;
+      var p = start,
+        used = 0;
+      st.innerHTML = '<div class="grid" id="wg" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));gap:3px;background:#a8dadc;padding:4px;border-radius:14px"></div><div class="arrows"><span></span><button data-d="0">⬆️</button><span></span><button data-d="3">⬅️</button><button data-d="2">⬇️</button><button data-d="1">➡️</button></div><button class="bb gr" id="wr">' + T('restart') + '</button>';
+      var draw = function draw() {
+        var hh = Math.floor((Math.min(st.clientWidth || 360, 420) - 8 - 3 * (n - 1)) / n);
+        $('wg').innerHTML = rock.map(function (r, i) {
+          return '<div class="cell" style="height:' + hh + 'px;background:' + (r ? '#8d99ae' : '#f1faee') + ';font-size:' + Math.round(hh * .6) + 'px">' + (r ? '🪨' : i === p ? '🍃' : i === goal ? '🏠' : '') + '</div>';
+        }).join('');
+        c.hud('🌬️ ' + used + '/' + lim);
+      };
+      draw();
+      var go = function go(d) {
+        var nx = slide(p, d);
+        if (nx === p) {
+          sfx.bad();
+          return;
+        }
+        p = nx;
+        used++;
+        sfx.tap();
+        draw();
+        if (p === goal) c.done(true);else if (used >= lim) c.done(false);
+      };
+      c.on(st.querySelector('.arrows'), 'click', function (e) {
+        var b = e.target.closest('[data-d]');
+        if (b) go(+b.dataset.d);
+      });
+      c.on(window, 'keydown', function (e) {
+        var m = {
+          ArrowUp: 0,
+          ArrowRight: 1,
+          ArrowDown: 2,
+          ArrowLeft: 3
+        }[e.key];
+        if (m !== undefined) {
+          e.preventDefault();
+          go(m);
+        }
+      });
+      var sx, sy;
+      c.on($('wg'), 'pointerdown', function (e) {
+        sx = e.clientX;
+        sy = e.clientY;
+      });
+      c.on($('wg'), 'pointerup', function (e) {
+        var dx = e.clientX - sx,
+          dy = e.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+        go(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0);
+      });
+      $('wr').onclick = function () {
+        p = start;
+        used = 0;
+        draw();
+      };
+      c.hint = function () {
+        var _bfs = bfs(p),
+          first = _bfs.first,
+          dist = _bfs.dist;
+        if (dist[goal] === undefined) return false;
+        flash(st.querySelector('.arrows [data-d="' + first[goal] + '"]'));
+      };
+    },
+    drift: function drift(st, lv, c) {
+      var W = lv <= 2 ? 5 : 6,
+        R = [2, 3, 3, 4, 5][lv - 1],
+        wrap = lv >= 4,
+        mx = lv === 1 ? 1 : 2;
+      quiz(st, c, 3 + lv, function () {
+        var winds, target, starts;
+        for (;;) {
+          winds = _toConsumableArray(Array(R)).map(function () {
+            var w = 0;
+            while (!w) w = rnd(2 * mx + 1) - mx;
+            return w;
+          });
+          var end = function end(s) {
+            var x = s;
+            winds.forEach(function (w) {
+              x += w;
+              x = wrap ? (x % W + W) % W : Math.max(0, Math.min(W - 1, x));
+            });
+            return x;
+          };
+          var ends = _toConsumableArray(Array(W).keys()).map(end);
+          target = rnd(W);
+          starts = ends.map(function (e, i) {
+            return e === target ? i : -1;
+          }).filter(function (i) {
+            return i >= 0;
+          });
+          if (starts.length === 1) break;
+        }
+        var row = function row(cells) {
+          return '<div style="display:grid;grid-template-columns:repeat(' + W + ',minmax(0,1fr));gap:2px;margin:2px 0">' + cells.join('') + '</div>';
+        };
+        var cell = function cell(t) {
+          return '<div style="background:#e0f2fe;border-radius:8px;min-height:34px;display:flex;align-items:center;justify-content:center;font-size:20px">' + t + '</div>';
+        };
+        var html = row(_toConsumableArray(Array(W).keys()).map(function (i) {
+          return cell(i === target ? '⭐' : '');
+        }));
+        winds.slice().reverse().forEach(function (w) {
+          html += '<div style="background:#bde0fe;border-radius:8px;padding:4px;font-size:22px;letter-spacing:2px">' + (w > 0 ? '➡️'.repeat(w) : '⬅️'.repeat(-w)) + '</div>';
+        });
+        html += row(_toConsumableArray(Array(W).keys()).map(function (i) {
+          return cell('🎈<b style="font-size:14px">' + (i + 1) + '</b>');
+        }));
+        var o = _toConsumableArray(Array(W).keys()).map(function (i) {
+          return '🎈' + (i + 1);
+        });
+        return {
+          q: '<div class="t">' + T('driftq') + (wrap ? ' 🔄' : '') + '</div>' + html,
+          o: o,
+          a: starts[0]
+        };
+      });
+    },
+    twist: function twist(st, lv, c) {
+      var n = [4, 5, 5, 6, 7][lv - 1],
+        k = [4, 6, 10, 12, 16][lv - 1];
+      var a = _toConsumableArray(Array(n).keys()).map(function (i) {
+          return i + 1;
+        }),
+        mv = 0;
+      var ops = {
+        L: function L(x) {
+          return x.slice(1).concat([x[0]]);
+        },
+        R: function R(x) {
+          return [x[x.length - 1]].concat(x.slice(0, -1));
+        },
+        S: function S(x) {
+          return [x[1], x[0]].concat(x.slice(2));
+        }
+      };
+      var solved = function solved(x) {
+        return x.every(function (v, i) {
+          return v === i + 1;
+        });
+      };
+      var last = '';
+      for (var i = 0; i < k || solved(a); i++) {
+        var _o3 = void 0;
+        do {
+          _o3 = pick(['L', 'R', 'S']);
+        } while (_o3 === 'L' && last === 'R' || _o3 === 'R' && last === 'L' || _o3 === 'S' && last === 'S');
+        a = ops[_o3](a);
+        last = _o3;
+      }
+      var col = ['#ff5a36', '#ffb703', '#2a9d8f', '#4361ee', '#e85d9e', '#8d5524', '#43aa8b'];
+      st.innerHTML = '<div id="rg" style="position:relative;width:290px;height:290px;margin:0 auto;background:radial-gradient(circle,#e0f2fe 0 30%,#bde0fe 31% 100%);border-radius:50%"><div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:54px">🌪️</div></div><div class="btns" style="flex-wrap:nowrap;gap:6px"><button class="bb alt" style="padding:12px 10px" data-o="L">' + T('spinL') + '</button><button class="bb" style="padding:12px 10px" data-o="S">' + T('swap2') + '</button><button class="bb alt" style="padding:12px 10px" data-o="R">' + T('spinR') + '</button></div>';
+      var draw = function draw() {
+        var rg = $('rg');
+        rg.querySelectorAll('.tw').forEach(function (e) {
+          return e.remove();
+        });
+        a.forEach(function (v, i) {
+          var ang = i / n * 2 * Math.PI - Math.PI / 2,
+            d = document.createElement('div');
+          d.className = 'tw';
+          d.textContent = (i === 0 ? '🔽' : '') + v;
+          d.style.cssText = 'position:absolute;left:' + (50 + 38 * Math.cos(ang)) + '%;top:' + (50 + 38 * Math.sin(ang)) + '%;transform:translate(-50%,-50%);width:' + (n > 6 ? 48 : 56) + 'px;height:' + (n > 6 ? 48 : 56) + 'px;border-radius:50%;background:' + col[v - 1] + ';color:#fff;font-weight:800;font-size:' + (i === 0 ? 18 : 24) + 'px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.2)' + (i < 2 ? ';outline:3px dashed #fff' : '');
+          rg.appendChild(d);
+        });
+        c.hud(T('moves', mv));
+      };
+      draw();
+      c.on(st.querySelector('.btns'), 'click', function (e) {
+        var b = e.target.closest('[data-o]');
+        if (!b) return;
+        a = ops[b.dataset.o](a);
+        mv++;
+        sfx.tap();
+        draw();
+        if (solved(a)) c.done(true);
+      });
+      c.hint = function () {
+        var key = function key(x) {
+            return x.join(',');
+          },
+          seen = {},
+          q = [[a, null]];
+        seen[key(a)] = 1;
+        while (q.length) {
+          var _q$shift5 = q.shift(),
+            _q$shift6 = _slicedToArray(_q$shift5, 2),
+            x = _q$shift6[0],
+            f = _q$shift6[1];
+          if (solved(x) && f) {
+            flash(st.querySelector('[data-o="' + f + '"]'));
+            return;
+          }
+          for (var _i0 = 0, _arr2 = ['L', 'R', 'S']; _i0 < _arr2.length; _i0++) {
+            var _o4 = _arr2[_i0];
+            var y = ops[_o4](x),
+              kk = key(y);
+            if (!seen[kk]) {
+              seen[kk] = 1;
+              q.push([y, f || _o4]);
+            }
+          }
+        }
+        return false;
       };
     }
   });
